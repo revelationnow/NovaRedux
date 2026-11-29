@@ -1652,6 +1652,24 @@ class LauncherActivity :
         androidx.appcompat.content.res.AppCompatResources.getDrawable(this, R.drawable.ic_action_private_space)
             ?.let { viewModel.appCatalog().renderActionTile(it) }
 
+    // The folders search finds, home's and the drawer's, as they show: with
+    // Calm mode's chosen apps (#34), one of none of them stays out, as on
+    // home and in the drawer.
+    private fun searchFolderHits(): List<com.novaredux.launcher.search.FolderSearchProvider.Hit> {
+        val calm = com.novaredux.launcher.modes.calm.CalmMode
+        val chosen = calm.chosen(viewModel.state.value.prefs)
+        val shows = { folder: LauncherItem ->
+            calm.showsItem(chosen, folder, packageName) { viewModel.folderMembers(folder.id) }
+        }
+        val items = viewModel.state.value.model.items
+            .filter { it.itemType == ItemType.FOLDER && shows(it) }
+            .map { com.novaredux.launcher.search.FolderSearchProvider.Hit(it.id, null, it.label) }
+        val groups = viewModel.drawerFolderGroups()
+            .filter { chosen == null || viewModel.drawerFolderHasContent(it) }
+            .map { com.novaredux.launcher.search.FolderSearchProvider.Hit(null, it.id, it.name) }
+        return items + groups
+    }
+
     private fun setupSearch() {
         search = SearchController(
             binding = binding,
@@ -1671,22 +1689,7 @@ class LauncherActivity :
                     )
                 }
             },
-            folderHits = {
-                // Folders as they show: with Calm mode's chosen apps (#34),
-                // one of none of them stays out, as on home and in the drawer.
-                val calm = com.novaredux.launcher.modes.calm.CalmMode
-                val chosen = calm.chosen(viewModel.state.value.prefs)
-                val shows = { folder: LauncherItem ->
-                    calm.showsItem(chosen, folder, packageName) { viewModel.folderMembers(folder.id) }
-                }
-                val items = viewModel.state.value.model.items
-                    .filter { it.itemType == ItemType.FOLDER && shows(it) }
-                    .map { com.novaredux.launcher.search.FolderSearchProvider.Hit(it.id, null, it.label) }
-                val groups = viewModel.drawerFolderGroups()
-                    .filter { chosen == null || viewModel.drawerFolderHasContent(it) }
-                    .map { com.novaredux.launcher.search.FolderSearchProvider.Hit(null, it.id, it.name) }
-                items + groups
-            },
+            folderHits = ::searchFolderHits,
             folderIcon = { hit ->
                 hit.itemId?.let { id ->
                     viewModel.state.value.model.items.firstOrNull { it.id == id }
