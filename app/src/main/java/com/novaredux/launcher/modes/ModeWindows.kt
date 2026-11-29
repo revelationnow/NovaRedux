@@ -5,11 +5,11 @@ import android.app.Application
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
-import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
+import androidx.core.graphics.drawable.toDrawable
 import com.novaredux.launcher.R
 import com.novaredux.launcher.data.LauncherPrefs
 import kotlinx.coroutines.MainScope
@@ -82,7 +82,7 @@ object ModeWindows {
         when {
             color != null -> {
                 if (saved == null) root.setTag(R.id.tag_mode_background, Saved(root.background))
-                window.setBackgroundDrawable(ColorDrawable(color))
+                window.setBackgroundDrawable(color.toDrawable())
             }
             saved != null -> {
                 window.setBackgroundDrawable(saved.background)
