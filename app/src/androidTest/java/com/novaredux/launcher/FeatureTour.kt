@@ -152,6 +152,9 @@ class FeatureTour {
             "notification-text" to ::notificationText,
             "summary" to ::notificationSummary,
             "screen-time" to ::screenTime,
+            "calm" to ::calmMode,
+            "calm-chosen" to ::calmChosenApps,
+            "eink" to ::einkCalmNames,
             // Last: it sets a PIN while it runs.
             "lock" to ::hiddenAppsLock
         )
@@ -604,6 +607,142 @@ class FeatureTour {
         }
     }
 
+    // Calm mode (#29, #35) turned on while home is up, as its tile or a schedule
+    // would: names only and the grey screen, then the drawer opened, flung
+    // (photographed as it runs) and an app dragged out of it by its name. A
+    // phone tester saw the screens break up with names only; what the log
+    // says goes in the result, and a crash fails it.
+    private fun calmMode(): String {
+        device.executeShellCommand("logcat -c")
+        layout(listOf(appItem(app(*SETTINGS), 0, ROW), appItem(app(*CLOCKS), 1, ROW)))
+        showHome()
+        check(openDrawer()) { "the drawer didn't open" }
+        shot("calm-drawer-before")
+        device.pressBack()
+        setPrefs {
+            it[booleanPreferencesKey(Pref.modeCalm.key.name)] = true
+            it[booleanPreferencesKey(Pref.modeCalmNamesOnly.key.name)] = true
+            it[booleanPreferencesKey(Pref.modeCalmGrey.key.name)] = true
+        }
+        shot("calm-home")
+        check(openDrawer()) { "the drawer didn't open with Calm mode on" }
+        val names = drawerNames()
+        check(names.isNotEmpty()) { "the drawer showed no names" }
+        val icons = drawerIcons()
+        check(icons == 0) { "the drawer showed $icons icons with names only" }
+        shot("calm-drawer")
+        val list = device.findObject(By.res(appId, "drawerRecycler"))?.visibleBounds ?: error("no drawer list")
+        val margin = list.height() / EDGE_SHARE
+        device.swipe(list.centerX(), list.bottom - margin, list.centerX(), list.top + margin, FLICK_STEPS)
+        snap("calm-drawer-flinging")
+        shot("calm-drawer-flung")
+        val dragged = dragOutOfDrawer()
+        shot("calm-dragged")
+        val log = loggedTrouble()
+        check(log.none { "FATAL EXCEPTION" in it }) { "it crashed: ${log.joinToString(" | ")}" }
+        return "names only: ${names.size} names and no icons; flung, and $dragged dragged out. " +
+            if (log.isEmpty()) "The log has no errors." else "The log: ${log.joinToString(" | ")}"
+    }
+
+    // Calm mode's chosen apps (#34): the rest leave home and the drawer while
+    // the mode is on, and come back once it goes off.
+    private fun calmChosenApps(): String {
+        val chosen = app(*SETTINGS)
+        val other = app(*CLOCKS)
+        check(chosen.packageName != other.packageName) { "no second app to leave out" }
+        layout(listOf(appItem(chosen, 0, ROW), appItem(other, 1, ROW)))
+        setPrefs {
+            it[booleanPreferencesKey(Pref.modeCalm.key.name)] = true
+            it[booleanPreferencesKey(Pref.modeCalmOnlyChosen.key.name)] = true
+            it[stringSetPreferencesKey(Pref.modeCalmChosenApps.key.name)] =
+                setOf("${chosen.userSerial}/${chosen.packageName}/${chosen.className}")
+        }
+        showHome()
+        check(device.wait(Until.hasObject(By.desc(chosen.label)), WAIT_MS)) { "${chosen.label} left home" }
+        check(!device.hasObject(By.desc(other.label))) { "${other.label}, not chosen, stayed on home" }
+        shot("calm-chosen-home")
+        check(openDrawer()) { "the drawer didn't open" }
+        val listed = drawerNames()
+        check(chosen.label in listed) { "${chosen.label} isn't in the drawer: $listed" }
+        check(other.label !in listed) { "${other.label}, not chosen, is in the drawer" }
+        shot("calm-chosen-drawer")
+        device.pressBack()
+        setPrefs { it[booleanPreferencesKey(Pref.modeCalm.key.name)] = false }
+        check(device.wait(Until.hasObject(By.desc(other.label)), WAIT_MS)) {
+            "${other.label} didn't come back once Calm mode went off"
+        }
+        shot("calm-chosen-off")
+        return "with ${chosen.label} chosen, the drawer listed ${listed.joinToString()} and home left out " +
+            "${other.label}, back once Calm mode went off"
+    }
+
+    // E-ink mode with Calm mode's names only (#33): the drawer in pages,
+    // each a column of names (a phone tester found icons there).
+    private fun einkCalmNames(): String {
+        setPrefs {
+            it[booleanPreferencesKey(Pref.modeEink.key.name)] = true
+            it[booleanPreferencesKey(Pref.modeCalm.key.name)] = true
+            it[booleanPreferencesKey(Pref.modeCalmNamesOnly.key.name)] = true
+        }
+        showHome()
+        check(openDrawer()) { "the drawer didn't open" }
+        val pager = device.wait(Until.findObject(By.res(appId, "drawerPager")), WAIT_MS)?.visibleBounds
+            ?: error("the drawer isn't in pages")
+        val first = drawerNames()
+        check(first.size > 1) { "the first page has ${first.size} names" }
+        check(drawerIcons() == 0) { "a page of names shows icons" }
+        shot("eink-names")
+        val edge = pager.width() / EDGE_SHARE
+        device.swipe(pager.right - edge, pager.centerY(), pager.left + edge, pager.centerY(), FLICK_STEPS)
+        settle()
+        val next = drawerNames()
+        shot("eink-names-next")
+        check(next.isNotEmpty() && next.first() != first.first()) { "a swipe didn't turn to the next page" }
+        return "pages of names, no icons: ${first.size} on the first, from ${first.first()}; " +
+            "the next from ${next.first()}"
+    }
+
+    // The names the drawer shows, and how many icons: on the screen only, as
+    // the pages either side of a paged drawer's are laid out too.
+    private fun drawerNames(): List<String> = drawerShown("appLabel").mapNotNull { it.text }
+
+    private fun drawerIcons(): Int = drawerShown("appIcon").size
+
+    private fun drawerShown(id: String): List<UiObject2> =
+        device.findObject(By.res(appId, "drawerSheet"))?.findObjects(By.res(appId, id))
+            ?.filter { !it.visibleBounds.isEmpty }.orEmpty()
+
+    // A long press on the drawer's first name, then up the screen and let
+    // go, photographed on the way: which app it was.
+    private fun dragOutOfDrawer(): String {
+        val label = device.findObject(By.res(appId, "drawerSheet"))?.findObject(By.res(appId, "appLabel"))
+            ?: error("no name to press")
+        val name = label.text
+        val from = label.visibleCenter
+        val down = SystemClock.uptimeMillis()
+        touch(down, down, MotionEvent.ACTION_DOWN, from.x.toFloat(), from.y.toFloat())
+        SystemClock.sleep(HOLD_MS)
+        val to = device.displayHeight / DRAG_TO_SHARE
+        (1..DRAG_STEPS).forEach { step ->
+            val y = from.y - (from.y - to) * step / DRAG_STEPS.toFloat()
+            touch(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_MOVE, from.x.toFloat(), y)
+            SystemClock.sleep(TAP_MS)
+            if (step == DRAG_STEPS / 2) snap("calm-dragging")
+        }
+        snap("calm-drag-held")
+        touch(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, from.x.toFloat(), to.toFloat())
+        return name
+    }
+
+    // Errors and crashes the log has from the launcher since it was cleared.
+    private fun loggedTrouble(): List<String> {
+        val pid = Process.myPid()
+        val crashes = device.executeShellCommand("logcat -d -b crash").lines().filter { it.isNotBlank() }
+        val errors = device.executeShellCommand("logcat -d --pid=$pid *:E").lines()
+            .filter { it.isNotBlank() && !it.startsWith("-----") }
+        return (crashes + errors).takeLast(LOG_LINES_KEPT)
+    }
+
     // ---- Setting up ---------------------------------------------------------
 
     // As the Screens tour sets up: the first-run layout, the fresh search bar,
@@ -906,6 +1045,11 @@ class FeatureTour {
 
     private fun shot(name: String) {
         settle()
+        snap(name)
+    }
+
+    // As it is this moment, moving or not.
+    private fun snap(name: String) {
         shots += 1
         device.takeScreenshot(File(dir, String.format(Locale.ROOT, "%02d-%s.png", shots, name)))
     }
@@ -929,6 +1073,9 @@ class FeatureTour {
         const val PULL_FROM = 15
         const val PULL_TO = 1
         const val EDGE_SHARE = 10
+        const val HOLD_MS = 900L
+        const val DRAG_STEPS = 24
+        const val DRAG_TO_SHARE = 3
         const val ROW = 3
         const val FULL_BLUR = 100
         const val SEE_THROUGH = 0.6f
