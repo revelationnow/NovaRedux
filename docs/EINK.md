@@ -1,0 +1,42 @@
+# E-ink mode
+
+E-ink mode makes NovaRedux suit an e-paper screen: an Onyx Boox, a Mudita Kompakt, a Bigme or Hisense e-ink phone, or any Android device with an e-paper panel. It is off until you turn it on, in **Settings › Modes**. On a device from an e-paper maker, the first run offers it once.
+
+It has not been tried on an e-paper device yet. If you have one, a report of how it looks and behaves is very welcome ([new issue](https://github.com/revelationnow/NovaRedux/issues/new/choose)).
+
+## What it changes
+
+E-paper draws every frame of motion as a partial update that smears, dithers blur and soft shadows into grey noise, and shows the mess behind anything see-through. While E-ink mode is on, NovaRedux:
+
+- turns off animations, scroll and page effects, and wallpaper scrolling and zoom
+- shows the app drawer as pages, turned one at a time, instead of a scrolling list
+- turns off blur, see-through surfaces, glass, scrims and shadows
+- uses themed (one-colour) icons and a light theme, or a dark one with **White on black**
+- draws every screen through a grey, high-contrast filter
+- shows a plain white (or black) screen in place of the wallpaper, unless you turn on **Keep the wallpaper**
+- draws the labels, the page indicator, the status bar icons and the At a glance widget in black (or white)
+
+Those settings show greyed in Settings, marked "Set by E-ink mode". E-ink mode never changes them: it lays its values over yours while it is on, so turning it off brings back everything as it was, and a backup holds your own settings, not the mode's.
+
+## Refreshing the screen
+
+E-paper keeps faint traces of what it showed before (ghosting). A screen of black and then of white makes the panel redraw every dot.
+
+- **Refresh screen** is an action for any gesture, the home button or a home screen icon. It works with or without E-ink mode.
+- **Refresh on coming home** flashes the screen when you come back to home from an app.
+- **Refresh after closing** flashes it when the app drawer or a folder closes.
+
+The refresh is generic: NovaRedux doesn't call any maker's own refresh, so it works the same on every panel. Boox devices also have their own refresh controls (a refresh button and per-app display settings); they work alongside it.
+
+## Turning pages with keys
+
+With **Volume keys turn pages** on, volume down (or an e-reader's page-forward button) turns to the next page of the home screen, or of the app drawer while it is open, and volume up (or page-back) goes back. With a folder or search open the volume keys change the volume as usual, and so they do in other apps.
+
+## Toggle E-ink mode
+
+**Toggle E-ink mode** is an action too, so a gesture or a home screen icon can switch it on and off, for a device you use both ways.
+
+## Devices
+
+- **Mudita Kompakt.** Its own launcher takes Home back. Owners report keeping another launcher by turning Mudita's off over ADB: `adb shell pm disable-user --user 0 com.mudita.launcher` (undo with `adb shell pm enable com.mudita.launcher`).
+- **Onyx Boox.** NovaRedux doesn't use Onyx's own screen API, which is a hidden one shipped from Onyx's servers; the generic refresh above stands in for it.

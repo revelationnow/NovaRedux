@@ -33,6 +33,24 @@ internal object ModesSection {
                 get = { it.modeEinkWallpaper },
                 set = { viewModel.set(Pref.modeEinkWallpaper, it) },
                 subtitle = R.string.mode_eink_wallpaper_summary
+            ).hiddenWhen(einkOff).nested(),
+            SettingItem.Toggle(
+                R.string.mode_eink_refresh_home,
+                get = { it.modeEinkRefreshHome },
+                set = { viewModel.set(Pref.modeEinkRefreshHome, it) },
+                subtitle = R.string.mode_eink_refresh_home_summary
+            ).hiddenWhen(einkOff).nested(),
+            SettingItem.Toggle(
+                R.string.mode_eink_refresh_close,
+                get = { it.modeEinkRefreshClose },
+                set = { viewModel.set(Pref.modeEinkRefreshClose, it) },
+                subtitle = R.string.mode_eink_refresh_close_summary
+            ).hiddenWhen(einkOff).nested(),
+            SettingItem.Toggle(
+                R.string.mode_eink_page_keys,
+                get = { it.modeEinkPageKeys },
+                set = { viewModel.set(Pref.modeEinkPageKeys, it) },
+                subtitle = R.string.mode_eink_page_keys_summary
             ).hiddenWhen(einkOff).nested()
         )
     )

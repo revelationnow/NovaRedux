@@ -1265,4 +1265,12 @@
     <string name="onboarding_eink_message">Похоже, это устройство с экраном на электронных чернилах. Режим E-ink отключает анимации, тени и прозрачные поверхности и показывает NovaRedux в чёрно-белом виде. Включить? Это можно изменить позже в настройках, в разделе «Режимы».</string>
     <string name="onboarding_eink_on">Включить</string>
     <string name="onboarding_eink_not_now">Не сейчас</string>
+    <!-- E-ink mode's refresh and page keys (modes/eink, #28). -->
+    <string name="mode_eink_refresh_home">Обновлять при возврате</string>
+    <string name="mode_eink_refresh_home_summary">Экран мигает чёрным и белым, когда вы возвращаетесь из приложения, чтобы убрать остаточное изображение</string>
+    <string name="mode_eink_refresh_close">Обновлять после закрытия</string>
+    <string name="mode_eink_refresh_close_summary">Экран мигает, когда закрывается меню приложений или папка</string>
+    <string name="mode_eink_page_keys">Клавиши громкости листают страницы</string>
+    <string name="mode_eink_page_keys_summary">Уменьшение громкости или кнопка «вперёд» листает главный экран или меню приложений на страницу вперёд, увеличение — назад. Не работает при открытой папке или поиске.</string>
+    <string name="action_refresh_screen">Обновить экран</string>
 </resources>

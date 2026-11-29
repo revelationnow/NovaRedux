@@ -1221,4 +1221,12 @@
     <string name="onboarding_eink_message">यह ई-पेपर डिवाइस लगता है. ई-इंक मोड ऐनिमेशन, छाया और पारदर्शी सतहें बंद कर देता है और NovaRedux को काले और सफ़ेद में दिखाता है. क्या इसे चालू करें? आप इसे बाद में सेटिंग में ‘मोड’ में बदल सकते हैं.</string>
     <string name="onboarding_eink_on">चालू करें</string>
     <string name="onboarding_eink_not_now">अभी नहीं</string>
+    <!-- E-ink mode's refresh and page keys (modes/eink, #28). -->
+    <string name="mode_eink_refresh_home">होम पर लौटने पर रीफ़्रेश करें</string>
+    <string name="mode_eink_refresh_home_summary">किसी ऐप से लौटने पर स्क्रीन को काले और सफ़ेद में झपकाएं, ताकि पिछली छवि की छाया मिट जाए</string>
+    <string name="mode_eink_refresh_close">बंद करने के बाद रीफ़्रेश करें</string>
+    <string name="mode_eink_refresh_close_summary">ऐप ड्रॉअर या कोई फ़ोल्डर बंद होने पर स्क्रीन को झपकाएं</string>
+    <string name="mode_eink_page_keys">वॉल्यूम बटन से पेज पलटें</string>
+    <string name="mode_eink_page_keys_summary">वॉल्यूम कम या आगे-पेज बटन होम स्क्रीन या ड्रॉअर का अगला पेज दिखाता है, वॉल्यूम ज़्यादा पिछला. फ़ोल्डर या खोज खुली होने पर नहीं.</string>
+    <string name="action_refresh_screen">स्क्रीन रीफ़्रेश करें</string>
 </resources>

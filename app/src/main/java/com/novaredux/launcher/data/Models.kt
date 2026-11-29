@@ -678,7 +678,13 @@ data class LauncherPrefs(
     // wallpaper kept instead of a plain screen.
     val modeEink: Boolean = false,
     val modeEinkDark: Boolean = false,
-    val modeEinkWallpaper: Boolean = false
+    val modeEinkWallpaper: Boolean = false,
+    // E-ink mode's refreshes (#28): a black and white flash on coming home
+    // from an app, and after the drawer or a folder closes; and the volume
+    // and page keys turning pages.
+    val modeEinkRefreshHome: Boolean = false,
+    val modeEinkRefreshClose: Boolean = false,
+    val modeEinkPageKeys: Boolean = false
 )
 
 object BadgeLimits {

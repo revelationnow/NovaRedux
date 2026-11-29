@@ -1054,6 +1054,26 @@ class LauncherActivity :
         }
     }
 
+    // A key a mode takes before the system has it (E-ink mode's page keys,
+    // #28). A folder is a window of its own, so its keys never come here.
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean =
+        com.novaredux.launcher.modes.ModeEvents.key(event, viewModel.state.value.prefs, pageTurner) ||
+            super.dispatchKeyEvent(event)
+
+    // The pages a key turns: the drawer's while it shows, else home's; none
+    // while search is up, or before the screen is set up.
+    private val pageTurner = com.novaredux.launcher.modes.PageTurner { forward ->
+        when {
+            !::drawer.isInitialized || !::search.isInitialized || search.isOpen -> false
+            drawer.isVisible -> drawer.turnPage(forward)
+            else -> {
+                val pager = binding.workspacePager
+                pager.setCurrentItem(pager.currentItem + if (forward) 1 else -1, false)
+                true
+            }
+        }
+    }
+
     override fun onStop() {
         // The launched app covers the launcher now: its circle can go, and
         // the lifted icon comes back.

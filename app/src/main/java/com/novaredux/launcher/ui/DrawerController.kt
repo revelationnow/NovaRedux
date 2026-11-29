@@ -1367,6 +1367,7 @@ class DrawerController(
     // and leaves the screen by going GONE.
     private fun parkSheet() {
         val sheet = binding.drawerSheet
+        val wasShowing = sheet.visibility == View.VISIBLE
         sheet.animate().cancel()
         progressAnimator?.cancel()
         stopCircle()
@@ -1381,6 +1382,18 @@ class DrawerController(
         progress = 0f
         applyContentAlpha(1f)
         applyHome(0f)
+        // A mode may act once the drawer has gone (E-ink mode's refresh, #28).
+        if (wasShowing) com.novaredux.launcher.modes.ModeEvents.closed(binding.root)
+    }
+
+    // A page on, or back, from a key (E-ink mode's page keys, #28): the
+    // paged grid's next or previous page, at once. False while the drawer
+    // isn't showing its pages.
+    fun turnPage(forward: Boolean): Boolean {
+        val pager = binding.drawerPager
+        if (!isVisible || currentStyle != DrawerStyle.PAGED_GRID || pager.visibility != View.VISIBLE) return false
+        pager.setCurrentItem(pager.currentItem + if (forward) 1 else -1, false)
+        return true
     }
 
     // Zoom and Fade close under a swipe down the way they close on Back: in

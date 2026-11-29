@@ -1243,4 +1243,12 @@
     <string name="onboarding_eink_message">Cet appareil semble avoir un écran à encre électronique. Le mode E-ink désactive les animations, les ombres et les surfaces transparentes, et affiche NovaRedux en noir et blanc. L\'activer ? Vous pourrez changer cela plus tard dans les paramètres, sous Modes.</string>
     <string name="onboarding_eink_on">Activer</string>
     <string name="onboarding_eink_not_now">Plus tard</string>
+    <!-- E-ink mode's refresh and page keys (modes/eink, #28). -->
+    <string name="mode_eink_refresh_home">Rafraîchir au retour</string>
+    <string name="mode_eink_refresh_home_summary">Fait clignoter l\'écran en noir puis en blanc quand vous revenez d\'une app, pour effacer la rémanence</string>
+    <string name="mode_eink_refresh_close">Rafraîchir après fermeture</string>
+    <string name="mode_eink_refresh_close_summary">Fait clignoter l\'écran quand le tiroir d\'applications ou un dossier se ferme</string>
+    <string name="mode_eink_page_keys">Les touches de volume tournent les pages</string>
+    <string name="mode_eink_page_keys_summary">Volume bas ou le bouton page suivante passe à la page suivante de l\'écran d\'accueil ou du tiroir, volume haut revient en arrière. Pas quand un dossier ou la recherche est ouvert.</string>
+    <string name="action_refresh_screen">Rafraîchir l\'écran</string>
 </resources>

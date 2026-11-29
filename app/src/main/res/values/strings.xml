@@ -1311,4 +1311,12 @@
     <string name="onboarding_eink_message">This looks like an e-paper device. E-ink mode turns off animations, shadows and see-through surfaces, and draws NovaRedux in black and white. Turn it on? You can change this later in Settings, under Modes.</string>
     <string name="onboarding_eink_on">Turn on</string>
     <string name="onboarding_eink_not_now">Not now</string>
+    <!-- E-ink mode's refresh and page keys (modes/eink, #28). -->
+    <string name="mode_eink_refresh_home">Refresh on coming home</string>
+    <string name="mode_eink_refresh_home_summary">Flash the screen black and white when you come back from an app, to clear ghosting</string>
+    <string name="mode_eink_refresh_close">Refresh after closing</string>
+    <string name="mode_eink_refresh_close_summary">Flash the screen when the app drawer or a folder closes</string>
+    <string name="mode_eink_page_keys">Volume keys turn pages</string>
+    <string name="mode_eink_page_keys_summary">Volume down or the page-forward button turns to the next page of home or the drawer, volume up goes back. Not while a folder or search is open.</string>
+    <string name="action_refresh_screen">Refresh screen</string>
 </resources>

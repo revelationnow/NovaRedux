@@ -391,6 +391,9 @@ object Pref {
     val modeEink = bool("mode_eink")
     val modeEinkDark = bool("mode_eink_dark")
     val modeEinkWallpaper = bool("mode_eink_wallpaper")
+    val modeEinkRefreshHome = bool("mode_eink_refresh_home")
+    val modeEinkRefreshClose = bool("mode_eink_refresh_close")
+    val modeEinkPageKeys = bool("mode_eink_page_keys")
 
     private val byField: Map<String, PrefSpec<*>> = specs.associateBy { it.field }
 

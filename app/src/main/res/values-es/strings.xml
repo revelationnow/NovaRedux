@@ -1243,4 +1243,12 @@
     <string name="onboarding_eink_message">Parece un dispositivo de tinta electrónica. El modo E-ink desactiva las animaciones, las sombras y las superficies translúcidas, y muestra NovaRedux en blanco y negro. ¿Lo activas? Puedes cambiarlo más tarde en Ajustes, en Modos.</string>
     <string name="onboarding_eink_on">Activar</string>
     <string name="onboarding_eink_not_now">Ahora no</string>
+    <!-- E-ink mode's refresh and page keys (modes/eink, #28). -->
+    <string name="mode_eink_refresh_home">Actualizar al volver</string>
+    <string name="mode_eink_refresh_home_summary">Hace parpadear la pantalla en negro y blanco al volver de una app, para borrar las imágenes residuales</string>
+    <string name="mode_eink_refresh_close">Actualizar al cerrar</string>
+    <string name="mode_eink_refresh_close_summary">Hace parpadear la pantalla al cerrarse el cajón de aplicaciones o una carpeta</string>
+    <string name="mode_eink_page_keys">Las teclas de volumen pasan página</string>
+    <string name="mode_eink_page_keys_summary">Bajar volumen o el botón de avanzar pasa a la página siguiente de la pantalla de inicio o del cajón, subir volumen vuelve atrás. No con una carpeta o la búsqueda abiertas.</string>
+    <string name="action_refresh_screen">Actualizar pantalla</string>
 </resources>

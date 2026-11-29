@@ -1221,4 +1221,12 @@
     <string name="onboarding_eink_message">Das sieht nach einem E-Paper-Gerät aus. Der E-Ink-Modus schaltet Animationen, Schatten und durchsichtige Flächen aus und zeigt NovaRedux in Schwarz-Weiß. Einschalten? Du kannst das später in den Einstellungen unter „Modi“ ändern.</string>
     <string name="onboarding_eink_on">Einschalten</string>
     <string name="onboarding_eink_not_now">Jetzt nicht</string>
+    <!-- E-ink mode's refresh and page keys (modes/eink, #28). -->
+    <string name="mode_eink_refresh_home">Beim Zurückkehren aktualisieren</string>
+    <string name="mode_eink_refresh_home_summary">Lässt den Bildschirm schwarz und weiß aufblitzen, wenn du aus einer App zurückkommst, um Geisterbilder zu entfernen</string>
+    <string name="mode_eink_refresh_close">Nach dem Schließen aktualisieren</string>
+    <string name="mode_eink_refresh_close_summary">Lässt den Bildschirm aufblitzen, wenn sich der App-Drawer oder ein Ordner schließt</string>
+    <string name="mode_eink_page_keys">Lautstärketasten blättern um</string>
+    <string name="mode_eink_page_keys_summary">Leiser oder die Vorwärts-Taste blättert auf dem Startbildschirm oder im App-Drawer eine Seite weiter, lauter eine zurück. Nicht bei geöffnetem Ordner oder geöffneter Suche.</string>
+    <string name="action_refresh_screen">Bildschirm aktualisieren</string>
 </resources>

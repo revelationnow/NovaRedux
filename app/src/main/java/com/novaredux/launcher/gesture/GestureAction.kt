@@ -73,7 +73,11 @@ enum class GestureAction {
     SHOW_WIDGET,
 
     // E-ink mode on or off (modes/eink, #27).
-    TOGGLE_EINK;
+    TOGGLE_EINK,
+
+    // The screen flashed black and white, to clear an e-paper panel's
+    // ghosting (EinkRefresh, #28).
+    REFRESH_SCREEN;
 
     // Actions that mean nothing without a target.
     val needsPayload: Boolean

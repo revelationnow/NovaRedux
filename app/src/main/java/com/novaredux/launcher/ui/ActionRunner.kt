@@ -142,6 +142,10 @@ class ActionRunner(
                 viewModel.set(Pref.modeEink, !viewModel.state.value.prefs.modeEink)
                 true
             }
+            GestureAction.REFRESH_SCREEN -> {
+                com.novaredux.launcher.modes.eink.EinkRefresh.flash(host.root)
+                true
+            }
             GestureAction.TOGGLE_DOCK -> {
                 host.toggleDock()
                 true

@@ -184,7 +184,10 @@ class BackupRoundTripTest {
         labsBigGrid = true,
         modeEink = true,
         modeEinkDark = true,
-        modeEinkWallpaper = true
+        modeEinkWallpaper = true,
+        modeEinkRefreshHome = true,
+        modeEinkRefreshClose = true,
+        modeEinkPageKeys = true
     )
 
     // A pinned app shortcut with its own Edit: hidden label and a picked

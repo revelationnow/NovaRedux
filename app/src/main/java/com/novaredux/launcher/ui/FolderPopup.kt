@@ -317,10 +317,15 @@ class FolderPopup(private val context: Context) {
             if (bottom - top != oldBottom - oldTop) clearKeyboard()
         }
 
+        // The window the card opened over, as the anchor may be gone by the
+        // time it closes.
+        val home = anchor.rootView
         popup.setOnDismissListener {
             val newName = binding.folderTitle.text?.toString().orEmpty()
             if (newName.isNotBlank() && newName != title) onRename(newName)
             onDismiss?.invoke()
+            // A mode may act once the folder has gone (E-ink mode's refresh, #28).
+            com.novaredux.launcher.modes.ModeEvents.closed(home)
         }
 
         // Start invisible either way: WINDOW mode can only be positioned once
