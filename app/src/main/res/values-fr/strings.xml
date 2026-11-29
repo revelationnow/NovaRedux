@@ -1227,4 +1227,20 @@
     <string name="a11y_taller">Agrandir en hauteur</string>
     <string name="a11y_shorter">Réduire en hauteur</string>
     <string name="a11y_no_room">Pas d\'emplacement libre à cet endroit</string>
+    <!-- Modes (modes/, #26): each holds some settings while it is on, and their rows say so. -->
+    <string name="settings_section_modes">Modes</string>
+    <string name="section_modes_subtitle">Mode E-ink pour écrans à encre électronique</string>
+    <string name="mode_held_by_eink">Défini par le mode E-ink, dans Modes</string>
+    <!-- E-ink mode (modes/eink, #27). -->
+    <string name="mode_eink">Mode E-ink</string>
+    <string name="mode_eink_summary">Pour écrans à encre électronique : ni animations, ni ombres, ni surfaces transparentes, ni couleurs, et plus de contraste</string>
+    <string name="mode_eink_dark">Blanc sur noir</string>
+    <string name="mode_eink_dark_summary">Un écran noir avec du texte blanc, au lieu de noir sur blanc</string>
+    <string name="mode_eink_wallpaper">Garder le fond d\'écran</string>
+    <string name="mode_eink_wallpaper_summary">Affiche le fond d\'écran au lieu d\'un écran uni. Activez Blanc sur noir s\'il est sombre.</string>
+    <string name="action_toggle_eink">Activer ou désactiver le mode E-ink</string>
+    <string name="onboarding_eink_title">Mode E-ink</string>
+    <string name="onboarding_eink_message">Cet appareil semble avoir un écran à encre électronique. Le mode E-ink désactive les animations, les ombres et les surfaces transparentes, et affiche NovaRedux en noir et blanc. L\'activer ? Vous pourrez changer cela plus tard dans les paramètres, sous Modes.</string>
+    <string name="onboarding_eink_on">Activer</string>
+    <string name="onboarding_eink_not_now">Plus tard</string>
 </resources>

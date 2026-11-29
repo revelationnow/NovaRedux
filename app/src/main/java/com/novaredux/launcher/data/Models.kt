@@ -671,7 +671,14 @@ data class LauncherPrefs(
     val labsBigGrid: Boolean = false,
     // Bypass system icon theme: apps' own icons, without the frames or theme
     // the phone's maker adds (AppCatalog.shippedIcon).
-    val labsBypassIconTheme: Boolean = false
+    val labsBypassIconTheme: Boolean = false,
+    // Modes (modes/ModeLayer, #26): each lays its values over these settings
+    // as they are read, never writing them. E-ink mode (#27), for e-paper
+    // screens: on, white on black instead of black on white, and the
+    // wallpaper kept instead of a plain screen.
+    val modeEink: Boolean = false,
+    val modeEinkDark: Boolean = false,
+    val modeEinkWallpaper: Boolean = false
 )
 
 object BadgeLimits {

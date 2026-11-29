@@ -181,7 +181,10 @@ class BackupRoundTripTest {
         labsEnabled = true,
         labsShowComponent = true,
         labsExportPng = true,
-        labsBigGrid = true
+        labsBigGrid = true,
+        modeEink = true,
+        modeEinkDark = true,
+        modeEinkWallpaper = true
     )
 
     // A pinned app shortcut with its own Edit: hidden label and a picked

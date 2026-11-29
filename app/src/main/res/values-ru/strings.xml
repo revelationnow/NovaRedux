@@ -1249,4 +1249,20 @@
     <string name="a11y_taller">Выше</string>
     <string name="a11y_shorter">Ниже</string>
     <string name="a11y_no_room">Там нет свободного места</string>
+    <!-- Modes (modes/, #26): each holds some settings while it is on, and their rows say so. -->
+    <string name="settings_section_modes">Режимы</string>
+    <string name="section_modes_subtitle">Режим E-ink для экранов на электронных чернилах</string>
+    <string name="mode_held_by_eink">Задано режимом E-ink (раздел «Режимы»)</string>
+    <!-- E-ink mode (modes/eink, #27). -->
+    <string name="mode_eink">Режим E-ink</string>
+    <string name="mode_eink_summary">Для экранов на электронных чернилах: без анимаций, теней, прозрачных поверхностей и цвета, с повышенной контрастностью</string>
+    <string name="mode_eink_dark">Белым по чёрному</string>
+    <string name="mode_eink_dark_summary">Чёрный экран с белым текстом вместо чёрного по белому</string>
+    <string name="mode_eink_wallpaper">Оставить обои</string>
+    <string name="mode_eink_wallpaper_summary">Показывать обои вместо однотонного экрана. Для тёмных обоев включите «Белым по чёрному».</string>
+    <string name="action_toggle_eink">Включить/выключить режим E-ink</string>
+    <string name="onboarding_eink_title">Режим E-ink</string>
+    <string name="onboarding_eink_message">Похоже, это устройство с экраном на электронных чернилах. Режим E-ink отключает анимации, тени и прозрачные поверхности и показывает NovaRedux в чёрно-белом виде. Включить? Это можно изменить позже в настройках, в разделе «Режимы».</string>
+    <string name="onboarding_eink_on">Включить</string>
+    <string name="onboarding_eink_not_now">Не сейчас</string>
 </resources>

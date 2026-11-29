@@ -70,7 +70,10 @@ enum class GestureAction {
     // One of an app's widgets in a panel by its icon, as Action Launcher's
     // Shutters (#14). Only ever an icon swipe's, whose payload names the
     // widget (ShutterWidgets).
-    SHOW_WIDGET;
+    SHOW_WIDGET,
+
+    // E-ink mode on or off (modes/eink, #27).
+    TOGGLE_EINK;
 
     // Actions that mean nothing without a target.
     val needsPayload: Boolean

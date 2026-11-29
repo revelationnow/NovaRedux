@@ -47,6 +47,7 @@ import com.novaredux.launcher.data.PrefWrite
 import com.novaredux.launcher.databinding.ActivityOnboardingBinding
 import com.novaredux.launcher.runLogged
 import com.novaredux.launcher.modes.ModeLayer
+import com.novaredux.launcher.modes.eink.EinkDevices
 import com.novaredux.launcher.ui.AnimationScale
 import com.novaredux.launcher.ui.LabelFont
 import com.novaredux.launcher.ui.LauncherViewModel
@@ -773,28 +774,38 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     // askAnimations: false once answered, and for a restored backup, which
-    // brings its own animation setting.
-    private fun finishOnboarding(askAnimations: Boolean = true) {
-        if (isRerun) {
-            finishRun()
-            return
-        }
-        if (askAnimations && AnimationScale.systemAnimationsOff(this)) {
-            askAnimationsThen { finishOnboarding(askAnimations = false) }
-            return
-        }
-        lifecycleScope.launch {
-            // Seen through even if the screen goes part way (Back, a
-            // rotation): the gate flags are written in one edit, and a finish
-            // cut short left the wizard to come back over a set-up screen.
-            withContext(NonCancellable) {
-                seedJob?.join()
-                // A no-op once planted; covers a screen recreated before the
-                // seed ran.
-                viewModel.seedDefaultLayout()
-                viewModel.markOnboardingComplete()
+    // brings its own animation setting. askEink: false once E-ink mode was
+    // offered (#27), which only a device from an e-paper maker is; with the
+    // mode on, the animations question has no point.
+    private fun finishOnboarding(askAnimations: Boolean = true, askEink: Boolean = true) {
+        when {
+            isRerun -> finishRun()
+            askEink && !prefs.modeEink && EinkDevices.likely() -> askEinkThen { on ->
+                finishOnboarding(askAnimations = askAnimations && !on, askEink = false)
             }
-            finishRun()
+            askAnimations && AnimationScale.systemAnimationsOff(this) ->
+                askAnimationsThen { finishOnboarding(askAnimations = false, askEink = false) }
+            else -> lifecycleScope.launch {
+                // Seen through even if the screen goes part way (Back, a
+                // rotation): the gate flags are written in one edit, and a finish
+                // cut short left the wizard to come back over a set-up screen.
+                withContext(NonCancellable) {
+                    seedJob?.join()
+                    // A no-op once planted; covers a screen recreated before the
+                    // seed ran.
+                    viewModel.seedDefaultLayout()
+                    viewModel.markOnboardingComplete()
+                }
+                finishRun()
+            }
+        }
+    }
+
+    // EinkQuestion, on the home screen as AnimationsQuestion is.
+    private fun askEinkThen(then: (on: Boolean) -> Unit) {
+        EinkQuestion.ask(OnboardingHomeHandover.dialogHost(this) ?: this) { on ->
+            if (on) viewModel.setAll(listOf(PrefWrite(Pref.modeEink, true)))
+            then(on)
         }
     }
 

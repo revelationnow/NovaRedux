@@ -388,6 +388,9 @@ object Pref {
     val labsExportPng = bool("labs_export_png")
     val labsBigGrid = bool("labs_big_grid")
     val labsBypassIconTheme = bool("labs_bypass_icon_theme")
+    val modeEink = bool("mode_eink")
+    val modeEinkDark = bool("mode_eink_dark")
+    val modeEinkWallpaper = bool("mode_eink_wallpaper")
 
     private val byField: Map<String, PrefSpec<*>> = specs.associateBy { it.field }
 

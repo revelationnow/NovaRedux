@@ -1295,4 +1295,20 @@
     <string name="a11y_taller">Make taller</string>
     <string name="a11y_shorter">Make shorter</string>
     <string name="a11y_no_room">No free spot there</string>
+    <!-- Modes (modes/, #26): each holds some settings while it is on, and their rows say so. -->
+    <string name="settings_section_modes">Modes</string>
+    <string name="section_modes_subtitle">E-ink mode for e-paper screens</string>
+    <string name="mode_held_by_eink">Set by E-ink mode, in Modes</string>
+    <!-- E-ink mode (modes/eink, #27). -->
+    <string name="mode_eink">E-ink mode</string>
+    <string name="mode_eink_summary">For e-paper screens: no animations, shadows, see-through surfaces or color, and more contrast</string>
+    <string name="mode_eink_dark">White on black</string>
+    <string name="mode_eink_dark_summary">A black screen with white text, in place of black on white</string>
+    <string name="mode_eink_wallpaper">Keep the wallpaper</string>
+    <string name="mode_eink_wallpaper_summary">Show the wallpaper in place of a plain screen. Turn on White on black for a dark one.</string>
+    <string name="action_toggle_eink">Toggle E-ink mode</string>
+    <string name="onboarding_eink_title">E-ink mode</string>
+    <string name="onboarding_eink_message">This looks like an e-paper device. E-ink mode turns off animations, shadows and see-through surfaces, and draws NovaRedux in black and white. Turn it on? You can change this later in Settings, under Modes.</string>
+    <string name="onboarding_eink_on">Turn on</string>
+    <string name="onboarding_eink_not_now">Not now</string>
 </resources>

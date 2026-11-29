@@ -1227,4 +1227,20 @@
     <string name="a11y_taller">Deixar mais alto</string>
     <string name="a11y_shorter">Deixar mais baixo</string>
     <string name="a11y_no_room">Não há espaço livre aí</string>
+    <!-- Modes (modes/, #26): each holds some settings while it is on, and their rows say so. -->
+    <string name="settings_section_modes">Modos</string>
+    <string name="section_modes_subtitle">Modo E-ink para telas de tinta eletrônica</string>
+    <string name="mode_held_by_eink">Definido pelo modo E-ink, em Modos</string>
+    <!-- E-ink mode (modes/eink, #27). -->
+    <string name="mode_eink">Modo E-ink</string>
+    <string name="mode_eink_summary">Para telas de tinta eletrônica: sem animações, sombras, superfícies translúcidas ou cores, e com mais contraste</string>
+    <string name="mode_eink_dark">Branco no preto</string>
+    <string name="mode_eink_dark_summary">Uma tela preta com texto branco, em vez de preto no branco</string>
+    <string name="mode_eink_wallpaper">Manter o plano de fundo</string>
+    <string name="mode_eink_wallpaper_summary">Mostra o plano de fundo em vez de uma tela lisa. Ative Branco no preto se ele for escuro.</string>
+    <string name="action_toggle_eink">Ativar ou desativar o modo E-ink</string>
+    <string name="onboarding_eink_title">Modo E-ink</string>
+    <string name="onboarding_eink_message">Parece um dispositivo de tinta eletrônica. O modo E-ink desativa animações, sombras e superfícies translúcidas e mostra o NovaRedux em preto e branco. Ativar? Você pode mudar isso depois nas Configurações, em Modos.</string>
+    <string name="onboarding_eink_on">Ativar</string>
+    <string name="onboarding_eink_not_now">Agora não</string>
 </resources>

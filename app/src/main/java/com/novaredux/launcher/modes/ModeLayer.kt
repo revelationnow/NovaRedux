@@ -2,6 +2,7 @@ package com.novaredux.launcher.modes
 
 import androidx.annotation.StringRes
 import com.novaredux.launcher.data.LauncherPrefs
+import com.novaredux.launcher.modes.eink.EinkMode
 
 // The modes as one layer over the user's settings (#26). LauncherPreferences
 // lays it over the stored settings as they are read; nothing here writes
@@ -10,7 +11,7 @@ import com.novaredux.launcher.data.LauncherPrefs
 // draw and move, comes last.
 object ModeLayer {
 
-    private val modes: List<Mode> = emptyList()
+    private val modes: List<Mode> = listOf(EinkMode)
 
     fun applied(prefs: LauncherPrefs): LauncherPrefs =
         on(prefs).fold(prefs) { held, mode -> mode.holds.fold(held) { next, hold -> hold.set(next) } }

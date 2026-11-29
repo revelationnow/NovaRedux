@@ -1205,4 +1205,20 @@
     <string name="a11y_taller">Höher machen</string>
     <string name="a11y_shorter">Niedriger machen</string>
     <string name="a11y_no_room">Dort ist kein Platz frei</string>
+    <!-- Modes (modes/, #26): each holds some settings while it is on, and their rows say so. -->
+    <string name="settings_section_modes">Modi</string>
+    <string name="section_modes_subtitle">E-Ink-Modus für E-Paper-Displays</string>
+    <string name="mode_held_by_eink">Vom E-Ink-Modus festgelegt, unter „Modi“</string>
+    <!-- E-ink mode (modes/eink, #27). -->
+    <string name="mode_eink">E-Ink-Modus</string>
+    <string name="mode_eink_summary">Für E-Paper-Displays: keine Animationen, Schatten, durchsichtigen Flächen oder Farben, dafür mehr Kontrast</string>
+    <string name="mode_eink_dark">Weiß auf Schwarz</string>
+    <string name="mode_eink_dark_summary">Ein schwarzer Bildschirm mit weißer Schrift statt Schwarz auf Weiß</string>
+    <string name="mode_eink_wallpaper">Hintergrundbild behalten</string>
+    <string name="mode_eink_wallpaper_summary">Zeigt das Hintergrundbild statt einer einfarbigen Fläche. Schalte bei einem dunklen Bild „Weiß auf Schwarz“ ein.</string>
+    <string name="action_toggle_eink">E-Ink-Modus ein-/ausschalten</string>
+    <string name="onboarding_eink_title">E-Ink-Modus</string>
+    <string name="onboarding_eink_message">Das sieht nach einem E-Paper-Gerät aus. Der E-Ink-Modus schaltet Animationen, Schatten und durchsichtige Flächen aus und zeigt NovaRedux in Schwarz-Weiß. Einschalten? Du kannst das später in den Einstellungen unter „Modi“ ändern.</string>
+    <string name="onboarding_eink_on">Einschalten</string>
+    <string name="onboarding_eink_not_now">Jetzt nicht</string>
 </resources>

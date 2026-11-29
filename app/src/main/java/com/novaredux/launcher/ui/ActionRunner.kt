@@ -138,6 +138,10 @@ class ActionRunner(
                 viewModel.set(Pref.hideStatusBar, !viewModel.state.value.prefs.hideStatusBar)
                 true
             }
+            GestureAction.TOGGLE_EINK -> {
+                viewModel.set(Pref.modeEink, !viewModel.state.value.prefs.modeEink)
+                true
+            }
             GestureAction.TOGGLE_DOCK -> {
                 host.toggleDock()
                 true

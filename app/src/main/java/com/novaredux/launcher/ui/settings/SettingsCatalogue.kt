@@ -60,6 +60,7 @@ import com.novaredux.launcher.ui.theme.ThemeMode
 import com.novaredux.launcher.ui.LauncherViewModel
 import com.novaredux.launcher.ui.settings.groups.GroupListBuilder
 import com.novaredux.launcher.ui.ScrollEffect
+import com.novaredux.launcher.ui.settings.modes.ModesSection
 
 // The single registry of every setting, grouped into sections. Adding a
 // setting means adding one entry here once its pref field and setter exist.
@@ -2314,7 +2315,9 @@ object SettingsCatalogue {
                     look = SettingItem.RowLook(positive = { permission.granted(context) })
                 )
             }
-        )
+        ),
+        // Modes (#26): E-ink mode, and its options.
+        ModesSection.section(viewModel)
     )
     }
 

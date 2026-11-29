@@ -1205,4 +1205,20 @@
     <string name="a11y_taller">ज़्यादा ऊंचा करें</string>
     <string name="a11y_shorter">कम ऊंचा करें</string>
     <string name="a11y_no_room">वहां कोई जगह खाली नहीं है</string>
+    <!-- Modes (modes/, #26): each holds some settings while it is on, and their rows say so. -->
+    <string name="settings_section_modes">मोड</string>
+    <string name="section_modes_subtitle">ई-पेपर स्क्रीन के लिए ई-इंक मोड</string>
+    <string name="mode_held_by_eink">‘मोड’ में ई-इंक मोड ने सेट किया है</string>
+    <!-- E-ink mode (modes/eink, #27). -->
+    <string name="mode_eink">ई-इंक मोड</string>
+    <string name="mode_eink_summary">ई-पेपर स्क्रीन के लिए: कोई ऐनिमेशन, छाया, पारदर्शी सतह या रंग नहीं, और ज़्यादा कंट्रास्ट</string>
+    <string name="mode_eink_dark">काले पर सफ़ेद</string>
+    <string name="mode_eink_dark_summary">सफ़ेद पर काले के बजाय, काली स्क्रीन पर सफ़ेद टेक्स्ट</string>
+    <string name="mode_eink_wallpaper">वॉलपेपर रखें</string>
+    <string name="mode_eink_wallpaper_summary">सादी स्क्रीन के बजाय वॉलपेपर दिखाएं. गहरे वॉलपेपर के लिए ‘काले पर सफ़ेद’ चालू करें.</string>
+    <string name="action_toggle_eink">ई-इंक मोड चालू/बंद करें</string>
+    <string name="onboarding_eink_title">ई-इंक मोड</string>
+    <string name="onboarding_eink_message">यह ई-पेपर डिवाइस लगता है. ई-इंक मोड ऐनिमेशन, छाया और पारदर्शी सतहें बंद कर देता है और NovaRedux को काले और सफ़ेद में दिखाता है. क्या इसे चालू करें? आप इसे बाद में सेटिंग में ‘मोड’ में बदल सकते हैं.</string>
+    <string name="onboarding_eink_on">चालू करें</string>
+    <string name="onboarding_eink_not_now">अभी नहीं</string>
 </resources>

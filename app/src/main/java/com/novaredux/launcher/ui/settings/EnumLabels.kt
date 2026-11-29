@@ -86,6 +86,7 @@ object EnumLabels {
         GestureAction.OPEN_FEED -> R.string.action_open_feed
         GestureAction.VOICE_SEARCH -> R.string.action_voice_search
         GestureAction.PRIVATE_SPACE -> R.string.action_private_space
+        GestureAction.TOGGLE_EINK -> R.string.action_toggle_eink
         GestureAction.LAUNCH_INTENT -> R.string.action_launch_shortcut
     }
 
