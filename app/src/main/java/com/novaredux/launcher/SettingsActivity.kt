@@ -1203,6 +1203,7 @@ class SettingsActivity : AppCompatActivity() {
             preview.kind == PreviewKind.HOME || preview.kind == PreviewKind.SEARCH_BAR ||
             preview.kind == PreviewKind.DRAWER || preview.kind == PreviewKind.DOCK ||
             preview.kind == PreviewKind.SEARCH
+        binding.previewPane.plain = com.novaredux.launcher.modes.ModeLayer.look(prefs)?.background
         // Same guard as the in-list holder: never rebuild mid slider drag.
         if (!previews.isTracking) {
             val view = paneView ?: com.novaredux.launcher.ui.settings.preview.SettingsPreviewView(this).also {

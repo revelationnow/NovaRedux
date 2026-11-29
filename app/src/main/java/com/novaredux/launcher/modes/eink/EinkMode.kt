@@ -11,6 +11,7 @@ import com.novaredux.launcher.ui.DrawerStyle
 import com.novaredux.launcher.ui.LabelConfig
 import com.novaredux.launcher.ui.NavBarButtons
 import com.novaredux.launcher.ui.ScrollEffect
+import com.novaredux.launcher.ui.SearchBarConfig
 import com.novaredux.launcher.ui.StatusBarIcons
 import com.novaredux.launcher.ui.WallpaperScrollMode
 import com.novaredux.launcher.ui.theme.ThemeMode
@@ -44,6 +45,9 @@ object EinkMode : Mode {
         Hold(R.string.drawer_bg_opacity) { it.copy(drawerBgOpacity = 1f) },
         Hold(R.string.dock_bg_opacity) { it.copy(dockBgOpacity = 1f) },
         Hold(R.string.icon_glass) { it.copy(iconGlass = IconGlass.OFF) },
+        // The search bars, at home, in the drawer and in the search window:
+        // no shadow, no glass (whose rows share the icons' Glass title).
+        Hold(R.string.search_bar_shadow) { it.copy(searchBarConfig = flatBars(it.searchBarConfig)) },
         Hold(R.string.themed_icons) { it.copy(themedIcons = true) },
         Hold(R.string.themed_icons_autogen) { it.copy(themedIconsAutogen = true) },
         Hold(R.string.theme_mode) { it.copy(themeMode = if (it.modeEinkDark) ThemeMode.DARK else ThemeMode.LIGHT) },
@@ -80,6 +84,16 @@ object EinkMode : Mode {
             dock = config.dock.copy(shadow = null),
             drawer = config.drawer.copy(shadow = null),
             folder = config.folder.copy(shadow = null)
+        ).encode()
+    }
+
+    private fun flatBars(raw: String): String {
+        val bars = SearchBarConfig.decode(raw)
+        val off = IconGlass.OFF.name
+        return bars.copy(
+            desktop = bars.desktop.copy(shadow = false, glass = off),
+            drawer = bars.drawer.copy(shadow = false, glass = off),
+            window = bars.window?.copy(shadow = false, glass = off)
         ).encode()
     }
 

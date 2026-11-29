@@ -26,6 +26,13 @@ class LauncherPreferences(private val context: Context) {
         context.novaReduxStore.edit { spec.write(it, value) }
     }
 
+    // One setting worked out from the settings as stored, in one edit: for a
+    // document a screen changes one part of (the search bars), so the parts
+    // it leaves keep the user's values and never a mode's (#26).
+    suspend fun <T : Any> update(spec: PrefSpec<T>, transform: (LauncherPrefs) -> T) {
+        context.novaReduxStore.edit { spec.write(it, transform(decode(it))) }
+    }
+
     // Several settings in one edit, as the first run's looks write them.
     suspend fun setAll(writes: List<PrefWrite<*>>) {
         if (writes.isEmpty()) return

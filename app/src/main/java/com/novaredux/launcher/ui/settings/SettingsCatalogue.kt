@@ -245,18 +245,13 @@ object SettingsCatalogue {
 
         // Every row on a search bar's page edits one field of its slice of
         // the searchBarConfig JSON (SearchBarPrefs), written back whole.
+        // From the stored settings: a mode may hold parts of the bars (#26).
         fun editDesktopBar(change: (DesktopSearchBarConfig) -> DesktopSearchBarConfig) {
-            viewModel.set(
-                Pref.searchBarConfig,
-                SearchBarPrefs.withDesktopBar(viewModel.state.value.prefs, change).searchBarConfig
-            )
+            viewModel.update(Pref.searchBarConfig) { SearchBarPrefs.withDesktopBar(it, change).searchBarConfig }
         }
 
         fun editDrawerBar(change: (DrawerSearchBarConfig) -> DrawerSearchBarConfig) {
-            viewModel.set(
-                Pref.searchBarConfig,
-                SearchBarPrefs.withDrawerBar(viewModel.state.value.prefs, change).searchBarConfig
-            )
+            viewModel.update(Pref.searchBarConfig) { SearchBarPrefs.withDrawerBar(it, change).searchBarConfig }
         }
 
         // A button on the bar. Turning one on adds it after the others, so
@@ -417,8 +412,10 @@ object SettingsCatalogue {
         // The search window's bar, from the Search page: what it wore until
         // now (the home bar's look) with the change made.
         val editWindowBar = { change: (WindowSearchBarConfig) -> WindowSearchBarConfig ->
-            val full = SearchBarConfig.decode(viewModel.state.value.prefs.searchBarConfig)
-            viewModel.set(Pref.searchBarConfig, full.copy(window = change(full.windowBar())).encode())
+            viewModel.update(Pref.searchBarConfig) { stored ->
+                val full = SearchBarConfig.decode(stored.searchBarConfig)
+                full.copy(window = change(full.windowBar())).encode()
+            }
         }
         // The desktop bar's placement, on its own page and on Home screen.
         val desktopBarPlacement = { title: Int ->

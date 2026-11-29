@@ -3,13 +3,17 @@ package com.novaredux.launcher.modes
 import com.novaredux.launcher.R
 import com.novaredux.launcher.data.IconGlass
 import com.novaredux.launcher.data.LauncherPrefs
+import com.novaredux.launcher.ui.DesktopSearchBarConfig
+import com.novaredux.launcher.ui.DrawerSearchBarConfig
 import com.novaredux.launcher.ui.DrawerStyle
 import com.novaredux.launcher.ui.LabelConfig
 import com.novaredux.launcher.ui.LabelOverride
 import com.novaredux.launcher.ui.NavBarButtons
 import com.novaredux.launcher.ui.ScrollEffect
+import com.novaredux.launcher.ui.SearchBarConfig
 import com.novaredux.launcher.ui.StatusBarIcons
 import com.novaredux.launcher.ui.WallpaperScrollMode
+import com.novaredux.launcher.ui.WindowSearchBarConfig
 import com.novaredux.launcher.ui.theme.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -46,7 +50,12 @@ class ModeLayerTest {
         labelColor = "#FFFF0000",
         pageIndicatorColor = "#FF00FF00",
         darkStatusIcons = StatusBarIcons.LIGHT,
-        navBarButtons = NavBarButtons.LIGHT
+        navBarButtons = NavBarButtons.LIGHT,
+        searchBarConfig = SearchBarConfig(
+            desktop = DesktopSearchBarConfig(shadow = true, glass = "FROSTED"),
+            drawer = DrawerSearchBarConfig(shadow = true),
+            window = WindowSearchBarConfig(shadow = true, glass = "CLEAR")
+        ).encode()
     )
 
     @Test
@@ -83,7 +92,12 @@ class ModeLayerTest {
             labelColor = "",
             pageIndicatorColor = "",
             darkStatusIcons = StatusBarIcons.AUTO,
-            navBarButtons = NavBarButtons.AUTO
+            navBarButtons = NavBarButtons.AUTO,
+            searchBarConfig = SearchBarConfig(
+                desktop = DesktopSearchBarConfig(shadow = false, glass = "OFF"),
+                drawer = DrawerSearchBarConfig(shadow = false),
+                window = WindowSearchBarConfig(shadow = false, glass = "OFF")
+            ).encode()
         )
         assertEquals(expected, ModeLayer.applied(on))
     }

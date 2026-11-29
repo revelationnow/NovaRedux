@@ -153,6 +153,11 @@ class LauncherViewModel(
     // need more than their own key written keep a function of their own.
     fun <T : Any> set(spec: PrefSpec<T>, value: T) = persist { preferences.set(spec, value) }
 
+    // A setting worked out from the stored settings, not the state's, which
+    // carry any mode's overlay (#26): for a part of a document changed.
+    fun <T : Any> update(spec: PrefSpec<T>, transform: (LauncherPrefs) -> T) =
+        persist { preferences.update(spec, transform) }
+
     // Several settings in one write (the first run's looks). With replant,
     // the planted first-run layout is built again for the grid they set.
     fun setAll(writes: List<com.novaredux.launcher.data.PrefWrite<*>>, replant: Boolean = false) = persist {
@@ -1730,7 +1735,7 @@ class LauncherViewModel(
     // bar the user has already placed. Reads the store rather than the state
     // snapshot, which may not have loaded yet on the wizard's first frame.
     suspend fun placeDefaultSearchBar() {
-        val config = SearchBarConfig.decode(preferences.snapshot().searchBarConfig)
+        val config = SearchBarConfig.decode(preferences.stored().searchBarConfig)
         if (SearchBarPlacement.fromName(config.desktop.placement) != SearchBarPlacement.NONE) return
         preferences.set(Pref.searchBarConfig, config.copy(desktop = DesktopSearchBarConfig.FRESH).encode())
     }

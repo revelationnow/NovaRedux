@@ -26,8 +26,17 @@ class PreviewPane @JvmOverloads constructor(
             invalidate()
         }
 
+    // A mode's plain colour in the wallpaper's place (E-ink mode's paper,
+    // #27), as home shows it: the pane fills with it instead of clearing.
+    var plain: Int? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+
     override fun dispatchDraw(canvas: Canvas) {
-        if (showsWallpaper) canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
+        if (showsWallpaper) canvas.drawColor(plain ?: Color.TRANSPARENT, PorterDuff.Mode.SRC)
         super.dispatchDraw(canvas)
     }
 }
