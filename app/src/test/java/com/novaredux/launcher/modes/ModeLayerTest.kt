@@ -94,9 +94,9 @@ class ModeLayerTest {
             darkStatusIcons = StatusBarIcons.AUTO,
             navBarButtons = NavBarButtons.AUTO,
             searchBarConfig = SearchBarConfig(
-                desktop = DesktopSearchBarConfig(shadow = false, glass = "OFF"),
-                drawer = DrawerSearchBarConfig(shadow = false),
-                window = WindowSearchBarConfig(shadow = false, glass = "OFF")
+                desktop = DesktopSearchBarConfig(shadow = false, glass = "OFF", wireframe = true),
+                drawer = DrawerSearchBarConfig(shadow = false, filled = false),
+                window = WindowSearchBarConfig(shadow = false, glass = "OFF", wireframe = true)
             ).encode()
         )
         assertEquals(expected, ModeLayer.applied(on))

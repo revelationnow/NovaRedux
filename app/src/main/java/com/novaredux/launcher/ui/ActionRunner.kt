@@ -146,6 +146,12 @@ class ActionRunner(
                 com.novaredux.launcher.modes.eink.EinkRefresh.flash(host.root)
                 true
             }
+            GestureAction.TOGGLE_CALM -> {
+                val prefs = viewModel.state.value.prefs
+                val calm = com.novaredux.launcher.modes.calm.CalmMode
+                viewModel.setAll(calm.turn(!calm.on(prefs), prefs))
+                true
+            }
             GestureAction.TOGGLE_DOCK -> {
                 host.toggleDock()
                 true

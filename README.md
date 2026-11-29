@@ -38,11 +38,11 @@ Legend: ✅ done · 🟡 partial · ❌ missing · ❔ needs a check on a device
 | Status | Features |
 | --- | --- |
 | ✅ Done | 178 |
-| 🟡 Partial | 4 |
+| 🟡 Partial | 5 |
 | ❌ Missing | 0 |
 | ❔ Needs a check on a device | 0 |
 | ⛔ Won't do | 2 |
-| **Total** | **184** |
+| **Total** | **185** |
 
 <details>
 <summary><b>Home screen</b> · 23 features · ✅ 23</summary>
@@ -302,7 +302,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing · ❔ needs a check on a device
 </details>
 
 <details>
-<summary><b>Beyond Nova</b> · 24 features · ✅ 23 · 🟡 1</summary>
+<summary><b>Beyond Nova</b> · 25 features · ✅ 23 · 🟡 2</summary>
 
 | Status | Feature | Since | Prime | Priority | What Nova did | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -330,6 +330,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing · ❔ needs a check on a device
 | ✅ | Screen time card on the feed |  |  | P2 | Microsoft Launcher's screen time | #17. A ready-made feed card: today's screen time, the top three apps and the unlocks, with usage access (ScreenTime, ScreenTimeCardSource). On an Android 15 emulator it asked for usage access, then showed the day as soon as access was on; not yet tried on a phone |
 | ✅ | Rotate in place |  |  | P2 | Smart Launcher's Rotate on place | #20. Under Screen orientation when it is Auto-rotate (or Default on a tablet), off by default: the window stays upright and, as the phone turns on its side, each icon, folder and widget on the home screen and in the dock and each tile in the app drawer turns upright where it is; a widget is laid out on its cells' width and height swapped (RotateInPlace, WorkspaceCanvas.turn). Nothing turns while the phone's auto-rotate is off. On an Android 15 emulator, with the phone held on its side through a test hook, the home screen's icons and widget and the drawer's tiles turned and turned back; not yet tried on a phone |
 | 🟡 | E-ink mode |  |  | P2 | The plain look of inkOS and the e-paper launchers | #26, #27. In Settings, Modes, off by default; the first run offers it once on a device from an e-paper maker (Onyx Boox, Mudita, Bigme, Meebook, Boyue). While it is on it holds the settings that smear or dither on e-paper (animations, scroll and page effects, see-through surfaces, blur and shadows, the wallpaper's motion) and gives them back when it goes off (ModeLayer, EinkMode). Black on white, or White on black, through a grey high-contrast filter (ModeWindows), with themed icons, and the labels, page indicator, clock, buttons and glance widget in black or white; Keep the wallpaper keeps it behind them. A Toggle E-ink mode action for gestures and the home screen. A Refresh screen action flashes black then white to clear ghosting, and can run by itself on coming home from an app or after the drawer or a folder closes (EinkRefresh, #28); with Volume keys turn pages, the volume and page keys turn home's and the drawer's pages (EinkKeys). docs/EINK.md. Not yet tried on an e-paper device |
+| 🟡 | Calm mode |  |  | P2 | The quiet, text-first home of Olauncher and inkOS; Android's Focus and Bedtime modes | #29. In Settings, Modes, off by default: no badges or notification text on icons, no frequent or suggested apps in the drawer and search, no web suggestions, no feed, and a list drawer, held over the user's settings and given back when it goes off (CalmMode). Options: a grey screen, names without icons in the list drawer. Schedules (days, a start and an end, several) turn it on by themselves; turned off in a scheduled stretch it stays off until the stretch ends. A Toggle Calm mode action and a Quick Settings tile. With E-ink mode on too, calm decides what shows and e-ink how it draws. docs/CALM.md. The pause before distracting apps comes next (#30) |
 
 </details>
 

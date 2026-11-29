@@ -1,12 +1,14 @@
 package com.novaredux.launcher.data
 
 import android.content.Context
+import com.novaredux.launcher.modes.ModeClock
 import com.novaredux.launcher.modes.ModeLayer
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
@@ -102,9 +104,11 @@ class LauncherPreferences(private val context: Context) {
         .flowOn(kotlinx.coroutines.Dispatchers.Default)
 
     // The settings the launcher runs on: the stored ones with any mode that
-    // is on laid over them (ModeLayer). Read-only: a change goes through the
-    // setters, which write the store.
-    val flow: Flow<LauncherPrefs> = storedFlow.map(ModeLayer::applied).distinctUntilChanged()
+    // is on laid over them (ModeLayer), laid again as a schedule's edge comes
+    // (ModeClock). Read-only: a change goes through the setters, which write
+    // the store.
+    val flow: Flow<LauncherPrefs> = storedFlow.combine(ModeClock.ticks) { stored, _ -> ModeLayer.applied(stored) }
+        .distinctUntilChanged()
         .onEach { latest = it }
         .flowOn(kotlinx.coroutines.Dispatchers.Default)
 

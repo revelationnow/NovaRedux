@@ -1297,7 +1297,7 @@
     <string name="a11y_no_room">No free spot there</string>
     <!-- Modes (modes/, #26): each holds some settings while it is on, and their rows say so. -->
     <string name="settings_section_modes">Modes</string>
-    <string name="section_modes_subtitle">E-ink mode for e-paper screens</string>
+    <string name="section_modes_subtitle">E-ink and Calm modes</string>
     <string name="mode_held_by_eink">Set by E-ink mode, in Modes</string>
     <!-- E-ink mode (modes/eink, #27). -->
     <string name="mode_eink">E-ink mode</string>
@@ -1319,4 +1319,26 @@
     <string name="mode_eink_page_keys">Volume keys turn pages</string>
     <string name="mode_eink_page_keys_summary">Volume down or the page-forward button turns to the next page of home or the drawer, volume up goes back. Not while a folder or search is open.</string>
     <string name="action_refresh_screen">Refresh screen</string>
+    <!-- Calm mode (modes/calm, #29). -->
+    <string name="mode_held_by_calm">Set by Calm mode, in Modes</string>
+    <string name="mode_calm">Calm mode</string>
+    <string name="mode_calm_summary">Fewer pulls: no badges, notification text, suggested apps, web suggestions or feed, and the drawer as a list</string>
+    <string name="mode_calm_by_schedule">On now, by its schedule. Turned off, it stays off until this stretch ends.</string>
+    <string name="mode_calm_schedules">Schedules</string>
+    <string name="mode_calm_schedules_off">None</string>
+    <string name="mode_calm_schedules_none">None yet. Calm mode turns on and off by itself at the times you set.</string>
+    <string name="mode_calm_schedules_more">%1$s, and %2$d more</string>
+    <string name="mode_calm_schedule_add">Add</string>
+    <string name="mode_calm_schedule_days">On these days</string>
+    <string name="mode_calm_schedule_from">Calm from</string>
+    <string name="mode_calm_schedule_until">Calm until</string>
+    <string name="mode_calm_schedule_range">%1$s, %2$s–%3$s</string>
+    <string name="mode_calm_every_day">Every day</string>
+    <string name="mode_calm_weekdays">Weekdays</string>
+    <string name="mode_calm_weekends">Weekends</string>
+    <string name="mode_calm_grey">Grey screen</string>
+    <string name="mode_calm_grey_summary">Take the color out of every screen</string>
+    <string name="mode_calm_names_only">Names only in the drawer</string>
+    <string name="mode_calm_names_only_summary">The list drawer shows apps by name, without their icons</string>
+    <string name="action_toggle_calm">Toggle Calm mode</string>
 </resources>

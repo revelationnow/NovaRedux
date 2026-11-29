@@ -88,6 +88,7 @@ object EnumLabels {
         GestureAction.PRIVATE_SPACE -> R.string.action_private_space
         GestureAction.TOGGLE_EINK -> R.string.action_toggle_eink
         GestureAction.REFRESH_SCREEN -> R.string.action_refresh_screen
+        GestureAction.TOGGLE_CALM -> R.string.action_toggle_calm
         GestureAction.LAUNCH_INTENT -> R.string.action_launch_shortcut
     }
 

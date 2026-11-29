@@ -684,7 +684,17 @@ data class LauncherPrefs(
     // and page keys turning pages.
     val modeEinkRefreshHome: Boolean = false,
     val modeEinkRefreshClose: Boolean = false,
-    val modeEinkPageKeys: Boolean = false
+    val modeEinkPageKeys: Boolean = false,
+    // Calm mode (#29), for a phone that pulls at you less: on by hand, or by
+    // its schedules (modes/calm/CalmSchedule, "1,2,3,4,5@540-1020"); a grey
+    // screen and names without icons in the list drawer as options. Turned
+    // off during a scheduled stretch, it stays off until that stretch ends
+    // (an ISO local date-time; "" for none).
+    val modeCalm: Boolean = false,
+    val modeCalmGrey: Boolean = false,
+    val modeCalmNamesOnly: Boolean = false,
+    val modeCalmSchedules: Set<String> = emptySet(),
+    val modeCalmSkipUntil: String = ""
 )
 
 object BadgeLimits {

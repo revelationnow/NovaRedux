@@ -187,7 +187,12 @@ class BackupRoundTripTest {
         modeEinkWallpaper = true,
         modeEinkRefreshHome = true,
         modeEinkRefreshClose = true,
-        modeEinkPageKeys = true
+        modeEinkPageKeys = true,
+        modeCalm = true,
+        modeCalmGrey = true,
+        modeCalmNamesOnly = true,
+        modeCalmSchedules = setOf("1,2,3,4,5@540-1020"),
+        modeCalmSkipUntil = "2026-11-30T17:00"
     )
 
     // A pinned app shortcut with its own Edit: hidden label and a picked

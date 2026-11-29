@@ -232,6 +232,10 @@ class AppDrawerAdapter(
         return has > had && has < target
     }
 
+    // Calm mode's names without icons, in the list (#29).
+    private fun namesOnly(prefs: com.novaredux.launcher.data.LauncherPrefs?): Boolean =
+        prefs != null && com.novaredux.launcher.modes.calm.CalmMode.namesOnly(prefs)
+
     // True when something a tile draws changed.
     fun setDisplay(
         iconScale: Float,
@@ -239,7 +243,8 @@ class AppDrawerAdapter(
         prefs: com.novaredux.launcher.data.LauncherPrefs? = null
     ): Boolean {
         val labelStyleChanged = prefs != null && (
-            labelPrefs?.labelSize != prefs.labelSize ||
+            namesOnly(labelPrefs) != namesOnly(prefs) ||
+                labelPrefs?.labelSize != prefs.labelSize ||
                 labelPrefs?.labelColor != prefs.labelColor ||
                 labelPrefs?.labelShadow != prefs.labelShadow ||
                 labelPrefs?.labelFont != prefs.labelFont ||
@@ -637,6 +642,7 @@ class AppDrawerAdapter(
                 )
             }
             binding.appIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            binding.appIcon.visibility = if (namesOnly(labelPrefs)) View.GONE else View.VISIBLE
             sizeIcon(binding.root, binding.appIcon, baseIconPx, keepInsideTile = false)
             bindIcon(binding.appIcon, app)
             binding.root.setOnClickListener { onClick(it, app) }

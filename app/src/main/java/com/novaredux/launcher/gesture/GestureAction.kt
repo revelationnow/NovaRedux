@@ -77,7 +77,11 @@ enum class GestureAction {
 
     // The screen flashed black and white, to clear an e-paper panel's
     // ghosting (EinkRefresh, #28).
-    REFRESH_SCREEN;
+    REFRESH_SCREEN,
+
+    // Calm mode on or off (modes/calm, #29); off during a scheduled stretch,
+    // until it ends.
+    TOGGLE_CALM;
 
     // Actions that mean nothing without a target.
     val needsPayload: Boolean

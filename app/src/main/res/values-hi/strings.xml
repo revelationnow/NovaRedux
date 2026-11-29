@@ -1207,7 +1207,7 @@
     <string name="a11y_no_room">वहां कोई जगह खाली नहीं है</string>
     <!-- Modes (modes/, #26): each holds some settings while it is on, and their rows say so. -->
     <string name="settings_section_modes">मोड</string>
-    <string name="section_modes_subtitle">ई-पेपर स्क्रीन के लिए ई-इंक मोड</string>
+    <string name="section_modes_subtitle">ई-इंक और शांत मोड</string>
     <string name="mode_held_by_eink">‘मोड’ में ई-इंक मोड ने सेट किया है</string>
     <!-- E-ink mode (modes/eink, #27). -->
     <string name="mode_eink">ई-इंक मोड</string>
@@ -1229,4 +1229,26 @@
     <string name="mode_eink_page_keys">वॉल्यूम बटन से पेज पलटें</string>
     <string name="mode_eink_page_keys_summary">वॉल्यूम कम या आगे-पेज बटन होम स्क्रीन या ड्रॉअर का अगला पेज दिखाता है, वॉल्यूम ज़्यादा पिछला. फ़ोल्डर या खोज खुली होने पर नहीं.</string>
     <string name="action_refresh_screen">स्क्रीन रीफ़्रेश करें</string>
+    <!-- Calm mode (modes/calm, #29). -->
+    <string name="mode_held_by_calm">‘मोड’ में शांत मोड ने सेट किया है</string>
+    <string name="mode_calm">शांत मोड</string>
+    <string name="mode_calm_summary">कम खिंचाव: न बैज, न नोटिफ़िकेशन टेक्स्ट, न सुझाए गए ऐप, न वेब सुझाव, न फ़ीड, और ड्रॉअर एक सूची के रूप में</string>
+    <string name="mode_calm_by_schedule">अभी अपने शेड्यूल से चालू है. बंद करने पर यह इस अवधि के ख़त्म होने तक बंद रहेगा.</string>
+    <string name="mode_calm_schedules">शेड्यूल</string>
+    <string name="mode_calm_schedules_off">कोई नहीं</string>
+    <string name="mode_calm_schedules_none">अभी कोई नहीं. शांत मोड आपके तय किए समय पर अपने आप चालू और बंद होता है.</string>
+    <string name="mode_calm_schedules_more">%1$s और %2$d अन्य</string>
+    <string name="mode_calm_schedule_add">जोड़ें</string>
+    <string name="mode_calm_schedule_days">इन दिनों में</string>
+    <string name="mode_calm_schedule_from">शांत कब से</string>
+    <string name="mode_calm_schedule_until">शांत कब तक</string>
+    <string name="mode_calm_schedule_range">%1$s, %2$s–%3$s</string>
+    <string name="mode_calm_every_day">हर दिन</string>
+    <string name="mode_calm_weekdays">कार्यदिवस</string>
+    <string name="mode_calm_weekends">सप्ताहांत</string>
+    <string name="mode_calm_grey">धूसर स्क्रीन</string>
+    <string name="mode_calm_grey_summary">हर स्क्रीन से रंग हटा दें</string>
+    <string name="mode_calm_names_only">ड्रॉअर में सिर्फ़ नाम</string>
+    <string name="mode_calm_names_only_summary">सूची वाला ड्रॉअर ऐप्स को उनके आइकॉन के बिना, सिर्फ़ नाम से दिखाता है</string>
+    <string name="action_toggle_calm">शांत मोड चालू/बंद करें</string>
 </resources>

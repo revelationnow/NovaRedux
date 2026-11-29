@@ -33,6 +33,7 @@ object ActionIcons {
         GestureAction.PRIVATE_SPACE -> R.drawable.ic_action_private_space
         GestureAction.TOGGLE_EINK -> R.drawable.ic_action_eink
         GestureAction.REFRESH_SCREEN -> R.drawable.ic_action_refresh_screen
+        GestureAction.TOGGLE_CALM -> R.drawable.ic_action_calm
         GestureAction.SEARCH_QUERY -> R.drawable.ic_action_search
         // Not offered as standalone home icons (they need a specific gesture
         // context or a payload target), but map to something sensible.

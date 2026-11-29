@@ -1207,7 +1207,7 @@
     <string name="a11y_no_room">Dort ist kein Platz frei</string>
     <!-- Modes (modes/, #26): each holds some settings while it is on, and their rows say so. -->
     <string name="settings_section_modes">Modi</string>
-    <string name="section_modes_subtitle">E-Ink-Modus für E-Paper-Displays</string>
+    <string name="section_modes_subtitle">E-Ink- und Ruhemodus</string>
     <string name="mode_held_by_eink">Vom E-Ink-Modus festgelegt, unter „Modi“</string>
     <!-- E-ink mode (modes/eink, #27). -->
     <string name="mode_eink">E-Ink-Modus</string>
@@ -1229,4 +1229,26 @@
     <string name="mode_eink_page_keys">Lautstärketasten blättern um</string>
     <string name="mode_eink_page_keys_summary">Leiser oder die Vorwärts-Taste blättert auf dem Startbildschirm oder im App-Drawer eine Seite weiter, lauter eine zurück. Nicht bei geöffnetem Ordner oder geöffneter Suche.</string>
     <string name="action_refresh_screen">Bildschirm aktualisieren</string>
+    <!-- Calm mode (modes/calm, #29). -->
+    <string name="mode_held_by_calm">Vom Ruhemodus festgelegt, unter „Modi“</string>
+    <string name="mode_calm">Ruhemodus</string>
+    <string name="mode_calm_summary">Weniger Ablenkung: keine Badges, Benachrichtigungstexte, App-Vorschläge, Websuggestionen oder Feed, und der App-Drawer als Liste</string>
+    <string name="mode_calm_by_schedule">Jetzt durch einen Zeitplan an. Ausgeschaltet bleibt er aus, bis dieser Zeitraum endet.</string>
+    <string name="mode_calm_schedules">Zeitpläne</string>
+    <string name="mode_calm_schedules_off">Keine</string>
+    <string name="mode_calm_schedules_none">Noch keine. Der Ruhemodus schaltet sich zu den Zeiten, die du festlegst, selbst ein und aus.</string>
+    <string name="mode_calm_schedules_more">%1$s und %2$d weitere</string>
+    <string name="mode_calm_schedule_add">Hinzufügen</string>
+    <string name="mode_calm_schedule_days">An diesen Tagen</string>
+    <string name="mode_calm_schedule_from">Ruhe ab</string>
+    <string name="mode_calm_schedule_until">Ruhe bis</string>
+    <string name="mode_calm_schedule_range">%1$s, %2$s–%3$s</string>
+    <string name="mode_calm_every_day">Jeden Tag</string>
+    <string name="mode_calm_weekdays">Werktags</string>
+    <string name="mode_calm_weekends">Am Wochenende</string>
+    <string name="mode_calm_grey">Graustufen</string>
+    <string name="mode_calm_grey_summary">Nimmt jedem Bildschirm die Farbe</string>
+    <string name="mode_calm_names_only">Nur Namen im App-Drawer</string>
+    <string name="mode_calm_names_only_summary">Der App-Drawer als Liste zeigt Apps nur mit Namen, ohne Symbole</string>
+    <string name="action_toggle_calm">Ruhemodus ein-/ausschalten</string>
 </resources>

@@ -59,7 +59,8 @@ object ActionShortcut {
         GestureAction.VOICE_SEARCH,
         GestureAction.PRIVATE_SPACE,
         GestureAction.TOGGLE_EINK,
-        GestureAction.REFRESH_SCREEN
+        GestureAction.REFRESH_SCREEN,
+        GestureAction.TOGGLE_CALM
     )
 
     // What a picker lists on this phone: the private space action only

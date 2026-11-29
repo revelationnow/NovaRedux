@@ -1229,7 +1229,7 @@
     <string name="a11y_no_room">Pas d\'emplacement libre à cet endroit</string>
     <!-- Modes (modes/, #26): each holds some settings while it is on, and their rows say so. -->
     <string name="settings_section_modes">Modes</string>
-    <string name="section_modes_subtitle">Mode E-ink pour écrans à encre électronique</string>
+    <string name="section_modes_subtitle">Modes E-ink et Calme</string>
     <string name="mode_held_by_eink">Défini par le mode E-ink, dans Modes</string>
     <!-- E-ink mode (modes/eink, #27). -->
     <string name="mode_eink">Mode E-ink</string>
@@ -1251,4 +1251,26 @@
     <string name="mode_eink_page_keys">Les touches de volume tournent les pages</string>
     <string name="mode_eink_page_keys_summary">Volume bas ou le bouton page suivante passe à la page suivante de l\'écran d\'accueil ou du tiroir, volume haut revient en arrière. Pas quand un dossier ou la recherche est ouvert.</string>
     <string name="action_refresh_screen">Rafraîchir l\'écran</string>
+    <!-- Calm mode (modes/calm, #29). -->
+    <string name="mode_held_by_calm">Défini par le mode Calme, dans Modes</string>
+    <string name="mode_calm">Mode Calme</string>
+    <string name="mode_calm_summary">Moins de sollicitations : ni pastilles, ni texte de notification, ni apps suggérées, ni suggestions web, ni flux, et le tiroir en liste</string>
+    <string name="mode_calm_by_schedule">Activé maintenant par son horaire. Désactivé, il le reste jusqu\'à la fin de cette plage.</string>
+    <string name="mode_calm_schedules">Horaires</string>
+    <string name="mode_calm_schedules_off">Aucun</string>
+    <string name="mode_calm_schedules_none">Aucun pour l\'instant. Le mode Calme s\'active et se désactive seul aux heures que vous choisissez.</string>
+    <string name="mode_calm_schedules_more">%1$s et %2$d autres</string>
+    <string name="mode_calm_schedule_add">Ajouter</string>
+    <string name="mode_calm_schedule_days">Ces jours-là</string>
+    <string name="mode_calm_schedule_from">Calme à partir de</string>
+    <string name="mode_calm_schedule_until">Calme jusqu\'à</string>
+    <string name="mode_calm_schedule_range">%1$s, %2$s–%3$s</string>
+    <string name="mode_calm_every_day">Tous les jours</string>
+    <string name="mode_calm_weekdays">En semaine</string>
+    <string name="mode_calm_weekends">Le week-end</string>
+    <string name="mode_calm_grey">Écran en gris</string>
+    <string name="mode_calm_grey_summary">Retire la couleur de tous les écrans</string>
+    <string name="mode_calm_names_only">Noms seuls dans le tiroir</string>
+    <string name="mode_calm_names_only_summary">Le tiroir en liste montre les apps par leur nom, sans leurs icônes</string>
+    <string name="action_toggle_calm">Activer ou désactiver le mode Calme</string>
 </resources>

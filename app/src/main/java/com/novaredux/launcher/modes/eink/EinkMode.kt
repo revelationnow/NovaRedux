@@ -46,8 +46,11 @@ object EinkMode : Mode {
         Hold(R.string.dock_bg_opacity) { it.copy(dockBgOpacity = 1f) },
         Hold(R.string.icon_glass) { it.copy(iconGlass = IconGlass.OFF) },
         // The search bars, at home, in the drawer and in the search window:
-        // no shadow, no glass (whose rows share the icons' Glass title).
-        Hold(R.string.search_bar_shadow) { it.copy(searchBarConfig = flatBars(it.searchBarConfig)) },
+        // outlined, with no shadow or glass (whose rows share the icons'
+        // Glass title), so a bar reads on paper as a line, not a smudge.
+        Hold(R.string.search_bar_shadow, R.string.search_bar_wireframe, R.string.drawer_bar_filled) {
+            it.copy(searchBarConfig = outlinedBars(it.searchBarConfig))
+        },
         Hold(R.string.themed_icons) { it.copy(themedIcons = true) },
         Hold(R.string.themed_icons_autogen) { it.copy(themedIconsAutogen = true) },
         Hold(R.string.theme_mode) { it.copy(themeMode = if (it.modeEinkDark) ThemeMode.DARK else ThemeMode.LIGHT) },
@@ -87,13 +90,13 @@ object EinkMode : Mode {
         ).encode()
     }
 
-    private fun flatBars(raw: String): String {
+    private fun outlinedBars(raw: String): String {
         val bars = SearchBarConfig.decode(raw)
         val off = IconGlass.OFF.name
         return bars.copy(
-            desktop = bars.desktop.copy(shadow = false, glass = off),
-            drawer = bars.drawer.copy(shadow = false, glass = off),
-            window = bars.window?.copy(shadow = false, glass = off)
+            desktop = bars.desktop.copy(shadow = false, glass = off, wireframe = true),
+            drawer = bars.drawer.copy(shadow = false, glass = off, filled = false),
+            window = bars.window?.copy(shadow = false, glass = off, wireframe = true)
         ).encode()
     }
 

@@ -10,6 +10,7 @@ object Modes {
 
     fun install(app: Application, preferences: LauncherPreferences) {
         ModeWindows.install(app, preferences.flow)
+        ModeClock.install(app, preferences.storedFlow)
         EinkRefresh.install(app)
     }
 }

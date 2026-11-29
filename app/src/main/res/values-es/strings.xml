@@ -1229,7 +1229,7 @@
     <string name="a11y_no_room">No hay sitio libre ahí</string>
     <!-- Modes (modes/, #26): each holds some settings while it is on, and their rows say so. -->
     <string name="settings_section_modes">Modos</string>
-    <string name="section_modes_subtitle">Modo E-ink para pantallas de tinta electrónica</string>
+    <string name="section_modes_subtitle">Modos E-ink y Calma</string>
     <string name="mode_held_by_eink">Lo fija el modo E-ink, en Modos</string>
     <!-- E-ink mode (modes/eink, #27). -->
     <string name="mode_eink">Modo E-ink</string>
@@ -1251,4 +1251,26 @@
     <string name="mode_eink_page_keys">Las teclas de volumen pasan página</string>
     <string name="mode_eink_page_keys_summary">Bajar volumen o el botón de avanzar pasa a la página siguiente de la pantalla de inicio o del cajón, subir volumen vuelve atrás. No con una carpeta o la búsqueda abiertas.</string>
     <string name="action_refresh_screen">Actualizar pantalla</string>
+    <!-- Calm mode (modes/calm, #29). -->
+    <string name="mode_held_by_calm">Lo fija el modo Calma, en Modos</string>
+    <string name="mode_calm">Modo Calma</string>
+    <string name="mode_calm_summary">Menos tirones: sin insignias, texto de notificaciones, apps sugeridas, sugerencias web ni feed, y el cajón como lista</string>
+    <string name="mode_calm_by_schedule">Activado ahora por su horario. Si lo desactivas, sigue desactivado hasta que termine este tramo.</string>
+    <string name="mode_calm_schedules">Horarios</string>
+    <string name="mode_calm_schedules_off">Ninguno</string>
+    <string name="mode_calm_schedules_none">Aún no hay ninguno. El modo Calma se activa y desactiva solo a las horas que elijas.</string>
+    <string name="mode_calm_schedules_more">%1$s y %2$d más</string>
+    <string name="mode_calm_schedule_add">Añadir</string>
+    <string name="mode_calm_schedule_days">Estos días</string>
+    <string name="mode_calm_schedule_from">Calma desde</string>
+    <string name="mode_calm_schedule_until">Calma hasta</string>
+    <string name="mode_calm_schedule_range">%1$s, %2$s–%3$s</string>
+    <string name="mode_calm_every_day">Todos los días</string>
+    <string name="mode_calm_weekdays">Entre semana</string>
+    <string name="mode_calm_weekends">Fines de semana</string>
+    <string name="mode_calm_grey">Pantalla en gris</string>
+    <string name="mode_calm_grey_summary">Quita el color de todas las pantallas</string>
+    <string name="mode_calm_names_only">Solo nombres en el cajón</string>
+    <string name="mode_calm_names_only_summary">El cajón en lista muestra las apps por su nombre, sin iconos</string>
+    <string name="action_toggle_calm">Activar o desactivar el modo Calma</string>
 </resources>

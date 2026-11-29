@@ -1251,7 +1251,7 @@
     <string name="a11y_no_room">Там нет свободного места</string>
     <!-- Modes (modes/, #26): each holds some settings while it is on, and their rows say so. -->
     <string name="settings_section_modes">Режимы</string>
-    <string name="section_modes_subtitle">Режим E-ink для экранов на электронных чернилах</string>
+    <string name="section_modes_subtitle">Режимы E-ink и «Спокойствие»</string>
     <string name="mode_held_by_eink">Задано режимом E-ink (раздел «Режимы»)</string>
     <!-- E-ink mode (modes/eink, #27). -->
     <string name="mode_eink">Режим E-ink</string>
@@ -1273,4 +1273,26 @@
     <string name="mode_eink_page_keys">Клавиши громкости листают страницы</string>
     <string name="mode_eink_page_keys_summary">Уменьшение громкости или кнопка «вперёд» листает главный экран или меню приложений на страницу вперёд, увеличение — назад. Не работает при открытой папке или поиске.</string>
     <string name="action_refresh_screen">Обновить экран</string>
+    <!-- Calm mode (modes/calm, #29). -->
+    <string name="mode_held_by_calm">Задано режимом «Спокойствие» (раздел «Режимы»)</string>
+    <string name="mode_calm">Режим «Спокойствие»</string>
+    <string name="mode_calm_summary">Меньше отвлечений: без значков, текста уведомлений, предлагаемых приложений, веб-подсказок и ленты, а меню приложений — списком</string>
+    <string name="mode_calm_by_schedule">Сейчас включён по расписанию. Если выключить, он останется выключенным до конца этого периода.</string>
+    <string name="mode_calm_schedules">Расписания</string>
+    <string name="mode_calm_schedules_off">Нет</string>
+    <string name="mode_calm_schedules_none">Пока нет. Режим «Спокойствие» сам включается и выключается в заданное время.</string>
+    <string name="mode_calm_schedules_more">%1$s и ещё %2$d</string>
+    <string name="mode_calm_schedule_add">Добавить</string>
+    <string name="mode_calm_schedule_days">В эти дни</string>
+    <string name="mode_calm_schedule_from">Спокойствие с</string>
+    <string name="mode_calm_schedule_until">Спокойствие до</string>
+    <string name="mode_calm_schedule_range">%1$s, %2$s–%3$s</string>
+    <string name="mode_calm_every_day">Каждый день</string>
+    <string name="mode_calm_weekdays">По будням</string>
+    <string name="mode_calm_weekends">По выходным</string>
+    <string name="mode_calm_grey">Серый экран</string>
+    <string name="mode_calm_grey_summary">Убирает цвет со всех экранов</string>
+    <string name="mode_calm_names_only">Только названия в меню</string>
+    <string name="mode_calm_names_only_summary">Меню приложений списком показывает приложения по названию, без значков</string>
+    <string name="action_toggle_calm">Включить/выключить «Спокойствие»</string>
 </resources>
