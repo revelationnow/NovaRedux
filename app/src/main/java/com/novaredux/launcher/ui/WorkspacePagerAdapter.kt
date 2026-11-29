@@ -380,6 +380,8 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             "${prefs.labelSize},${prefs.labelColor},${prefs.labelShadow},${prefs.labelFont},${prefs.labelSingleLine}|" +
             "${prefs.labelFontFile}|" +
             "${prefs.iconSwipeIndicator}|" +
+            // A mode's colours for labels over the home screen (#26).
+            "${com.novaredux.launcher.modes.ModeLayer.look(prefs)?.onHome}|" +
             // A rotation changes the padding and the cell arithmetic below,
             // and nothing in the prefs announces it.
             "${host.landscape()}|" +

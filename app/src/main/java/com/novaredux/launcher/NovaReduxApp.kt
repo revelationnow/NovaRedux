@@ -32,6 +32,7 @@ class NovaReduxApp : Application() {
         com.novaredux.launcher.data.StoreRecovery.install(this)
         applyStoredTheme()
         followLauncherAnimations()
+        com.novaredux.launcher.modes.ModeWindows.install(this, graph.preferences.flow)
         // A timeout lock the app went away during leaves the screen timeout
         // short; it is put back here.
         com.novaredux.launcher.ui.TimeoutLock.restore(this)

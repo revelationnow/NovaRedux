@@ -9,6 +9,7 @@ import android.widget.TextView
 import com.novaredux.launcher.R
 import com.novaredux.launcher.data.LauncherPrefs
 import com.novaredux.launcher.data.SettingEnumSerializer
+import com.novaredux.launcher.modes.ModeLayer
 import com.novaredux.launcher.ui.theme.Styles
 import com.novaredux.launcher.ui.theme.SurfaceId
 import java.util.EnumMap
@@ -34,6 +35,12 @@ enum class LabelFont {
 // Applies the label-appearance prefs (size, color, shadow, font) to any icon
 // label. Visibility stays a per-surface decision at the call site.
 object LabelStyler {
+
+    // What is drawn straight over the home screen's background (labels, the
+    // page indicator, the swipe marks): white, or a mode's colour where it
+    // paints that background (E-ink mode's black on paper, #27).
+    fun onWallpaper(context: Context, prefs: LauncherPrefs): Int =
+        ModeLayer.look(prefs)?.onHome ?: context.getColor(R.color.onWallpaper)
 
     // Typeface.create walks font families; resolve each font exactly once.
     private val typefaces = EnumMap<LabelFont, Typeface>(LabelFont::class.java)
@@ -78,7 +85,7 @@ object LabelStyler {
         }
         val fallback = when {
             surface != null -> Styles.resolve(view.context, prefs).of(surface).text
-            onWallpaper -> view.context.getColor(R.color.onWallpaper)
+            onWallpaper -> onWallpaper(view.context, prefs)
             else -> view.context.getColor(R.color.textPrimary)
         }
         val size = (override.size ?: prefs.labelSize).coerceIn(9, 18)

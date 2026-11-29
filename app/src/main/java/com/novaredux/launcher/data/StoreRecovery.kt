@@ -51,7 +51,7 @@ object StoreRecovery {
             val manager = AppWidgetManager.getInstance(context)
             val bound = NovaReduxWidgetHost(context, NovaReduxWidgetHost.HOST_ID).appWidgetIds.toSet()
             repository.importBackup(
-                newest.readText(), preferences.snapshot(), catalog.actions::isInstalled,
+                newest.readText(), preferences.stored(), catalog.actions::isInstalled,
                 widgetBound = { id, provider ->
                     id in bound && manager.getAppWidgetInfo(id)?.provider?.flattenToString() == provider
                 },

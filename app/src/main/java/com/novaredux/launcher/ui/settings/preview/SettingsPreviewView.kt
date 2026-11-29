@@ -617,7 +617,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 prefs.pageIndicatorStyle, HOME_PREVIEW_PAGES, false,
                 LabelStyler.parseColor(
                     prefs.pageIndicatorColor.ifEmpty { prefs.labelColor },
-                    context.getColor(R.color.onWallpaper)
+                    LabelStyler.onWallpaper(context, prefs)
                 ),
                 0f
             )

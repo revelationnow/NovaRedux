@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- View tags on a window's root view, for the modes' window look
+         (ModeWindows): whether it drew the filter layer, and the window
+         background it painted over. -->
+    <item name="tag_mode_filter" type="id" />
+    <item name="tag_mode_background" type="id" />
     <!-- View tag: a label's XML-declared maxLines, so single-line mode can be
          undone on recycled views. -->
     <item name="tag_default_max_lines" type="id" />

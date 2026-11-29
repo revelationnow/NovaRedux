@@ -13,9 +13,13 @@ import android.text.format.DateUtils
 import android.view.View
 import android.widget.RemoteViews
 import com.novaredux.launcher.R
+import com.novaredux.launcher.appGraph
+import com.novaredux.launcher.data.LauncherPrefs
+import com.novaredux.launcher.modes.ModeLayer
 import com.novaredux.launcher.search.EventRanking
 import com.novaredux.launcher.search.SearchResult
 import com.novaredux.launcher.weather.BreezyWeather
+import kotlinx.coroutines.runBlocking
 
 // What the glance widget shows (#13), built fresh each time it is drawn.
 internal object GlanceViews {
@@ -32,10 +36,17 @@ internal object GlanceViews {
     private const val COL_BEGIN = 2
     private const val COL_END = 3
     private const val COL_ALL_DAY = 4
+    private val TEXTS = intArrayOf(R.id.glanceDate, R.id.glanceEvent, R.id.glanceAlarm, R.id.glanceWeather)
 
     fun build(context: Context): RemoteViews {
         val now = System.currentTimeMillis()
-        val views = RemoteViews(context.packageName, R.layout.widget_glance)
+        // A mode's colour for text over the home screen (E-ink mode, #27):
+        // plain text in it, as the labels have, in place of shadowed white.
+        val onHome = ModeLayer.look(prefs(context))?.onHome
+        val views = RemoteViews(
+            context.packageName, if (onHome == null) R.layout.widget_glance else R.layout.widget_glance_plain
+        )
+        onHome?.let { color -> TEXTS.forEach { views.setTextColor(it, color) } }
         val date = DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH
         views.setTextViewText(R.id.glanceDate, DateUtils.formatDateTime(context, now, date))
         views.setOnClickPendingIntent(R.id.glanceDate, open(context, CODE_DATE, calendarAt(now)))
@@ -57,6 +68,13 @@ internal object GlanceViews {
             views.setOnClickPendingIntent(R.id.glanceWeather, breezy)
         }
         return views
+    }
+
+    // The settings as the home screen has them, modes laid over (#26): the
+    // last read, or one now, as this runs off the main thread.
+    private fun prefs(context: Context): LauncherPrefs {
+        val preferences = context.appGraph.preferences
+        return preferences.latest ?: runBlocking { preferences.snapshot() }
     }
 
     private fun show(views: RemoteViews, id: Int, text: CharSequence?) {

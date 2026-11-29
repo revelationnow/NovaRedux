@@ -1,6 +1,7 @@
 package com.novaredux.launcher.data
 
 import android.content.Context
+import com.novaredux.launcher.modes.ModeLayer
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -84,13 +85,30 @@ class LauncherPreferences(private val context: Context) {
         context.novaReduxStore.edit { writeAll(it, prefs) }
     }
 
+    // The settings as stored: the user's own. Backups, imports and resets
+    // read these, so a mode's values never reach a file or the store.
     // distinctUntilChanged: unrelated store writes (the model document, a
     // gate flag) otherwise re-emit an equal snapshot and re-render the UI.
     // Decoded off the main thread: every store write (a layout edit too)
     // re-reads the whole store, and the collectors are on the main thread.
-    val flow: Flow<LauncherPrefs> = context.novaReduxStore.data.map(::decode).distinctUntilChanged()
+    val storedFlow: Flow<LauncherPrefs> = context.novaReduxStore.data.map(::decode).distinctUntilChanged()
+        .flowOn(kotlinx.coroutines.Dispatchers.Default)
+
+    // The settings the launcher runs on: the stored ones with any mode that
+    // is on laid over them (ModeLayer). Read-only: a change goes through the
+    // setters, which write the store.
+    val flow: Flow<LauncherPrefs> = storedFlow.map(ModeLayer::applied).distinctUntilChanged()
         .onEach { latest = it }
         .flowOn(kotlinx.coroutines.Dispatchers.Default)
+
+    suspend fun stored(): LauncherPrefs = storedFlow.first()
+
+    // The per-surface label document rewritten from what the store holds
+    // now, in one edit: what a screen last drew can trail the store by a
+    // write, and holds any mode's overlay.
+    suspend fun updateLabelConfig(transform: (String) -> String) {
+        context.novaReduxStore.edit { it[Pref.labelConfig.key] = transform(it[Pref.labelConfig.key].orEmpty()) }
+    }
 
     // The settings as last read, for whoever can't wait for the flow: a
     // screen picks its accent color before it inflates anything, and its

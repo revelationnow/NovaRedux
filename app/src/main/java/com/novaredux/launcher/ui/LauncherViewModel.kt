@@ -975,10 +975,12 @@ class LauncherViewModel(
     // sees the stored override (values kept while switched off); an all-null
     // or switched-off one inherits the desktop labels.
     fun updateLabelOverride(context: LabelContext, transform: (LabelOverride) -> LabelOverride) {
-        val prefs = state.value.prefs
-        val config = LabelConfig.decode(prefs.labelConfig)
-        val updated = config.with(context, transform(config.stored(context)))
-        viewModelScope.launch { preferences.set(Pref.labelConfig, updated.encode()) }
+        viewModelScope.launch {
+            preferences.updateLabelConfig { raw ->
+                val config = LabelConfig.parse(raw)
+                config.with(context, transform(config.stored(context))).encode()
+            }
+        }
     }
 
     fun setFolderShowCount(value: Boolean) = persist { preferences.setFolderShowCount(value) }
@@ -1736,13 +1738,14 @@ class LauncherViewModel(
     // Back to what a fresh install on this screen starts with: its grid and
     // the default search bar, over an empty home screen.
     suspend fun resetToDefaults() = repository.resetToDefaults(
-        preferences.snapshot(),
+        preferences.stored(),
         DeviceProfile.forDevice(getApplication()).applyTo(LauncherPrefs()).copy(
             searchBarConfig = SearchBarConfig(desktop = DesktopSearchBarConfig.FRESH).encode()
         )
     )
 
-    suspend fun exportBackup(): String = repository.exportBackup(state.value.prefs)
+    // The user's own settings, never a mode's overlay (#26).
+    suspend fun exportBackup(): String = repository.exportBackup(preferences.stored())
 
     fun autoBackups(): List<java.io.File> = repository.autoBackups()
 
@@ -1754,7 +1757,7 @@ class LauncherViewModel(
         if (autoBackupWritten) return
         autoBackupWritten = true
         viewModelScope.launch {
-            val prefs = state.value.prefs
+            val prefs = preferences.stored()
             withContext(Dispatchers.Default) { repository.writeAutoBackup(prefs) }
         }
     }
@@ -1764,7 +1767,7 @@ class LauncherViewModel(
     // Off the main thread: the decode, an install check per item and the
     // snapshot write are no work for it.
     suspend fun importBackup(raw: String): LauncherRepository.ImportResult = withContext(Dispatchers.IO) {
-        repository.importBackup(raw, preferences.snapshot(), ::isInstalled, widgetBoundCheck())
+        repository.importBackup(raw, preferences.stored(), ::isInstalled, widgetBoundCheck())
     }
 
     // A backup file the user picked: Supernova's own, or another launcher's,
@@ -1783,7 +1786,7 @@ class LauncherViewModel(
             is PickedBackup.Own -> importBackup(picked.json)
             is PickedBackup.Other -> repository.importLayout(
                 picked.layout,
-                preferences.snapshot(),
+                preferences.stored(),
                 LayoutConverter.Phone(
                     activityFor = catalog.actions::launchActivity,
                     encodeIcon = { bytes ->

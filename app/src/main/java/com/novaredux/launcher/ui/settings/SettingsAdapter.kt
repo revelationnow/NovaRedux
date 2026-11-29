@@ -21,6 +21,7 @@ import com.novaredux.launcher.databinding.ItemSettingSectionBinding
 import com.novaredux.launcher.databinding.ItemSettingSliderBinding
 import com.novaredux.launcher.databinding.ItemSettingStyleTargetBinding
 import com.novaredux.launcher.databinding.ItemSettingToggleBinding
+import com.novaredux.launcher.modes.ModeLayer
 
 // Renders SettingItems from the latest LauncherPrefs snapshot. Prefs updates
 // rebind rows; controls the user is actively touching are left alone so a
@@ -352,7 +353,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             )
             val titleText = item.titleText
             if (titleText != null) binding.settingTitle.text = titleText else binding.settingTitle.setText(item.title)
-            val blocked = item.blockedBy(prefs)
+            val blocked = blockedOrHeld(item, prefs)
             val subtitle = blocked ?: item.subtitle
             val subtitleText = item.subtitleText?.invoke(prefs)
             when {
@@ -451,10 +452,12 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 binding.settingSeek.progress = current - item.min
             }
             binding.settingValue.text = item.display(current)
-            val note = item.note?.invoke(prefs)
+            // Held by a mode: its reason takes the note's place.
+            val held = ModeLayer.heldBy(prefs, item.title)
+            val note = held?.let { binding.root.context.getString(it) } ?: item.note?.invoke(prefs)
             binding.settingNote.text = note
             binding.settingNote.visibility = if (note == null) View.GONE else View.VISIBLE
-            bindWaiting(item.waitingOn(prefs))
+            bindWaiting(item.waitingOn(prefs), held != null)
             // Named, and its value read as the row shows it (not a percent).
             val title = binding.root.context.getString(item.title)
             binding.settingSeek.contentDescription = title
@@ -492,14 +495,18 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
 
         // Waiting on another row: all of it fades, the bar ignores touches
         // (a disabled SeekBar passes them on) and any tap leads to that row.
-        private fun bindWaiting(waitsFor: Int?) {
-            val alpha = if (waitsFor != null) BLOCKED_ALPHA else 1f
-            for (view in listOf(binding.settingTitle, binding.settingValue, binding.settingSeek, binding.settingNote)) {
+        // Held by a mode: faded and still, its reason readable.
+        private fun bindWaiting(waitsFor: Int?, held: Boolean) {
+            val alpha = if (waitsFor != null || held) BLOCKED_ALPHA else 1f
+            for (view in listOf(binding.settingTitle, binding.settingValue, binding.settingSeek)) {
                 view.alpha = alpha
             }
+            binding.settingNote.alpha = if (waitsFor != null) BLOCKED_ALPHA else 1f
             binding.stepDown.alpha = alpha
             binding.stepUp.alpha = alpha
-            binding.settingSeek.isEnabled = waitsFor == null
+            binding.stepDown.isEnabled = !held
+            binding.stepUp.isEnabled = !held
+            binding.settingSeek.isEnabled = waitsFor == null && !held
             if (waitsFor != null) {
                 binding.root.setOnClickListener { onShowRow(waitsFor) }
             } else {
@@ -548,7 +555,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             val vertical = ((if (twoLines) TWO_LINE_PADDING_DP else ONE_LINE_PADDING_DP) * density).toInt()
             val start = if (item.look.icon == 0 && tiled) GROUP_TEXT_START_DP else GROUP_SIDE_DP
             binding.root.setPaddingRelative((start * density).toInt(), vertical, binding.root.paddingEnd, vertical)
-            val blocked = item.blockedBy(prefs)
+            val blocked = blockedOrHeld(item, prefs)
             if (blocked != null) {
                 // Greyed: the reason stands in for the value, under the title.
                 binding.settingSubtitle.setText(blocked)
@@ -834,3 +841,8 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         const val BLOCKED_ALPHA = 0.38f
     }
 }
+
+// Why a row can't change now: a mode holding its setting (ModeLayer, #26),
+// or the row's own reason.
+private fun blockedOrHeld(item: SettingItem, prefs: LauncherPrefs): Int? =
+    ModeLayer.heldBy(prefs, item.title) ?: item.blockedBy(prefs)

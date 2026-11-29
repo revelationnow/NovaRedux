@@ -46,6 +46,7 @@ import com.novaredux.launcher.data.Pref
 import com.novaredux.launcher.data.PrefWrite
 import com.novaredux.launcher.databinding.ActivityOnboardingBinding
 import com.novaredux.launcher.runLogged
+import com.novaredux.launcher.modes.ModeLayer
 import com.novaredux.launcher.ui.AnimationScale
 import com.novaredux.launcher.ui.LabelFont
 import com.novaredux.launcher.ui.LauncherViewModel
@@ -486,7 +487,9 @@ class OnboardingActivity : AppCompatActivity() {
         // Shown now: the chosen tile, and the preview with the icons it has
         // (re-rendered ones follow as they come). Should the write not come
         // back as worked out, the stored settings take over after a moment.
-        val expected = com.novaredux.launcher.data.LauncherPreferences.applied(current, writes)
+        // A mode on (a rerun in E-ink mode, #26) holds its settings in the
+        // state too.
+        val expected = ModeLayer.applied(com.novaredux.launcher.data.LauncherPreferences.applied(current, writes))
         pendingPrefs = expected
         binding.root.removeCallbacks(clearPending)
         binding.root.postDelayed(clearPending, PENDING_MS)

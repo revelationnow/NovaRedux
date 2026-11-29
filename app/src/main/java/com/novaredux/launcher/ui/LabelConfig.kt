@@ -80,12 +80,19 @@ data class LabelConfig(
         fun decode(raw: String): LabelConfig {
             if (raw.isBlank()) return EMPTY
             if (raw == lastRaw) return lastDecoded
-            val decoded = runLogged("read label settings") {
-                json.decodeFromString(serializer(), raw)
-            }.getOrDefault(EMPTY)
+            val decoded = parse(raw)
             lastRaw = raw
             lastDecoded = decoded
             return decoded
         }
+
+        // The document read afresh, without decode's memo: for readers off
+        // the main thread (a store edit, the modes' overlay).
+        fun parse(raw: String): LabelConfig =
+            if (raw.isBlank()) {
+                EMPTY
+            } else {
+                runLogged("read label settings") { json.decodeFromString(serializer(), raw) }.getOrDefault(EMPTY)
+            }
     }
 }

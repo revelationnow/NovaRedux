@@ -2067,7 +2067,7 @@ class LauncherActivity :
                         state.prefs.pageIndicatorAutoHide,
                         LabelStyler.parseColor(
                             state.prefs.pageIndicatorColor.ifEmpty { state.prefs.labelColor },
-                            getColor(R.color.onWallpaper)
+                            LabelStyler.onWallpaper(this@LauncherActivity, state.prefs)
                         ),
                         Animations.factor(state.prefs)
                     )
@@ -3307,7 +3307,7 @@ class LauncherActivity :
             if (prefs.iconSwipeIndicator && (item.swipeAction != null || item.swipeActionDown != null || item.swipeToOpen)) {
                 com.novaredux.launcher.ui.SwipeIndicatorDrawable(
                     resources.displayMetrics.density,
-                    LabelStyler.parseColor(prefs.labelColor, getColor(R.color.onWallpaper))
+                    LabelStyler.parseColor(prefs.labelColor, LabelStyler.onWallpaper(this, prefs))
                 )
             } else {
                 null

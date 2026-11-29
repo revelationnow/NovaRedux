@@ -5,7 +5,6 @@ import android.graphics.drawable.Drawable
 import android.view.View
 import androidx.core.graphics.Insets
 import androidx.core.view.isVisible
-import com.novaredux.launcher.R
 import com.novaredux.launcher.data.DockImage
 import com.novaredux.launcher.data.LauncherPrefs
 import com.novaredux.launcher.databinding.ActivityLauncherBinding
@@ -57,7 +56,7 @@ internal class DockChrome(
         val arrow = if (arrowWanted(prefs)) {
             SwipeArrowDrawable(
                 context.resources.displayMetrics.density,
-                LabelStyler.parseColor(prefs.labelColor, context.getColor(R.color.onWallpaper))
+                LabelStyler.parseColor(prefs.labelColor, LabelStyler.onWallpaper(context, prefs))
             )
         } else {
             null
