@@ -2327,6 +2327,8 @@ class DrawerController(
             // The automatic column count and the page rows follow the icon
             // size (columnCount, syncPages).
             iconScale(prefs),
+            // Calm mode's names only turns pages into pages of names (#33).
+            com.novaredux.launcher.modes.calm.CalmMode.namesOnly(prefs),
             prefs.drawerPaddingH, prefs.drawerPaddingV
         )
         if (key == appliedStyle) return
@@ -2675,6 +2677,8 @@ class DrawerController(
         var pages: List<List<Any>> = emptyList()
         var infinite = false
         var columns = 4
+        // Rows of names, not tiles (Calm mode's names only, #33).
+        var names = false
 
         override fun getItemCount(): Int = when {
             pages.isEmpty() -> 0
@@ -2728,7 +2732,8 @@ class DrawerController(
             (recycler.layoutManager as GridLayoutManager).spanCount = columns
             val side = sidePaddingPx()
             if (recycler.paddingLeft != side || recycler.paddingRight != side) recycler.setPadding(side, 0, side, 0)
-            pageAdapter.displayMode = AppDrawerAdapter.DisplayMode.TILE
+            pageAdapter.displayMode =
+                if (pagerAdapter.names) AppDrawerAdapter.DisplayMode.ROW else AppDrawerAdapter.DisplayMode.TILE
             pageAdapter.tileWidthPx = gridWidthPx() / columns
             lastDisplay?.let { pageAdapter.setDisplay(it.first, it.second, it.third) }
             pageAdapter.submitPage(items)
@@ -2823,12 +2828,15 @@ class DrawerController(
             return
         }
         val prefs = viewModel.state.value.prefs
-        val columns = columnCount(prefs)
+        // Calm mode's names only (#33): a page is a column of names.
+        val names = com.novaredux.launcher.modes.calm.CalmMode.namesOnly(prefs)
+        val columns = if (names) 1 else columnCount(prefs)
         val rows = pageRows(prefs)
         cutRows = rows
         val perPage = (rows * columns).coerceAtLeast(1)
         val pages = adapter.items().chunked(perPage)
         val wasEmpty = pagerAdapter.pages.isEmpty()
+        pagerAdapter.names = names
         pagerAdapter.columns = columns
         pagerAdapter.infinite = prefs.drawerInfiniteScroll
         pagerAdapter.pages = pages
@@ -2924,6 +2932,11 @@ class DrawerController(
 
     private fun pageRows(prefs: LauncherPrefs): Int {
         val pager = binding.drawerPager
+        // Calm mode's names only (#33): as many rows of names as fit.
+        if (com.novaredux.launcher.modes.calm.CalmMode.namesOnly(prefs)) {
+            val room = pager.height - pager.paddingTop - pager.paddingBottom
+            return (room / nameRowHeightPx(prefs)).coerceAtLeast(MIN_NAME_ROWS)
+        }
         // Or the count runs a row past the page.
         val rowHeight = minTileHeightPx(prefs)
         // The pager's bottom padding keeps the navigation bar's strip.
@@ -2931,6 +2944,20 @@ class DrawerController(
         return rowCount(prefs).takeIf { it > 0 }
             ?.let { if (isLandscape()) minOf(it, fits) else it }
             ?: fits.coerceAtLeast(3)
+    }
+
+    // A row of names' height (Calm mode, #33): a list row without its icon,
+    // laid out at the grid's width with the drawer's labels.
+    private fun nameRowHeightPx(prefs: LauncherPrefs): Int {
+        val row = com.novaredux.launcher.databinding.ItemDrawerAppRowBinding.inflate(
+            android.view.LayoutInflater.from(context)
+        )
+        row.appIcon.visibility = View.GONE
+        row.appLabel.text = context.getString(R.string.app_label)
+        LabelStyler.apply(row.appLabel, prefs, onWallpaper = false, context = LabelContext.DRAWER, inGrid = false)
+        val width = View.MeasureSpec.makeMeasureSpec(gridWidthPx().coerceAtLeast(1), View.MeasureSpec.EXACTLY)
+        row.root.measure(width, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        return row.root.measuredHeight.coerceAtLeast(1)
     }
 
     // The rows set for this orientation: landscape's own when set, else the
@@ -2962,6 +2989,7 @@ class DrawerController(
         const val WIDE_CELL_DP = 96f
         // The icon box and the minimum height item_drawer_app declares.
         const val TILE_ICON_DP = 48
+        const val MIN_NAME_ROWS = 3
         const val TILE_MIN_HEIGHT_DP = 98
         // The icon box item_drawer_app_row declares.
         const val ROW_ICON_DP = 40
