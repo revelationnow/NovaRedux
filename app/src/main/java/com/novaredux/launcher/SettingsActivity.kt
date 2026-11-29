@@ -588,7 +588,6 @@ class SettingsActivity : AppCompatActivity() {
             pickLockMethod = ::showLockMethodPicker,
             editHiddenApps = ::showHiddenAppsPicker,
             setHiddenAppsLock = ::setHiddenAppsLock,
-            showStoredSwitches = { adapter.updatePrefs(viewModel.state.value.prefs) },
             pickLabelFontFile = { then ->
                 afterFontFile = then
                 runLogged("pick a font file") {
@@ -659,7 +658,7 @@ class SettingsActivity : AppCompatActivity() {
                 )
             },
             openSection = { title -> navigateTo(title, 0) }
-        )
+        ).apply { showStoredSwitches = { adapter.updatePrefs(viewModel.state.value.prefs) } }
         sections = SettingsCatalogue.sections(context = this, viewModel = viewModel, actions = actions)
         styleSection = SettingsCatalogue.styleSection(context = this, viewModel = viewModel, actions = actions)
         renderedFeedCards = viewModel.state.value.model.feedCards

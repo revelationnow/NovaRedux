@@ -91,9 +91,6 @@ object SettingsCatalogue {
         val pickLockMethod: () -> Unit = {},
         val editHiddenApps: () -> Unit = {},
         val setHiddenAppsLock: (Boolean) -> Unit = {},
-        // The switches show what is stored again: one that asks first (Calm
-        // mode's wait, #30) shows it until the answer.
-        val showStoredSwitches: () -> Unit = {},
         // Label font > Font file (#6): pick one, then make the choice.
         val pickLabelFontFile: (then: () -> Unit) -> Unit = {},
         val editSearchChips: () -> Unit = {},
@@ -154,7 +151,11 @@ object SettingsCatalogue {
         // Opens a section by title (a built-in card's own settings page,
         // the Desktop search bar page).
         val openSection: (Int) -> Unit = {}
-    )
+    ) {
+        // The switches show what is stored again: one that asks first (Calm
+        // mode's wait, #30) shows it until the answer.
+        var showStoredSwitches: () -> Unit = {}
+    }
 
     // Builds the rows whose tap offers one value out of a list. The pick
     // itself is the activity's (Actions.pickChoice), shown as a menu under
@@ -2317,7 +2318,7 @@ object SettingsCatalogue {
             }
         ),
         // Modes (#26): E-ink mode, and its options.
-        ModesSection.section(context, viewModel, actions.showStoredSwitches)
+        ModesSection.section(context, viewModel) { actions.showStoredSwitches() }
     )
     }
 
