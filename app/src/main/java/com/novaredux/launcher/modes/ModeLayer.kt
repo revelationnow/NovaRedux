@@ -16,13 +16,15 @@ object ModeLayer {
     private val modes: List<Mode> = listOf(CalmMode, EinkMode)
 
     fun applied(prefs: LauncherPrefs): LauncherPrefs =
-        on(prefs).fold(prefs) { held, mode -> mode.holds.fold(held) { next, hold -> hold.set(next) } }
+        on(prefs).fold(prefs) { held, mode ->
+            mode.holds.fold(held) { next, hold -> if (hold.applies(next)) hold.set(next) else next }
+        }
 
     // Why a Settings row can't change now: the reason of the mode that holds
     // it, or null while none does.
     @StringRes
     fun heldBy(prefs: LauncherPrefs, @StringRes row: Int): Int? =
-        on(prefs).lastOrNull { mode -> mode.holds.any { row in it.rows } }?.reason
+        on(prefs).lastOrNull { mode -> mode.holds.any { row in it.rows && it.applies(prefs) } }?.reason
 
     // How NovaRedux's windows look: as the last mode on with a look of its
     // own has them, or as they always do (null).

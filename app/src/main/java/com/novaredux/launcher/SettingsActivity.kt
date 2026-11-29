@@ -588,6 +588,7 @@ class SettingsActivity : AppCompatActivity() {
             pickLockMethod = ::showLockMethodPicker,
             editHiddenApps = ::showHiddenAppsPicker,
             setHiddenAppsLock = ::setHiddenAppsLock,
+            showStoredSwitches = { adapter.updatePrefs(viewModel.state.value.prefs) },
             pickLabelFontFile = { then ->
                 afterFontFile = then
                 runLogged("pick a font file") {

@@ -1251,4 +1251,24 @@
     <string name="mode_calm_names_only">ड्रॉअर में सिर्फ़ नाम</string>
     <string name="mode_calm_names_only_summary">सूची वाला ड्रॉअर ऐप्स को उनके आइकॉन के बिना, सिर्फ़ नाम से दिखाता है</string>
     <string name="action_toggle_calm">शांत मोड चालू/बंद करें</string>
+    <!-- Calm mode's pause (modes/calm, #30). -->
+    <string name="mode_calm_pause_apps">ऐप्स से पहले विराम</string>
+    <string name="mode_calm_pause_seconds">विराम की अवधि</string>
+    <string name="mode_calm_hold_notifications">उनकी सूचनाएं रोकें</string>
+    <string name="mode_calm_hold_notifications_summary">शांत मोड चालू रहते हुए, विराम वाले ऐप्स की सूचनाएं नोटिफ़िकेशन सारांश के समय का इंतज़ार करती हैं</string>
+    <string name="mode_calm_off_wait">बंद करने से पहले इंतज़ार</string>
+    <string name="mode_calm_off_wait_summary">शांत मोड बंद करने में आधा मिनट लगता है</string>
+    <string name="calm_pause_open">खोलें</string>
+    <string name="calm_pause_not_now">अभी नहीं</string>
+    <string name="calm_pause_opens">आज खोला गया: %1$d</string>
+    <string name="calm_pause_wait">%1$d में खोलें</string>
+    <string name="calm_pause_ready">फिर भी खोलना है?</string>
+    <string name="calm_off_wait">आप इसे %1$d में बंद कर पाएंगे</string>
+    <string name="calm_off_ready">शांत मोड बंद करें?</string>
+    <string name="calm_off_turn_off">बंद करें</string>
+    <string name="calm_off_keep">चालू रखें</string>
+    <plurals name="mode_calm_pause_seconds_value">
+        <item quantity="one">%d सेकंड</item>
+        <item quantity="other">%d सेकंड</item>
+    </plurals>
 </resources>

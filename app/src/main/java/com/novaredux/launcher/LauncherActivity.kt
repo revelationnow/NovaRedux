@@ -2708,7 +2708,9 @@ class LauncherActivity :
         return prefs.drawerRememberPosition
     }
 
-    private fun launchApp(app: LaunchableApp, anchor: View? = null) {
+    // paused: past a mode's pause already (Calm mode's, #30).
+    private fun launchApp(app: LaunchableApp, anchor: View? = null, paused: Boolean = false) {
+        if (!paused && pausesFirst(app.packageName, app.userSerial, app.label) { launchApp(app, anchor, true) }) return
         launchWithAnimation(anchor) { bounds, options ->
             runLogged("launch app") {
                 viewModel.appCatalog().actions.launch(app, bounds, options)
@@ -2720,6 +2722,15 @@ class LauncherActivity :
                 Toast.makeText(this, getString(R.string.unable_to_launch, app.label), Toast.LENGTH_SHORT).show()
             }.isSuccess
         }
+    }
+
+    // A mode's pause before an app opens (Calm mode's, #30): true if it took
+    // the open over, to run `open` once the user chooses to.
+    private fun pausesFirst(packageName: String, userSerial: Long, label: String? = null, open: () -> Unit): Boolean {
+        val name = label ?: viewModel.state.value.apps
+            .firstOrNull { it.packageName == packageName && it.userSerial == userSerial }?.label ?: packageName
+        val opening = com.novaredux.launcher.modes.ModeEvents.Opening(userSerial, packageName, name)
+        return com.novaredux.launcher.modes.ModeEvents.opening(this, viewModel.state.value.prefs, opening, open)
     }
 
     // drawerAutoClose: the drawer slides away behind the opening app or
@@ -2938,18 +2949,27 @@ class LauncherActivity :
         menu.makeModal()
     }
 
+    // paused: past a mode's pause already (Calm mode's, #30).
     private fun launchShortcut(
         packageName: String,
         shortcutId: String,
         userSerial: Long,
-        anchor: View? = null
+        anchor: View? = null,
+        paused: Boolean = false
     ) {
         // A paused work app's shortcut can't start (an app itself gets the
         // system's own prompt): offer to turn work apps back on instead.
-        if (userSerial in viewModel.state.value.pausedWorkProfiles) {
-            offerTurnOnWorkApps()
-            return
+        val stopped = when {
+            userSerial in viewModel.state.value.pausedWorkProfiles -> {
+                offerTurnOnWorkApps()
+                true
+            }
+            paused -> false
+            else -> pausesFirst(packageName, userSerial) {
+                launchShortcut(packageName, shortcutId, userSerial, anchor, paused = true)
+            }
         }
+        if (stopped) return
         val launcherApps = getSystemService(LauncherApps::class.java) ?: return
         val user = viewModel.appCatalog().userForSerial(userSerial) ?: Process.myUserHandle()
         launchWithAnimation(anchor) { bounds, options ->

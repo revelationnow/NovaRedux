@@ -35,7 +35,15 @@ object CalmMode : Mode {
         Hold(R.string.search_suggested_shortcuts) { it.copy(searchSuggestedShortcuts = false) },
         Hold(R.string.search_suggestions) { it.copy(searchSuggestions = false) },
         Hold(R.string.feed_enabled) { it.copy(feedEnabled = false) },
-        Hold(R.string.drawer_style) { it.copy(drawerStyle = DrawerStyle.VERTICAL_LIST) }
+        Hold(R.string.drawer_style) { it.copy(drawerStyle = DrawerStyle.VERTICAL_LIST) },
+        // The paused apps' notifications wait for Notification summary's
+        // hours (#30), beside the user's own summary apps while that is on.
+        Hold(R.string.notification_summary, R.string.summary_apps, applies = { it.modeCalmHoldNotifications }) {
+            it.copy(
+                notificationSummary = true,
+                summaryApps = (if (it.notificationSummary) it.summaryApps else emptySet()) + it.modeCalmPauseApps
+            )
+        }
     )
 
     override fun look(prefs: LauncherPrefs): WindowLook? =

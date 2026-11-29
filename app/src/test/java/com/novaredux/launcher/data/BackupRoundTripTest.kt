@@ -192,7 +192,11 @@ class BackupRoundTripTest {
         modeCalmGrey = true,
         modeCalmNamesOnly = true,
         modeCalmSchedules = setOf("1,2,3,4,5@540-1020"),
-        modeCalmSkipUntil = "2026-11-30T17:00"
+        modeCalmSkipUntil = "2026-11-30T17:00",
+        modeCalmPauseApps = setOf("0/com.example.game"),
+        modeCalmPauseSeconds = 20,
+        modeCalmHoldNotifications = true,
+        modeCalmOffWait = true
     )
 
     // A pinned app shortcut with its own Edit: hidden label and a picked

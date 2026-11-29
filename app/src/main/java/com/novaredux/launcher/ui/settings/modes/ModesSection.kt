@@ -5,6 +5,7 @@ import com.novaredux.launcher.R
 import com.novaredux.launcher.data.LauncherPrefs
 import com.novaredux.launcher.data.Pref
 import com.novaredux.launcher.modes.calm.CalmMode
+import com.novaredux.launcher.modes.calm.CalmOffWait
 import com.novaredux.launcher.ui.LauncherViewModel
 import com.novaredux.launcher.ui.settings.SettingItem
 import com.novaredux.launcher.ui.settings.SettingsSection
@@ -15,55 +16,20 @@ import com.novaredux.launcher.ui.settings.SettingsSection
 // Settings say so.
 internal object ModesSection {
 
-    fun section(context: Context, viewModel: LauncherViewModel): SettingsSection = SettingsSection(
-        R.string.settings_section_modes,
-        calm(context, viewModel) + listOf(
-            SettingItem.Toggle(
-                R.string.mode_eink,
-                get = { it.modeEink },
-                set = { viewModel.set(Pref.modeEink, it) },
-                subtitle = R.string.mode_eink_summary
-            ),
-            SettingItem.Toggle(
-                R.string.mode_eink_dark,
-                get = { it.modeEinkDark },
-                set = { viewModel.set(Pref.modeEinkDark, it) },
-                subtitle = R.string.mode_eink_dark_summary
-            ).hiddenWhen(einkOff).nested(),
-            SettingItem.Toggle(
-                R.string.mode_eink_wallpaper,
-                get = { it.modeEinkWallpaper },
-                set = { viewModel.set(Pref.modeEinkWallpaper, it) },
-                subtitle = R.string.mode_eink_wallpaper_summary
-            ).hiddenWhen(einkOff).nested(),
-            SettingItem.Toggle(
-                R.string.mode_eink_refresh_home,
-                get = { it.modeEinkRefreshHome },
-                set = { viewModel.set(Pref.modeEinkRefreshHome, it) },
-                subtitle = R.string.mode_eink_refresh_home_summary
-            ).hiddenWhen(einkOff).nested(),
-            SettingItem.Toggle(
-                R.string.mode_eink_refresh_close,
-                get = { it.modeEinkRefreshClose },
-                set = { viewModel.set(Pref.modeEinkRefreshClose, it) },
-                subtitle = R.string.mode_eink_refresh_close_summary
-            ).hiddenWhen(einkOff).nested(),
-            SettingItem.Toggle(
-                R.string.mode_eink_page_keys,
-                get = { it.modeEinkPageKeys },
-                set = { viewModel.set(Pref.modeEinkPageKeys, it) },
-                subtitle = R.string.mode_eink_page_keys_summary
-            ).hiddenWhen(einkOff).nested()
+    // showStored: the switches show what is stored again.
+    fun section(context: Context, viewModel: LauncherViewModel, showStored: () -> Unit): SettingsSection =
+        SettingsSection(
+            R.string.settings_section_modes,
+            calm(context, viewModel, showStored) + pause(context, viewModel) + eink(viewModel)
         )
-    )
 
     // Calm mode (#29): its switch, on by hand or by its schedules, with its
     // options always there, so a schedule can be set while it is off.
-    private fun calm(context: Context, viewModel: LauncherViewModel): List<SettingItem> = listOf(
+    private fun calm(context: Context, viewModel: LauncherViewModel, showStored: () -> Unit) = listOf(
         SettingItem.Toggle(
             R.string.mode_calm,
             get = { CalmMode.on(it) },
-            set = { on -> viewModel.setAll(CalmMode.turn(on, viewModel.state.value.prefs)) },
+            set = { on -> turnCalm(context, viewModel, on, showStored) },
             subtitleText = { prefs ->
                 val scheduled = !prefs.modeCalm && CalmMode.byScheduleNow(prefs)
                 context.getString(if (scheduled) R.string.mode_calm_by_schedule else R.string.mode_calm_summary)
@@ -88,7 +54,86 @@ internal object ModesSection {
         ).nested()
     )
 
-    // E-ink mode's options show while it is on.
+    // Calm mode's pause before distracting apps (#30), its notifications and
+    // its wait to turn off.
+    private fun pause(context: Context, viewModel: LauncherViewModel) = listOf(
+        SettingItem.Row(
+            R.string.mode_calm_pause_apps,
+            subtitle = { CalmAppsDialog.summary(context, it) },
+            onClick = { CalmAppsDialog.show(context, viewModel) }
+        ).nested(),
+        SettingItem.Slider(
+            R.string.mode_calm_pause_seconds, min = Pref.CALM_PAUSE_MIN, max = Pref.CALM_PAUSE_MAX, step = 1,
+            get = { it.modeCalmPauseSeconds },
+            set = { viewModel.set(Pref.modeCalmPauseSeconds, it) },
+            display = { context.resources.getQuantityString(R.plurals.mode_calm_pause_seconds_value, it, it) }
+        ).nested(),
+        SettingItem.Toggle(
+            R.string.mode_calm_hold_notifications,
+            get = { it.modeCalmHoldNotifications },
+            set = { viewModel.set(Pref.modeCalmHoldNotifications, it) },
+            subtitle = R.string.mode_calm_hold_notifications_summary
+        ).nested(),
+        SettingItem.Toggle(
+            R.string.mode_calm_off_wait,
+            get = { it.modeCalmOffWait },
+            set = { viewModel.set(Pref.modeCalmOffWait, it) },
+            subtitle = R.string.mode_calm_off_wait_summary
+        ).nested()
+    )
+
+    // On at once; off after the wait, where it is chosen (#30), the switch
+    // showing it on until then.
+    private fun turnCalm(context: Context, viewModel: LauncherViewModel, on: Boolean, showStored: () -> Unit) {
+        val prefs = viewModel.state.value.prefs
+        if (!on && CalmOffWait.wanted(prefs)) {
+            showStored()
+            CalmOffWait.ask(context) { viewModel.setAll(CalmMode.turn(false, viewModel.state.value.prefs)) }.show()
+        } else {
+            viewModel.setAll(CalmMode.turn(on, prefs))
+        }
+    }
+
+    // E-ink mode (#27, #28), its options showing while it is on.
+    private fun eink(viewModel: LauncherViewModel) = listOf(
+        SettingItem.Toggle(
+            R.string.mode_eink,
+            get = { it.modeEink },
+            set = { viewModel.set(Pref.modeEink, it) },
+            subtitle = R.string.mode_eink_summary
+        ),
+        SettingItem.Toggle(
+            R.string.mode_eink_dark,
+            get = { it.modeEinkDark },
+            set = { viewModel.set(Pref.modeEinkDark, it) },
+            subtitle = R.string.mode_eink_dark_summary
+        ).hiddenWhen(einkOff).nested(),
+        SettingItem.Toggle(
+            R.string.mode_eink_wallpaper,
+            get = { it.modeEinkWallpaper },
+            set = { viewModel.set(Pref.modeEinkWallpaper, it) },
+            subtitle = R.string.mode_eink_wallpaper_summary
+        ).hiddenWhen(einkOff).nested(),
+        SettingItem.Toggle(
+            R.string.mode_eink_refresh_home,
+            get = { it.modeEinkRefreshHome },
+            set = { viewModel.set(Pref.modeEinkRefreshHome, it) },
+            subtitle = R.string.mode_eink_refresh_home_summary
+        ).hiddenWhen(einkOff).nested(),
+        SettingItem.Toggle(
+            R.string.mode_eink_refresh_close,
+            get = { it.modeEinkRefreshClose },
+            set = { viewModel.set(Pref.modeEinkRefreshClose, it) },
+            subtitle = R.string.mode_eink_refresh_close_summary
+        ).hiddenWhen(einkOff).nested(),
+        SettingItem.Toggle(
+            R.string.mode_eink_page_keys,
+            get = { it.modeEinkPageKeys },
+            set = { viewModel.set(Pref.modeEinkPageKeys, it) },
+            subtitle = R.string.mode_eink_page_keys_summary
+        ).hiddenWhen(einkOff).nested()
+    )
+
     private val einkOff: (LauncherPrefs) -> SettingItem.HiddenBy? = { prefs ->
         SettingItem.HiddenBy(R.string.mode_eink, SettingItem.HiddenBy.Needs.ON).takeIf { !prefs.modeEink }
     }

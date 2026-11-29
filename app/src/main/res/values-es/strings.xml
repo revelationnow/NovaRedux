@@ -1273,4 +1273,25 @@
     <string name="mode_calm_names_only">Solo nombres en el cajón</string>
     <string name="mode_calm_names_only_summary">El cajón en lista muestra las apps por su nombre, sin iconos</string>
     <string name="action_toggle_calm">Activar o desactivar el modo Calma</string>
+    <!-- Calm mode's pause (modes/calm, #30). -->
+    <string name="mode_calm_pause_apps">Pausa antes de apps</string>
+    <string name="mode_calm_pause_seconds">Duración de la pausa</string>
+    <string name="mode_calm_hold_notifications">Retener sus notificaciones</string>
+    <string name="mode_calm_hold_notifications_summary">Con el modo Calma activado, las notificaciones de las apps con pausa esperan a las horas del resumen de notificaciones</string>
+    <string name="mode_calm_off_wait">Esperar para desactivar</string>
+    <string name="mode_calm_off_wait_summary">Desactivar el modo Calma lleva medio minuto</string>
+    <string name="calm_pause_open">Abrir</string>
+    <string name="calm_pause_not_now">Ahora no</string>
+    <string name="calm_pause_opens">Abierta hoy: %1$d</string>
+    <string name="calm_pause_wait">Abrir en %1$d</string>
+    <string name="calm_pause_ready">¿Sigues queriendo abrirla?</string>
+    <string name="calm_off_wait">Podrás desactivarlo en %1$d</string>
+    <string name="calm_off_ready">¿Desactivar el modo Calma?</string>
+    <string name="calm_off_turn_off">Desactivar</string>
+    <string name="calm_off_keep">Mantenerlo</string>
+    <plurals name="mode_calm_pause_seconds_value">
+        <item quantity="one">%d segundo</item>
+        <item quantity="many">%d segundos</item>
+        <item quantity="other">%d segundos</item>
+    </plurals>
 </resources>

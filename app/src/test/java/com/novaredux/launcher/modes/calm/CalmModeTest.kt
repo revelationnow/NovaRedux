@@ -112,6 +112,33 @@ class CalmModeTest {
     }
 
     @Test
+    fun `the paused apps' notifications join Notification summary while calm is on`() {
+        val holding = mine.copy(
+            modeCalm = true,
+            modeCalmHoldNotifications = true,
+            modeCalmPauseApps = setOf("0/com.example.game"),
+            summaryApps = setOf("0/com.example.news")
+        )
+        val held = ModeLayer.applied(holding)
+        assertTrue(held.notificationSummary)
+        assertEquals(setOf("0/com.example.game"), held.summaryApps)
+        val withSummary = ModeLayer.applied(holding.copy(notificationSummary = true))
+        assertEquals(setOf("0/com.example.news", "0/com.example.game"), withSummary.summaryApps)
+        assertEquals(R.string.mode_held_by_calm, ModeLayer.heldBy(holding, R.string.summary_apps))
+        val notHolding = holding.copy(modeCalmHoldNotifications = false)
+        assertNull(ModeLayer.heldBy(notHolding, R.string.summary_apps))
+        assertEquals(notHolding.summaryApps, ModeLayer.applied(notHolding).summaryApps)
+    }
+
+    @Test
+    fun `a pause comes before a marked app while calm is on`() {
+        val pausing = mine.copy(modeCalm = true, modeCalmPauseApps = setOf(CalmPause.key(0, "com.example.game")))
+        assertTrue(CalmPause.wanted(pausing, "0/com.example.game", 0L))
+        assertFalse(CalmPause.wanted(pausing, "0/com.example.mail", 0L))
+        assertFalse(CalmPause.wanted(pausing.copy(modeCalm = false), "0/com.example.game", 0L))
+    }
+
+    @Test
     fun `names without icons only while calm is on`() {
         assertFalse(CalmMode.namesOnly(mine.copy(modeCalmNamesOnly = true)))
         assertTrue(CalmMode.namesOnly(mine.copy(modeCalmNamesOnly = true, modeCalm = true)))

@@ -72,6 +72,19 @@ class ActionRunner(
     // The single action dispatcher. True when the action was taken up, so a
     // gesture bound to nothing falls through to whatever else wants it.
     // anchor: the home icon that ran it, for the actions that open over it.
+    // Calm mode on at once, or off: after its wait, where that is chosen.
+    private fun toggleCalm() {
+        val prefs = viewModel.state.value.prefs
+        val calm = com.novaredux.launcher.modes.calm.CalmMode
+        val wait = com.novaredux.launcher.modes.calm.CalmOffWait
+        val off = { viewModel.setAll(calm.turn(false, viewModel.state.value.prefs)) }
+        when {
+            !calm.on(prefs) -> viewModel.setAll(calm.turn(true, prefs))
+            wait.wanted(prefs) -> wait.ask(activity, off).show()
+            else -> off()
+        }
+    }
+
     fun run(bound: GestureBinding, anchor: View? = null): Boolean {
         return when (bound.action) {
             GestureAction.NONE -> false
@@ -147,9 +160,7 @@ class ActionRunner(
                 true
             }
             GestureAction.TOGGLE_CALM -> {
-                val prefs = viewModel.state.value.prefs
-                val calm = com.novaredux.launcher.modes.calm.CalmMode
-                viewModel.setAll(calm.turn(!calm.on(prefs), prefs))
+                toggleCalm()
                 true
             }
             GestureAction.TOGGLE_DOCK -> {

@@ -1341,4 +1341,24 @@
     <string name="mode_calm_names_only">Names only in the drawer</string>
     <string name="mode_calm_names_only_summary">The list drawer shows apps by name, without their icons</string>
     <string name="action_toggle_calm">Toggle Calm mode</string>
+    <!-- Calm mode's pause (modes/calm, #30). -->
+    <string name="mode_calm_pause_apps">Pause before apps</string>
+    <string name="mode_calm_pause_seconds">Pause length</string>
+    <string name="mode_calm_hold_notifications">Hold their notifications</string>
+    <string name="mode_calm_hold_notifications_summary">While Calm mode is on, notifications from the apps it pauses before wait for Notification summary\'s hours</string>
+    <string name="mode_calm_off_wait">Wait to turn off</string>
+    <string name="mode_calm_off_wait_summary">Turning Calm mode off takes half a minute</string>
+    <string name="calm_pause_open">Open</string>
+    <string name="calm_pause_not_now">Not now</string>
+    <string name="calm_pause_opens">Opened today: %1$d</string>
+    <string name="calm_pause_wait">Open in %1$d</string>
+    <string name="calm_pause_ready">Still want to open it?</string>
+    <string name="calm_off_wait">You can turn it off in %1$d</string>
+    <string name="calm_off_ready">Turn Calm mode off?</string>
+    <string name="calm_off_turn_off">Turn off</string>
+    <string name="calm_off_keep">Keep it on</string>
+    <plurals name="mode_calm_pause_seconds_value">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
 </resources>

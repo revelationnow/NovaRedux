@@ -2,6 +2,8 @@ package com.novaredux.launcher.modes.calm
 
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import android.view.ContextThemeWrapper
+import com.novaredux.launcher.R
 import com.novaredux.launcher.appGraph
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,10 +23,21 @@ class CalmTileService : TileService() {
 
     override fun onClick() {
         scope.launch {
-            val preferences = applicationContext.appGraph.preferences
-            val prefs = preferences.stored()
+            val prefs = applicationContext.appGraph.preferences.stored()
             val on = !CalmMode.on(prefs)
-            preferences.setAll(CalmMode.turn(on, prefs))
+            if (!on && CalmOffWait.wanted(prefs)) {
+                val themed = ContextThemeWrapper(this@CalmTileService, R.style.Theme_NovaRedux)
+                showDialog(CalmOffWait.ask(themed) { turn(false) })
+            } else {
+                turn(on)
+            }
+        }
+    }
+
+    private fun turn(on: Boolean) {
+        scope.launch {
+            val preferences = applicationContext.appGraph.preferences
+            preferences.setAll(CalmMode.turn(on, preferences.stored()))
             show(on)
         }
     }

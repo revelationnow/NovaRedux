@@ -25,8 +25,13 @@ interface Mode {
 }
 
 // A setting a mode holds: the Settings rows that show it, by their titles,
-// and what the mode puts in its place.
-class Hold(@StringRes vararg val rows: Int, val set: (LauncherPrefs) -> LauncherPrefs)
+// whether it holds it under these settings (one of its own options), and
+// what the mode puts in its place.
+class Hold(
+    @StringRes vararg val rows: Int,
+    val applies: (LauncherPrefs) -> Boolean = { true },
+    val set: (LauncherPrefs) -> LauncherPrefs
+)
 
 // How a mode paints NovaRedux's windows: a plain colour in place of the
 // wallpaper (null keeps the wallpaper), a filter over all they draw, and the

@@ -1251,4 +1251,24 @@
     <string name="mode_calm_names_only">Nur Namen im App-Drawer</string>
     <string name="mode_calm_names_only_summary">Der App-Drawer als Liste zeigt Apps nur mit Namen, ohne Symbole</string>
     <string name="action_toggle_calm">Ruhemodus ein-/ausschalten</string>
+    <!-- Calm mode's pause (modes/calm, #30). -->
+    <string name="mode_calm_pause_apps">Pause vor Apps</string>
+    <string name="mode_calm_pause_seconds">Pausendauer</string>
+    <string name="mode_calm_hold_notifications">Ihre Benachrichtigungen zurückhalten</string>
+    <string name="mode_calm_hold_notifications_summary">Solange der Ruhemodus an ist, warten Benachrichtigungen der Apps mit Pause auf die Zeiten der Benachrichtigungs-Zusammenfassung</string>
+    <string name="mode_calm_off_wait">Vor dem Ausschalten warten</string>
+    <string name="mode_calm_off_wait_summary">Den Ruhemodus auszuschalten dauert eine halbe Minute</string>
+    <string name="calm_pause_open">Öffnen</string>
+    <string name="calm_pause_not_now">Jetzt nicht</string>
+    <string name="calm_pause_opens">Heute geöffnet: %1$d</string>
+    <string name="calm_pause_wait">Öffnen in %1$d</string>
+    <string name="calm_pause_ready">Trotzdem öffnen?</string>
+    <string name="calm_off_wait">Ausschalten geht in %1$d</string>
+    <string name="calm_off_ready">Ruhemodus ausschalten?</string>
+    <string name="calm_off_turn_off">Ausschalten</string>
+    <string name="calm_off_keep">Anlassen</string>
+    <plurals name="mode_calm_pause_seconds_value">
+        <item quantity="one">%d Sekunde</item>
+        <item quantity="other">%d Sekunden</item>
+    </plurals>
 </resources>

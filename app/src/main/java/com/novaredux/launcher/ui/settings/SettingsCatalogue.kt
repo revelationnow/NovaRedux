@@ -91,6 +91,9 @@ object SettingsCatalogue {
         val pickLockMethod: () -> Unit = {},
         val editHiddenApps: () -> Unit = {},
         val setHiddenAppsLock: (Boolean) -> Unit = {},
+        // The switches show what is stored again: one that asks first (Calm
+        // mode's wait, #30) shows it until the answer.
+        val showStoredSwitches: () -> Unit = {},
         // Label font > Font file (#6): pick one, then make the choice.
         val pickLabelFontFile: (then: () -> Unit) -> Unit = {},
         val editSearchChips: () -> Unit = {},
@@ -2314,7 +2317,7 @@ object SettingsCatalogue {
             }
         ),
         // Modes (#26): E-ink mode, and its options.
-        ModesSection.section(context, viewModel)
+        ModesSection.section(context, viewModel, actions.showStoredSwitches)
     )
     }
 

@@ -1295,4 +1295,26 @@
     <string name="mode_calm_names_only">Только названия в меню</string>
     <string name="mode_calm_names_only_summary">Меню приложений списком показывает приложения по названию, без значков</string>
     <string name="action_toggle_calm">Включить/выключить «Спокойствие»</string>
+    <!-- Calm mode's pause (modes/calm, #30). -->
+    <string name="mode_calm_pause_apps">Пауза перед приложениями</string>
+    <string name="mode_calm_pause_seconds">Длительность паузы</string>
+    <string name="mode_calm_hold_notifications">Задерживать их уведомления</string>
+    <string name="mode_calm_hold_notifications_summary">Пока режим «Спокойствие» включён, уведомления приложений с паузой ждут часов сводки уведомлений</string>
+    <string name="mode_calm_off_wait">Ждать перед выключением</string>
+    <string name="mode_calm_off_wait_summary">Выключение режима «Спокойствие» занимает полминуты</string>
+    <string name="calm_pause_open">Открыть</string>
+    <string name="calm_pause_not_now">Не сейчас</string>
+    <string name="calm_pause_opens">Открыто сегодня: %1$d</string>
+    <string name="calm_pause_wait">Открыть через %1$d</string>
+    <string name="calm_pause_ready">Всё ещё хотите открыть?</string>
+    <string name="calm_off_wait">Выключить можно будет через %1$d</string>
+    <string name="calm_off_ready">Выключить режим «Спокойствие»?</string>
+    <string name="calm_off_turn_off">Выключить</string>
+    <string name="calm_off_keep">Оставить</string>
+    <plurals name="mode_calm_pause_seconds_value">
+        <item quantity="one">%d секунда</item>
+        <item quantity="few">%d секунды</item>
+        <item quantity="many">%d секунд</item>
+        <item quantity="other">%d секунды</item>
+    </plurals>
 </resources>

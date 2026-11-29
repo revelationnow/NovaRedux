@@ -694,7 +694,14 @@ data class LauncherPrefs(
     val modeCalmGrey: Boolean = false,
     val modeCalmNamesOnly: Boolean = false,
     val modeCalmSchedules: Set<String> = emptySet(),
-    val modeCalmSkipUntil: String = ""
+    val modeCalmSkipUntil: String = "",
+    // Calm mode's pause (#30): the "userSerial/pkg" apps a pause comes
+    // before, opened from NovaRedux; its seconds; their notifications held
+    // for Notification summary's hours; and a wait to turn the mode off.
+    val modeCalmPauseApps: Set<String> = emptySet(),
+    val modeCalmPauseSeconds: Int = 10,
+    val modeCalmHoldNotifications: Boolean = false,
+    val modeCalmOffWait: Boolean = false
 )
 
 object BadgeLimits {

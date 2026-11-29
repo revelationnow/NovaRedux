@@ -5,7 +5,9 @@ import android.content.Context
 import android.os.UserManager
 import android.service.notification.StatusBarNotification
 import com.novaredux.launcher.data.LauncherPreferences
+import com.novaredux.launcher.data.LauncherPrefs
 import com.novaredux.launcher.data.novaReduxStore
+import com.novaredux.launcher.modes.ModeLayer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -19,8 +21,11 @@ import java.util.concurrent.ConcurrentHashMap
 // when it lands after the delivery's first minutes.
 internal class NotificationSummary(private val context: Context) {
 
+    // The settings as stored. The rules come from them with the modes laid
+    // over at each notification, so Calm mode's held apps (#30) count while
+    // it is on, a schedule's stretch included.
     @Volatile
-    private var rules: SummaryRules? = null
+    private var prefs: LauncherPrefs? = null
 
     // Held notifications by key, to when each is due back.
     private val dueBack = ConcurrentHashMap<String, Long>()
@@ -30,15 +35,15 @@ internal class NotificationSummary(private val context: Context) {
     fun watch(scope: CoroutineScope) {
         scope.launch {
             context.novaReduxStore.data
-                .map { SummaryRules.of(LauncherPreferences.decode(it)) }
+                .map { LauncherPreferences.decode(it) }
                 .distinctUntilChanged()
-                .collect { rules = it }
+                .collect { prefs = it }
         }
     }
 
     // How long to snooze a notification just posted; null lets it through.
     fun holdFor(sbn: StatusBarNotification): Long? {
-        val current = rules ?: return null
+        val current = prefs?.let { SummaryRules.of(ModeLayer.applied(it)) } ?: return null
         val now = ZonedDateTime.now()
         val app = SummaryRules.appKey(users?.getSerialNumberForUser(sbn.user) ?: 0L, sbn.packageName)
         val hold = current.holdMillis(app, factsOf(sbn), now, dueBack.remove(sbn.key))

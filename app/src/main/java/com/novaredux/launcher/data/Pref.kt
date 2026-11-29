@@ -141,6 +141,10 @@ object Pref {
     // Dock pages; the settings slider reads it too.
     const val DOCK_PAGES_MAX = 5
 
+    // Calm mode's pause, in seconds (#30); the settings slider reads them too.
+    const val CALM_PAUSE_MIN = 3
+    const val CALM_PAUSE_MAX = 30
+
     private val specs = mutableListOf<PrefSpec<*>>()
     val all: List<PrefSpec<*>> get() = specs
 
@@ -399,6 +403,10 @@ object Pref {
     val modeCalmNamesOnly = bool("mode_calm_names_only")
     val modeCalmSchedules = textSet("mode_calm_schedules")
     val modeCalmSkipUntil = text("mode_calm_skip_until")
+    val modeCalmPauseApps = textSet("mode_calm_pause_apps")
+    val modeCalmPauseSeconds = int("mode_calm_pause_seconds", CALM_PAUSE_MIN..CALM_PAUSE_MAX)
+    val modeCalmHoldNotifications = bool("mode_calm_hold_notifications")
+    val modeCalmOffWait = bool("mode_calm_off_wait")
 
     private val byField: Map<String, PrefSpec<*>> = specs.associateBy { it.field }
 
