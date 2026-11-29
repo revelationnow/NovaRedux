@@ -720,6 +720,17 @@ class LauncherViewModel(
         return state.value.model.items.filter { it.container == ContainerType.FOLDER && it.folderId == folderId }.sortedBy { it.rank }
     }
 
+    // A folder's members as they show: all of them, or Calm mode's chosen
+    // apps among them (#34). For drawing; edits work on folderMembers.
+    fun shownFolderMembers(folderId: String): List<LauncherItem> {
+        val chosen = calmChosen(state.value.prefs) ?: return folderMembers(folderId)
+        val own = getApplication<android.app.Application>().packageName
+        val calm = com.novaredux.launcher.modes.calm.CalmMode
+        return folderMembers(folderId).filter { member ->
+            calm.showsApp(chosen, member.userSerial, member.packageName, member.className, own)
+        }
+    }
+
     // The app a swipe-to-open folder's tap launches: the first one its window
     // shows.
     fun folderFirstMember(folderId: String): LauncherItem? = folderMembers(folderId).firstOrNull()
@@ -1128,13 +1139,16 @@ class LauncherViewModel(
         val sort = current.prefs.drawerSort
         val byUsage = sort == com.novaredux.launcher.ui.DrawerSort.MOST_USED ||
             sort == com.novaredux.launcher.ui.DrawerSort.RECENTLY_USED
+        // Calm mode's chosen apps (#34), while it is on with the option.
+        val chosen = calmChosen(current.prefs)
         val inputs = listOf(
             current.apps, hidden, current.model.appOverrides, sort,
             launchCounts.takeIf { byUsage }, recentLaunches.takeIf { byUsage },
-            java.util.Locale.getDefault()
+            java.util.Locale.getDefault(), chosen
         )
         visibleAppsMemo?.takeIf { it.matches(inputs) }?.let { return it.value.first }
-        val apps = sortedApps(withOverrides(current.apps.filterNot { it.privateSpace || hiddenKey(it) in hidden }))
+        val shown = current.apps.filterNot { it.privateSpace || hiddenKey(it) in hidden || !calmShows(chosen, it) }
+        val apps = sortedApps(withOverrides(shown))
         visibleAppsMemo = Memo(inputs, apps to apps.map(::hiddenKey))
         return apps
     }
@@ -1159,7 +1173,21 @@ class LauncherViewModel(
     // Listed only while the space is unlocked (AppCatalog).
     fun privateApps(): List<LaunchableApp> {
         val hidden = state.value.prefs.hiddenApps
-        return sortedApps(withOverrides(state.value.apps.filter { it.privateSpace && hiddenKey(it) !in hidden }))
+        val chosen = calmChosen(state.value.prefs)
+        val shown = state.value.apps.filter { it.privateSpace && hiddenKey(it) !in hidden && calmShows(chosen, it) }
+        return sortedApps(withOverrides(shown))
+    }
+
+    // Calm mode's chosen apps (#34): their keys while only they show, else
+    // null; and whether an app is one that shows.
+    private fun calmChosen(prefs: LauncherPrefs): Set<String>? =
+        com.novaredux.launcher.modes.calm.CalmMode.chosen(prefs)
+
+    private fun calmShows(chosen: Set<String>?, app: LaunchableApp): Boolean {
+        val own = getApplication<android.app.Application>().packageName
+        return com.novaredux.launcher.modes.calm.CalmMode.showsApp(
+            chosen, app.userSerial, app.packageName, app.className, own
+        )
     }
 
     // The apps search matches: the drawer's and the unlocked private
@@ -1168,7 +1196,8 @@ class LauncherViewModel(
     fun searchableApps(): List<LaunchableApp> {
         val prefs = state.value.prefs
         val withHidden = prefs.searchHiddenApps && HiddenAppsLock.isOpen(prefs)
-        return (if (withHidden) appsForPicking() else visibleApps()) + privateApps()
+        val chosen = calmChosen(prefs)
+        return (if (withHidden) appsForPicking().filter { calmShows(chosen, it) } else visibleApps()) + privateApps()
     }
 
     // Every app, hidden ones too, under the names the user gave them: what a

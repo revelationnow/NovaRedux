@@ -17,9 +17,10 @@ Those settings show greyed in Settings, marked "Set by Calm mode". Calm mode nev
 Options, under Calm mode:
 
 - **Grey screen** takes the colour out of every NovaRedux screen.
-- **Names only in the drawer** shows apps in the list drawer by name, without their icons.
+- **Names only in the drawer** shows apps in the drawer by name, without their icons.
+- **Only chosen apps** shows only the apps you pick under **Chosen apps**: everything else is hidden from the home screen, the dock, folders, the drawer and search while Calm mode is on, and back in its place when it goes off. A folder with none of them in it is hidden too; widgets stay. NovaRedux's own Settings always shows, so Calm mode turns off as it always does. With nothing chosen, every app shows.
 
-With E-ink mode on too, Calm mode decides what shows and E-ink mode how things draw and move: the drawer stays in pages, for instance.
+With E-ink mode on too, Calm mode decides what shows and E-ink mode how things draw and move: the drawer stays in pages, and with names only each page is a column of names.
 
 ## Schedules
 
@@ -45,4 +46,4 @@ Only opens through NovaRedux pause: an app opened from a notification, Recents o
 
 ## What it doesn't do
 
-Calm mode only changes NovaRedux. It doesn't silence notifications, block apps or change other apps; Android's own Focus mode and Bedtime mode do those where your phone has them. Still to come: daily limits that make the pause longer past a set time (#30), and a calm home page (#32).
+Calm mode only changes NovaRedux. It doesn't silence notifications, block apps or change other apps: an app hidden by Only chosen apps still opens from a gesture bound to it, a notification, Recents or another app; Android's own Focus mode and Bedtime mode do those where your phone has them. Still to come: daily limits that make the pause longer past a set time (#30), and a calm home page (#32).

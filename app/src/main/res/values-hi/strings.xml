@@ -1271,4 +1271,8 @@
         <item quantity="one">%d सेकंड</item>
         <item quantity="other">%d सेकंड</item>
     </plurals>
+    <!-- Calm mode's chosen apps (modes/calm, #34). -->
+    <string name="mode_calm_only_chosen">सिर्फ़ चुने हुए ऐप</string>
+    <string name="mode_calm_only_chosen_summary">शांत मोड चालू रहते हुए सिर्फ़ आपके चुने हुए ऐप दिखते हैं: होम स्क्रीन, डॉक, फ़ोल्डर, ड्रॉअर और खोज में. NovaRedux की सेटिंग बनी रहती है, ताकि मोड हमेशा बंद किया जा सके.</string>
+    <string name="mode_calm_chosen_apps">चुने हुए ऐप</string>
 </resources>

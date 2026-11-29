@@ -196,7 +196,9 @@ class BackupRoundTripTest {
         modeCalmPauseApps = setOf("0/com.example.game"),
         modeCalmPauseSeconds = 20,
         modeCalmHoldNotifications = true,
-        modeCalmOffWait = true
+        modeCalmOffWait = true,
+        modeCalmOnlyChosen = true,
+        modeCalmChosenApps = setOf("0/com.android.dialer/com.android.dialer.Main")
     )
 
     // A pinned app shortcut with its own Edit: hidden label and a picked

@@ -30,8 +30,10 @@ internal object ModesSection {
             R.string.mode_calm,
             get = { CalmMode.on(it) },
             set = { on -> turnCalm(context, viewModel, on, showStored) },
+            // The settings here are those in effect, which say calm is on
+            // during a scheduled stretch (CalmMode's holds).
             subtitleText = { prefs ->
-                val scheduled = !prefs.modeCalm && CalmMode.byScheduleNow(prefs)
+                val scheduled = CalmMode.byScheduleNow(prefs)
                 context.getString(if (scheduled) R.string.mode_calm_by_schedule else R.string.mode_calm_summary)
             }
         ),
@@ -51,6 +53,17 @@ internal object ModesSection {
             get = { it.modeCalmNamesOnly },
             set = { viewModel.set(Pref.modeCalmNamesOnly, it) },
             subtitle = R.string.mode_calm_names_only_summary
+        ).nested(),
+        SettingItem.Toggle(
+            R.string.mode_calm_only_chosen,
+            get = { it.modeCalmOnlyChosen },
+            set = { viewModel.set(Pref.modeCalmOnlyChosen, it) },
+            subtitle = R.string.mode_calm_only_chosen_summary
+        ).nested(),
+        SettingItem.Row(
+            R.string.mode_calm_chosen_apps,
+            subtitle = { CalmAppsDialog.chosenSummary(context, it) },
+            onClick = { CalmAppsDialog.showChosen(context, viewModel) }
         ).nested()
     )
 
@@ -59,8 +72,8 @@ internal object ModesSection {
     private fun pause(context: Context, viewModel: LauncherViewModel) = listOf(
         SettingItem.Row(
             R.string.mode_calm_pause_apps,
-            subtitle = { CalmAppsDialog.summary(context, it) },
-            onClick = { CalmAppsDialog.show(context, viewModel) }
+            subtitle = { CalmAppsDialog.pausedSummary(context, it) },
+            onClick = { CalmAppsDialog.showPaused(context, viewModel) }
         ).nested(),
         SettingItem.Slider(
             R.string.mode_calm_pause_seconds, min = Pref.CALM_PAUSE_MIN, max = Pref.CALM_PAUSE_MAX, step = 1,

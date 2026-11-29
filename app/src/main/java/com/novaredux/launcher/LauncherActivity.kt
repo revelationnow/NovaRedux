@@ -1672,10 +1672,18 @@ class LauncherActivity :
                 }
             },
             folderHits = {
+                // Folders as they show: with Calm mode's chosen apps (#34),
+                // one of none of them stays out, as on home and in the drawer.
+                val calm = com.novaredux.launcher.modes.calm.CalmMode
+                val chosen = calm.chosen(viewModel.state.value.prefs)
+                val shows = { folder: LauncherItem ->
+                    calm.showsItem(chosen, folder, packageName) { viewModel.folderMembers(folder.id) }
+                }
                 val items = viewModel.state.value.model.items
-                    .filter { it.itemType == ItemType.FOLDER }
+                    .filter { it.itemType == ItemType.FOLDER && shows(it) }
                     .map { com.novaredux.launcher.search.FolderSearchProvider.Hit(it.id, null, it.label) }
                 val groups = viewModel.drawerFolderGroups()
+                    .filter { chosen == null || viewModel.drawerFolderHasContent(it) }
                     .map { com.novaredux.launcher.search.FolderSearchProvider.Hit(null, it.id, it.name) }
                 items + groups
             },
@@ -2366,6 +2374,9 @@ class LauncherActivity :
         }
         return listOf(
             state.prefs,
+            // Calm mode's chosen apps (#34), which a schedule's edge can
+            // start or stop without any setting changing.
+            com.novaredux.launcher.modes.calm.CalmMode.chosen(state.prefs),
             state.iconGeneration,
             dockPage,
             drag.settlingItemId,
@@ -3373,6 +3384,12 @@ class LauncherActivity :
             }
         }
         com.novaredux.launcher.ui.RotateInPlace.mark(iconBinding.root)
+        // Calm mode's chosen apps (#34): another app's icon, or a folder of
+        // none of them, waits unseen in its place until the mode goes off.
+        val calm = com.novaredux.launcher.modes.calm.CalmMode
+        if (!calm.showsItem(calm.chosen(prefs), item, packageName) { viewModel.folderMembers(item.id) }) {
+            iconBinding.root.visibility = View.INVISIBLE
+        }
 
         return iconBinding.root
     }

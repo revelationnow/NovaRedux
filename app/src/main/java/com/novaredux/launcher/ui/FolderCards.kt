@@ -142,7 +142,7 @@ class FolderCards(private val surfaces: ItemSurfaces, private val host: Host) {
             host.animateWallpaperZoom(1f)
             val spec = CardSpec(
                 title = folder.label,
-                members = viewModel.folderMembers(folder.id),
+                members = viewModel.shownFolderMembers(folder.id),
                 adapter = adapter,
                 onRename = { viewModel.renameFolder(folder.id, it) },
                 onMenu = ::showTitleMenu,
@@ -199,7 +199,7 @@ class FolderCards(private val surfaces: ItemSurfaces, private val host: Host) {
         private fun applied(before: LauncherModel) {
             surfaces.activity.lifecycleScope.launch {
                 withTimeoutOrNull(SAVE_WAIT_MS) { viewModel.state.first { it.model !== before } }
-                val remaining = viewModel.folderMembers(folder.id)
+                val remaining = viewModel.shownFolderMembers(folder.id)
                 if (remaining.isEmpty()) popup?.dismiss() else adapter.submit(remaining)
             }
         }

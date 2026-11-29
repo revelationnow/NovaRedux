@@ -407,6 +407,8 @@ object Pref {
     val modeCalmPauseSeconds = int("mode_calm_pause_seconds", CALM_PAUSE_MIN..CALM_PAUSE_MAX)
     val modeCalmHoldNotifications = bool("mode_calm_hold_notifications")
     val modeCalmOffWait = bool("mode_calm_off_wait")
+    val modeCalmOnlyChosen = bool("mode_calm_only_chosen")
+    val modeCalmChosenApps = textSet("mode_calm_chosen_apps")
 
     private val byField: Map<String, PrefSpec<*>> = specs.associateBy { it.field }
 

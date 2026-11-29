@@ -1,6 +1,9 @@
 package com.novaredux.launcher.modes.calm
 
 import com.novaredux.launcher.R
+import com.novaredux.launcher.data.ContainerType
+import com.novaredux.launcher.data.ItemType
+import com.novaredux.launcher.data.LauncherItem
 import com.novaredux.launcher.data.LauncherPrefs
 import com.novaredux.launcher.data.Pref
 import com.novaredux.launcher.data.PrefWrite
@@ -31,6 +34,8 @@ class CalmModeTest {
         gridRows = 7
     )
     private val weekdaysNineToFive = setOf("1,2,3,4,5@540-1020")
+    private val own = "com.novaredux.launcher"
+    private val mail = "0/com.example.mail/com.example.mail.Main"
 
     private fun at(hour: Int): () -> LocalDateTime = { LocalDateTime.of(2026, 11, 30, hour, 0) }
 
@@ -83,10 +88,36 @@ class CalmModeTest {
         CalmMode.clock = at(10)
         assertTrue(CalmMode.on(scheduled))
         assertFalse(ModeLayer.applied(scheduled).badges)
+        // The settings in effect say so, so a stretch's start always changes
+        // them, even for settings the mode holds as they already were.
+        assertTrue(ModeLayer.applied(scheduled).modeCalm)
         assertEquals(LocalDateTime.of(2026, 11, 30, 17, 0), ModeLayer.nextChange(scheduled, CalmMode.clock()))
         CalmMode.clock = at(18)
         assertFalse(CalmMode.on(scheduled))
         assertTrue(ModeLayer.applied(scheduled).badges)
+        assertFalse(ModeLayer.applied(scheduled).modeCalm)
+    }
+
+    @Test
+    fun `a stretch's start changes the settings in effect even when the mode holds none differently`() {
+        val calmAlready = LauncherPrefs(
+            badges = false,
+            notificationTextApps = emptySet(),
+            drawerFrequentRow = false,
+            searchShowAppsRow = false,
+            searchSuggestedShortcuts = false,
+            searchSuggestions = false,
+            feedEnabled = false,
+            drawerStyle = DrawerStyle.VERTICAL_LIST,
+            modeCalmNamesOnly = true,
+            modeCalmSchedules = weekdaysNineToFive
+        )
+        CalmMode.clock = at(18)
+        val before = ModeLayer.applied(calmAlready)
+        CalmMode.clock = at(10)
+        val after = ModeLayer.applied(calmAlready)
+        assertTrue(before != after)
+        assertTrue(CalmMode.namesOnly(after))
     }
 
     @Test
@@ -142,5 +173,53 @@ class CalmModeTest {
     fun `names without icons only while calm is on`() {
         assertFalse(CalmMode.namesOnly(mine.copy(modeCalmNamesOnly = true)))
         assertTrue(CalmMode.namesOnly(mine.copy(modeCalmNamesOnly = true, modeCalm = true)))
+    }
+
+    @Test
+    fun `with only chosen apps, those and NovaRedux's own show`() {
+        val choosing = mine.copy(modeCalm = true, modeCalmOnlyChosen = true, modeCalmChosenApps = setOf(mail))
+        val chosen = CalmMode.chosen(choosing)
+        assertEquals(setOf(mail), chosen)
+        assertTrue(CalmMode.showsApp(chosen, 0, "com.example.mail", "com.example.mail.Main", own))
+        assertFalse(CalmMode.showsApp(chosen, 0, "com.example.mail", "com.example.mail.Compose", own))
+        assertFalse(CalmMode.showsApp(chosen, 0, "com.example.game", "com.example.game.Main", own))
+        // The work profile's copy is an app of its own.
+        assertFalse(CalmMode.showsApp(chosen, 10, "com.example.mail", "com.example.mail.Main", own))
+        // Its Settings is where the mode turns off.
+        assertTrue(CalmMode.showsApp(chosen, 0, own, "$own.SettingsActivity", own))
+        // A shortcut, known by its app alone, shows with one of its app's.
+        assertTrue(CalmMode.showsApp(chosen, 0, "com.example.mail", null, own))
+        assertFalse(CalmMode.showsApp(chosen, 0, "com.example.game", null, own))
+    }
+
+    @Test
+    fun `every app shows with calm off, the option off or nothing chosen`() {
+        val chosen = setOf(mail)
+        assertNull(CalmMode.chosen(mine.copy(modeCalmOnlyChosen = true, modeCalmChosenApps = chosen)))
+        assertNull(CalmMode.chosen(mine.copy(modeCalm = true, modeCalmChosenApps = chosen)))
+        assertNull(CalmMode.chosen(mine.copy(modeCalm = true, modeCalmOnlyChosen = true)))
+        assertTrue(CalmMode.showsApp(null, 0, "com.example.game", "com.example.game.Main", own))
+    }
+
+    @Test
+    fun `a folder shows while one of its apps does, a widget always`() {
+        val chosen = setOf(mail)
+        fun member(id: String, pkg: String) = LauncherItem(
+            id = id, itemType = ItemType.APP, container = ContainerType.FOLDER, folderId = "f",
+            packageName = pkg, className = "$pkg.Main"
+        )
+        val folder = LauncherItem(id = "f", itemType = ItemType.FOLDER)
+        val mailApp = member("m", "com.example.mail")
+        val game = member("g", "com.example.game")
+        assertTrue(CalmMode.showsItem(chosen, folder, own) { listOf(game, mailApp) })
+        assertFalse(CalmMode.showsItem(chosen, folder, own) { listOf(game) })
+        assertTrue(CalmMode.showsItem(chosen, folder, own) { emptyList() })
+        assertFalse(CalmMode.showsItem(chosen, game, own) { emptyList() })
+        assertTrue(CalmMode.showsItem(chosen, LauncherItem(id = "w", itemType = ItemType.WIDGET), own) { emptyList() })
+        val shortcut = LauncherItem(
+            id = "s", itemType = ItemType.SHORTCUT, packageName = "com.example.mail", shortcutId = "compose"
+        )
+        assertTrue(CalmMode.showsItem(chosen, shortcut, own) { emptyList() })
+        assertTrue(CalmMode.showsItem(null, game, own) { emptyList() })
     }
 }

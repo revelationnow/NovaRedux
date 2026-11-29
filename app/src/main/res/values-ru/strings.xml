@@ -1317,4 +1317,8 @@
         <item quantity="many">%d секунд</item>
         <item quantity="other">%d секунды</item>
     </plurals>
+    <!-- Calm mode's chosen apps (modes/calm, #34). -->
+    <string name="mode_calm_only_chosen">Только выбранные приложения</string>
+    <string name="mode_calm_only_chosen_summary">Пока режим «Спокойствие» включён, видны только выбранные вами приложения: на главном экране, в доке, папках, меню приложений и поиске. Настройки NovaRedux остаются, чтобы режим всегда можно было выключить.</string>
+    <string name="mode_calm_chosen_apps">Выбранные приложения</string>
 </resources>

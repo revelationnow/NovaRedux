@@ -1361,4 +1361,8 @@
         <item quantity="one">%d second</item>
         <item quantity="other">%d seconds</item>
     </plurals>
+    <!-- Calm mode's chosen apps (modes/calm, #34). -->
+    <string name="mode_calm_only_chosen">Only chosen apps</string>
+    <string name="mode_calm_only_chosen_summary">While Calm mode is on, only the apps you choose show, at home, in the dock, folders, the drawer and search. NovaRedux\'s own Settings stays, so the mode can always be turned off.</string>
+    <string name="mode_calm_chosen_apps">Chosen apps</string>
 </resources>

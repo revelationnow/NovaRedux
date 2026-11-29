@@ -68,7 +68,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     fun withHomeFolderBadge(icon: Drawable, folder: LauncherItem): Drawable =
         folderBadged(
             icon,
-            viewModel.folderMembers(folder.id).mapNotNull { member ->
+            viewModel.shownFolderMembers(folder.id).mapNotNull { member ->
                 member.packageName?.let { BadgeMember(it, member.className.orEmpty(), member.userSerial) }
             }
         )
@@ -157,7 +157,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         )
             ?.let { return it }
         val late = onLate?.let { LateIcons() }
-        val memberIcons = previewMembers(viewModel.folderMembers(folder.id)).mapNotNull { member ->
+        val memberIcons = previewMembers(viewModel.shownFolderMembers(folder.id)).mapNotNull { member ->
             PausedIcon.of(previewMemberIcon(member, onLate, late), viewModel.state.value, member.userSerial)
         }
         val pending = onLate != null && late?.start(viewModel.appCatalog(), onLate) == true

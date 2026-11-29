@@ -1271,4 +1271,8 @@
         <item quantity="one">%d Sekunde</item>
         <item quantity="other">%d Sekunden</item>
     </plurals>
+    <!-- Calm mode's chosen apps (modes/calm, #34). -->
+    <string name="mode_calm_only_chosen">Nur ausgewählte Apps</string>
+    <string name="mode_calm_only_chosen_summary">Solange der Ruhemodus an ist, erscheinen nur die Apps, die du auswählst: auf dem Startbildschirm, im Dock, in Ordnern, im App-Drawer und in der Suche. Die Einstellungen von NovaRedux bleiben, damit sich der Modus immer ausschalten lässt.</string>
+    <string name="mode_calm_chosen_apps">Ausgewählte Apps</string>
 </resources>

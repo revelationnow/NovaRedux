@@ -701,7 +701,11 @@ data class LauncherPrefs(
     val modeCalmPauseApps: Set<String> = emptySet(),
     val modeCalmPauseSeconds: Int = 10,
     val modeCalmHoldNotifications: Boolean = false,
-    val modeCalmOffWait: Boolean = false
+    val modeCalmOffWait: Boolean = false,
+    // Calm mode's chosen apps: with the option on, only these show while the
+    // mode is, as drawer keys ("userSerial/package/class").
+    val modeCalmOnlyChosen: Boolean = false,
+    val modeCalmChosenApps: Set<String> = emptySet()
 )
 
 object BadgeLimits {
