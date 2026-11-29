@@ -1327,7 +1327,7 @@
     <string name="mode_calm_schedules">Schedules</string>
     <string name="mode_calm_schedules_off">None</string>
     <string name="mode_calm_schedules_none">None yet. Calm mode turns on and off by itself at the times you set.</string>
-    <string name="mode_calm_schedules_more">%1$s, and %2$d more</string>
+    <string name="mode_calm_schedules_more">%1$s, +%2$d</string>
     <string name="mode_calm_schedule_add">Add</string>
     <string name="mode_calm_schedule_days">On these days</string>
     <string name="mode_calm_schedule_from">Calm from</string>

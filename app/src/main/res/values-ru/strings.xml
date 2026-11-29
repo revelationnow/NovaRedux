@@ -1281,7 +1281,7 @@
     <string name="mode_calm_schedules">Расписания</string>
     <string name="mode_calm_schedules_off">Нет</string>
     <string name="mode_calm_schedules_none">Пока нет. Режим «Спокойствие» сам включается и выключается в заданное время.</string>
-    <string name="mode_calm_schedules_more">%1$s и ещё %2$d</string>
+    <string name="mode_calm_schedules_more">%1$s, +%2$d</string>
     <string name="mode_calm_schedule_add">Добавить</string>
     <string name="mode_calm_schedule_days">В эти дни</string>
     <string name="mode_calm_schedule_from">Спокойствие с</string>

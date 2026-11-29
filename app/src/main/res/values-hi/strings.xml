@@ -1237,7 +1237,7 @@
     <string name="mode_calm_schedules">शेड्यूल</string>
     <string name="mode_calm_schedules_off">कोई नहीं</string>
     <string name="mode_calm_schedules_none">अभी कोई नहीं. शांत मोड आपके तय किए समय पर अपने आप चालू और बंद होता है.</string>
-    <string name="mode_calm_schedules_more">%1$s और %2$d अन्य</string>
+    <string name="mode_calm_schedules_more">%1$s, +%2$d</string>
     <string name="mode_calm_schedule_add">जोड़ें</string>
     <string name="mode_calm_schedule_days">इन दिनों में</string>
     <string name="mode_calm_schedule_from">शांत कब से</string>

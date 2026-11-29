@@ -1259,7 +1259,7 @@
     <string name="mode_calm_schedules">Horarios</string>
     <string name="mode_calm_schedules_off">Ninguno</string>
     <string name="mode_calm_schedules_none">Aún no hay ninguno. El modo Calma se activa y desactiva solo a las horas que elijas.</string>
-    <string name="mode_calm_schedules_more">%1$s y %2$d más</string>
+    <string name="mode_calm_schedules_more">%1$s, +%2$d</string>
     <string name="mode_calm_schedule_add">Añadir</string>
     <string name="mode_calm_schedule_days">Estos días</string>
     <string name="mode_calm_schedule_from">Calma desde</string>
