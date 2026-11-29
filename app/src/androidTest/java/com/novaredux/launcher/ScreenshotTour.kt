@@ -47,7 +47,8 @@ import org.junit.runner.RunWith
 // `shots` lists the screens, comma-separated: home, drawer, search, settings,
 // settings.searchbar (the search bar's settings page), settings.search (the
 // Search page, at its search window rows), settings.groups (the Drawer
-// groups page), feed (the page to the
+// groups page), settings.modes (the Modes page), settings.home (the Home
+// screen page at Disable animations, which E-ink mode holds), feed (the page to the
 // left of home), menu.home (the first home icon's menu), menu.drawer (the
 // first drawer app's) and folder.drawer (the first drawer folder's card; with
 // pref.b.disable_animations true, as the software-rendered emulator may not
@@ -174,6 +175,13 @@ class ScreenshotTour {
         "settings.search" -> startSettings(
             Intent().putExtra(SettingsActivity.EXTRA_SECTION_TITLE_RES, R.string.settings_section_search)
                 .putExtra(SettingsActivity.EXTRA_HIGHLIGHT_TITLE_RES, R.string.search_show_apps_row)
+        )
+        "settings.modes" -> startSettings(
+            Intent().putExtra(SettingsActivity.EXTRA_SECTION_TITLE_RES, R.string.settings_section_modes)
+        )
+        "settings.home" -> startSettings(
+            Intent().putExtra(SettingsActivity.EXTRA_SECTION_TITLE_RES, R.string.settings_section_home)
+                .putExtra(SettingsActivity.EXTRA_HIGHLIGHT_TITLE_RES, R.string.disable_animations)
         )
         else -> false
     }
