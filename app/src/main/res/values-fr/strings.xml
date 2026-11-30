@@ -1298,4 +1298,7 @@
     <string name="mode_calm_only_chosen">Seulement les apps choisies</string>
     <string name="mode_calm_only_chosen_summary">Quand le mode Calme est activé, seules les apps que vous choisissez s\'affichent : écran d\'accueil, dock, dossiers, tiroir et recherche. Les paramètres de NovaRedux restent, pour toujours pouvoir désactiver le mode.</string>
     <string name="mode_calm_chosen_apps">Apps choisies</string>
+    <!-- E-ink mode's Scrolling drawer (modes/eink). -->
+    <string name="mode_eink_scroll_drawer">Tiroir défilant</string>
+    <string name="mode_eink_scroll_drawer_summary">Le tiroir d\'applications garde son propre style et défile, au lieu de tourner des pages. Le défilement peut laisser des traînées sur l\'encre électronique.</string>
 </resources>

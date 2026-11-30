@@ -120,6 +120,15 @@ class ModeLayerTest {
     }
 
     @Test
+    fun `Scrolling drawer keeps the drawer's own style`() {
+        val scrolling = mine.copy(modeEink = true, modeEinkScrollDrawer = true)
+        assertEquals(DrawerStyle.VERTICAL_LIST, ModeLayer.applied(scrolling).drawerStyle)
+        assertNull(ModeLayer.heldBy(scrolling, R.string.drawer_style))
+        assertEquals(DrawerStyle.PAGED_GRID, ModeLayer.applied(mine.copy(modeEink = true)).drawerStyle)
+        assertEquals(R.string.mode_held_by_eink, ModeLayer.heldBy(mine.copy(modeEink = true), R.string.drawer_style))
+    }
+
+    @Test
     fun `paper is black on white, and White on black is ink`() {
         val paper = ModeLayer.look(mine.copy(modeEink = true))
         assertEquals(WindowLook(WHITE, WindowFilter.INK, BLACK), paper)

@@ -1298,4 +1298,7 @@
     <string name="mode_calm_only_chosen">Solo las apps elegidas</string>
     <string name="mode_calm_only_chosen_summary">Con el modo Calma activado, solo se muestran las apps que elijas: en la pantalla de inicio, el dock, las carpetas, el cajón y la búsqueda. Los ajustes de NovaRedux siguen ahí, para poder desactivar el modo siempre.</string>
     <string name="mode_calm_chosen_apps">Apps elegidas</string>
+    <!-- E-ink mode's Scrolling drawer (modes/eink). -->
+    <string name="mode_eink_scroll_drawer">Cajón con desplazamiento</string>
+    <string name="mode_eink_scroll_drawer_summary">El cajón de aplicaciones mantiene su propio estilo y se desplaza, en lugar de pasar páginas. Desplazarse puede dejar rastros en el papel electrónico.</string>
 </resources>

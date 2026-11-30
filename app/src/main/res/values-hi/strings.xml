@@ -1275,4 +1275,7 @@
     <string name="mode_calm_only_chosen">सिर्फ़ चुने हुए ऐप</string>
     <string name="mode_calm_only_chosen_summary">शांत मोड चालू रहते हुए सिर्फ़ आपके चुने हुए ऐप दिखते हैं: होम स्क्रीन, डॉक, फ़ोल्डर, ड्रॉअर और खोज में. NovaRedux की सेटिंग बनी रहती है, ताकि मोड हमेशा बंद किया जा सके.</string>
     <string name="mode_calm_chosen_apps">चुने हुए ऐप</string>
+    <!-- E-ink mode's Scrolling drawer (modes/eink). -->
+    <string name="mode_eink_scroll_drawer">स्क्रॉल होने वाला ड्रॉअर</string>
+    <string name="mode_eink_scroll_drawer_summary">ऐप ड्रॉअर पन्ने पलटने के बजाय अपनी शैली रखता है और स्क्रॉल होता है. ई-पेपर पर स्क्रॉल करने से धब्बे रह सकते हैं.</string>
 </resources>

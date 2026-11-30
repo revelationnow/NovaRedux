@@ -9,7 +9,7 @@ It has not been tried on an e-paper device yet. If you have one, a report of how
 E-paper draws every frame of motion as a partial update that smears, dithers blur and soft shadows into grey noise, and shows the mess behind anything see-through. While E-ink mode is on, NovaRedux:
 
 - turns off animations, scroll and page effects, and wallpaper scrolling and zoom
-- shows the app drawer as pages, turned one at a time with a swipe sideways, instead of a scrolling list; dots below the pages show which page is open
+- shows the app drawer as pages, turned one at a time with a swipe sideways, instead of a scrolling list; dots below the pages show which page is open. **Scrolling drawer** keeps your own drawer style instead: smoother on a phone's screen, but scrolling can smear on e-paper
 - turns off blur, see-through surfaces, glass, scrims and shadows
 - uses themed (one-colour) icons and a light theme, or a dark one with **White on black**
 - draws every screen through a grey, high-contrast filter

@@ -398,6 +398,7 @@ object Pref {
     val modeEinkRefreshHome = bool("mode_eink_refresh_home")
     val modeEinkRefreshClose = bool("mode_eink_refresh_close")
     val modeEinkPageKeys = bool("mode_eink_page_keys")
+    val modeEinkScrollDrawer = bool("mode_eink_scroll_drawer")
     val modeCalm = bool("mode_calm")
     val modeCalmGrey = bool("mode_calm_grey")
     val modeCalmNamesOnly = bool("mode_calm_names_only")

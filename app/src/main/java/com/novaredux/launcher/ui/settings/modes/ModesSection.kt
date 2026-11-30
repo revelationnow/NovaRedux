@@ -144,6 +144,12 @@ internal object ModesSection {
             get = { it.modeEinkPageKeys },
             set = { viewModel.set(Pref.modeEinkPageKeys, it) },
             subtitle = R.string.mode_eink_page_keys_summary
+        ).hiddenWhen(einkOff).nested(),
+        SettingItem.Toggle(
+            R.string.mode_eink_scroll_drawer,
+            get = { it.modeEinkScrollDrawer },
+            set = { viewModel.set(Pref.modeEinkScrollDrawer, it) },
+            subtitle = R.string.mode_eink_scroll_drawer_summary
         ).hiddenWhen(einkOff).nested()
     )
 

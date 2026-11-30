@@ -188,6 +188,7 @@ class BackupRoundTripTest {
         modeEinkRefreshHome = true,
         modeEinkRefreshClose = true,
         modeEinkPageKeys = true,
+        modeEinkScrollDrawer = true,
         modeCalm = true,
         modeCalmGrey = true,
         modeCalmNamesOnly = true,

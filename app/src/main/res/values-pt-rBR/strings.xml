@@ -1298,4 +1298,7 @@
     <string name="mode_calm_only_chosen">Só os apps escolhidos</string>
     <string name="mode_calm_only_chosen_summary">Com o modo Calma ativado, só aparecem os apps que você escolher: na tela inicial, no dock, nas pastas, na gaveta e na pesquisa. As configurações do NovaRedux continuam, para o modo sempre poder ser desativado.</string>
     <string name="mode_calm_chosen_apps">Apps escolhidos</string>
+    <!-- E-ink mode's Scrolling drawer (modes/eink). -->
+    <string name="mode_eink_scroll_drawer">Gaveta com rolagem</string>
+    <string name="mode_eink_scroll_drawer_summary">A gaveta de apps mantém o próprio estilo e rola, em vez de virar páginas. A rolagem pode deixar rastros no papel eletrônico.</string>
 </resources>

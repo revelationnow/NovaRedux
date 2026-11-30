@@ -685,6 +685,9 @@ data class LauncherPrefs(
     val modeEinkRefreshHome: Boolean = false,
     val modeEinkRefreshClose: Boolean = false,
     val modeEinkPageKeys: Boolean = false,
+    // E-ink mode's drawer is in pages, unless this keeps the drawer's own
+    // style, scrolling (asked for by a phone tester).
+    val modeEinkScrollDrawer: Boolean = false,
     // Calm mode (#29), for a phone that pulls at you less: on by hand, or by
     // its schedules (modes/calm/CalmSchedule, "1,2,3,4,5@540-1020"); a grey
     // screen and names without icons in the list drawer as options. Turned

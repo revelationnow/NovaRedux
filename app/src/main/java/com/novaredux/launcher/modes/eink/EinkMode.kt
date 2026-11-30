@@ -31,7 +31,11 @@ object EinkMode : Mode {
         Hold(R.string.disable_animations) { it.copy(disableAnimations = true) },
         Hold(R.string.scroll_effect) { it.copy(scrollEffect = ScrollEffect.NONE) },
         Hold(R.string.drawer_page_effect) { it.copy(drawerPageEffect = ScrollEffect.NONE) },
-        Hold(R.string.drawer_style) { it.copy(drawerStyle = DrawerStyle.PAGED_GRID) },
+        // Pages turn in one redraw where a scrolling list smears; Scrolling
+        // drawer keeps the drawer's own style.
+        Hold(R.string.drawer_style, applies = { !it.modeEinkScrollDrawer }) {
+            it.copy(drawerStyle = DrawerStyle.PAGED_GRID)
+        },
         Hold(R.string.page_indicator_auto_hide) { it.copy(pageIndicatorAutoHide = false) },
         Hold(R.string.wallpaper_scroll) {
             it.copy(wallpaperScroll = false, wallpaperScrollMode = WallpaperScrollMode.OFF.name)

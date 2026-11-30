@@ -1321,4 +1321,7 @@
     <string name="mode_calm_only_chosen">Только выбранные приложения</string>
     <string name="mode_calm_only_chosen_summary">Пока режим «Спокойствие» включён, видны только выбранные вами приложения: на главном экране, в доке, папках, меню приложений и поиске. Настройки NovaRedux остаются, чтобы режим всегда можно было выключить.</string>
     <string name="mode_calm_chosen_apps">Выбранные приложения</string>
+    <!-- E-ink mode's Scrolling drawer (modes/eink). -->
+    <string name="mode_eink_scroll_drawer">Прокручиваемое меню</string>
+    <string name="mode_eink_scroll_drawer_summary">Меню приложений сохраняет свой стиль и прокручивается, а не листается страницами. Прокрутка может оставлять следы на электронной бумаге.</string>
 </resources>

@@ -1365,4 +1365,7 @@
     <string name="mode_calm_only_chosen">Only chosen apps</string>
     <string name="mode_calm_only_chosen_summary">While Calm mode is on, only the apps you choose show, at home, in the dock, folders, the drawer and search. NovaRedux\'s own Settings stays, so the mode can always be turned off.</string>
     <string name="mode_calm_chosen_apps">Chosen apps</string>
+    <!-- E-ink mode's Scrolling drawer (modes/eink). -->
+    <string name="mode_eink_scroll_drawer">Scrolling drawer</string>
+    <string name="mode_eink_scroll_drawer_summary">The app drawer keeps its own style and scrolls, instead of turning pages. Scrolling can smear on e-paper.</string>
 </resources>

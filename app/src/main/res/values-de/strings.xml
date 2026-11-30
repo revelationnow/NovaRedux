@@ -1275,4 +1275,7 @@
     <string name="mode_calm_only_chosen">Nur ausgewählte Apps</string>
     <string name="mode_calm_only_chosen_summary">Solange der Ruhemodus an ist, erscheinen nur die Apps, die du auswählst: auf dem Startbildschirm, im Dock, in Ordnern, im App-Drawer und in der Suche. Die Einstellungen von NovaRedux bleiben, damit sich der Modus immer ausschalten lässt.</string>
     <string name="mode_calm_chosen_apps">Ausgewählte Apps</string>
+    <!-- E-ink mode's Scrolling drawer (modes/eink). -->
+    <string name="mode_eink_scroll_drawer">Scrollender App-Drawer</string>
+    <string name="mode_eink_scroll_drawer_summary">Der App-Drawer behält seinen eigenen Stil und scrollt, statt Seiten umzublättern. Scrollen kann auf E-Paper verschmieren.</string>
 </resources>
