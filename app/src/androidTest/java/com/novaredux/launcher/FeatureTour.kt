@@ -158,6 +158,7 @@ class FeatureTour {
             "calm-chosen" to ::calmChosenApps,
             "eink" to ::einkCalmNames,
             "eink-off" to ::einkOff,
+            "eink-drawer" to ::einkDrawer,
             // Last: it sets a PIN while it runs.
             "lock" to ::hiddenAppsLock
         )
@@ -728,6 +729,51 @@ class FeatureTour {
         val share = String.format(Locale.ROOT, "%.1f%%", changed * PERCENT)
         check(changed < MOST_CHANGED) { "the drawer closed, and $share of the home screen stayed changed" }
         return "with E-ink mode on while home was made, then off: the drawer closed and $share of home changed"
+    }
+
+    // E-ink mode's drawer, in pages, on home made while the mode was on (as
+    // after an update): a finger dragged slowly sideways, then up the page,
+    // each photographed with the finger still down. A phone tester found
+    // the drawer wouldn't scroll.
+    private fun einkDrawer(): String {
+        setPrefs { it[booleanPreferencesKey(Pref.modeEink.key.name)] = true }
+        showHome()
+        onLauncher { it.recreate() }
+        SystemClock.sleep(SETTLE_MS)
+        check(device.wait(Until.hasObject(By.res(appId, "workspacePager")), WAIT_MS)) { "home didn't come back" }
+        check(openDrawer()) { "the drawer didn't open" }
+        val pager = device.wait(Until.findObject(By.res(appId, "drawerPager")), WAIT_MS)?.visibleBounds
+            ?: error("the drawer isn't in pages")
+        val first = drawerNames()
+        shot("eink-drawer")
+        val edge = pager.width() / EDGE_SHARE
+        drag(pager.right - edge, pager.centerY(), pager.left + edge, pager.centerY(), "eink-drawer-sideways")
+        val turned = drawerNames()
+        shot("eink-drawer-turned")
+        drag(pager.centerX(), pager.bottom - edge, pager.centerX(), pager.top + edge, "eink-drawer-up")
+        val after = drawerNames()
+        shot("eink-drawer-after-up")
+        check(first.isNotEmpty() && turned.isNotEmpty() && turned.first() != first.first()) {
+            "a slow sideways drag didn't turn the page: ${first.firstOrNull()} then ${turned.firstOrNull()}"
+        }
+        val open = device.hasObject(By.res(appId, "drawerSheet"))
+        return "a slow drag turned the page from ${first.first()} to ${turned.first()}; a drag up then showed " +
+            "${after.firstOrNull()} first, the drawer ${if (open) "still open" else "closed"}"
+    }
+
+    // A finger pressed, moved in steps and lifted, photographed halfway.
+    private fun drag(fromX: Int, fromY: Int, toX: Int, toY: Int, name: String) {
+        val down = SystemClock.uptimeMillis()
+        touch(down, down, MotionEvent.ACTION_DOWN, fromX.toFloat(), fromY.toFloat())
+        (1..DRAG_STEPS).forEach { step ->
+            val x = fromX + (toX - fromX) * step / DRAG_STEPS.toFloat()
+            val y = fromY + (toY - fromY) * step / DRAG_STEPS.toFloat()
+            touch(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_MOVE, x, y)
+            SystemClock.sleep(TAP_MS)
+            if (step == DRAG_STEPS / 2) snap(name)
+        }
+        touch(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, toX.toFloat(), toY.toFloat())
+        settle()
     }
 
     // The share of the screen below the status bar (its clock moves) that
