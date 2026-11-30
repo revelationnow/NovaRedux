@@ -14,6 +14,8 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.LauncherApps
+import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.graphics.Rect
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
@@ -155,6 +157,7 @@ class FeatureTour {
             "calm" to ::calmMode,
             "calm-chosen" to ::calmChosenApps,
             "eink" to ::einkCalmNames,
+            "eink-off" to ::einkOff,
             // Last: it sets a PIN while it runs.
             "lock" to ::hiddenAppsLock
         )
@@ -702,6 +705,52 @@ class FeatureTour {
             "the next from ${next.first()}"
     }
 
+    // E-ink mode turned off after the home screen was made while it was on,
+    // as after a restart, an update or a theme change with it on (#35). A
+    // phone tester saw every animation on the home screen leave its frames
+    // behind, like e-ink ghosting, with the mode long off. Closing the
+    // drawer must leave home as it was.
+    private fun einkOff(): String {
+        layout(listOf(appItem(app(*SETTINGS), 0, ROW), appItem(app(*CLOCKS), 1, ROW)))
+        setPrefs { it[booleanPreferencesKey(Pref.modeEink.key.name)] = true }
+        showHome()
+        onLauncher { it.recreate() }
+        SystemClock.sleep(SETTLE_MS)
+        check(device.wait(Until.hasObject(By.res(appId, "workspacePager")), WAIT_MS)) { "home didn't come back" }
+        shot("eink-off-made")
+        setPrefs { it[booleanPreferencesKey(Pref.modeEink.key.name)] = false }
+        val before = shot("eink-off-home")
+        check(openDrawer()) { "the drawer didn't open" }
+        shot("eink-off-drawer")
+        device.pressBack()
+        val after = shot("eink-off-closed")
+        val changed = changedShare(before, after)
+        val share = String.format(Locale.ROOT, "%.1f%%", changed * PERCENT)
+        check(changed < MOST_CHANGED) { "the drawer closed, and $share of the home screen stayed changed" }
+        return "with E-ink mode on while home was made, then off: the drawer closed and $share of home changed"
+    }
+
+    // The share of the screen below the status bar (its clock moves) that
+    // differs between two pictures, sampled every few pixels.
+    private fun changedShare(first: File, second: File): Double {
+        val a = BitmapFactory.decodeFile(first.path) ?: error("can't read ${first.name}")
+        val b = BitmapFactory.decodeFile(second.path) ?: error("can't read ${second.name}")
+        check(a.width == b.width && a.height == b.height) { "pictures of two sizes" }
+        var compared = 0
+        var changed = 0
+        for (y in a.height / STATUS_SHARE until a.height step SAMPLE_STEP) {
+            for (x in 0 until a.width step SAMPLE_STEP) {
+                compared++
+                val p = a.getPixel(x, y)
+                val q = b.getPixel(x, y)
+                val distance = Math.abs(Color.red(p) - Color.red(q)) + Math.abs(Color.green(p) - Color.green(q)) +
+                    Math.abs(Color.blue(p) - Color.blue(q))
+                if (distance > PIXEL_TOLERANCE) changed++
+            }
+        }
+        return changed.toDouble() / compared.coerceAtLeast(1)
+    }
+
     // The names the drawer shows, and how many icons: on the screen only, as
     // the pages either side of a paged drawer's are laid out too.
     private fun drawerNames(): List<String> = drawerShown("appLabel").mapNotNull { it.text }
@@ -1043,15 +1092,17 @@ class FeatureTour {
         SystemClock.sleep(SETTLE_MS)
     }
 
-    private fun shot(name: String) {
+    private fun shot(name: String): File {
         settle()
-        snap(name)
+        return snap(name)
     }
 
     // As it is this moment, moving or not.
-    private fun snap(name: String) {
+    private fun snap(name: String): File {
         shots += 1
-        device.takeScreenshot(File(dir, String.format(Locale.ROOT, "%02d-%s.png", shots, name)))
+        val file = File(dir, String.format(Locale.ROOT, "%02d-%s.png", shots, name))
+        device.takeScreenshot(file)
+        return file
     }
 
     private companion object {
@@ -1074,6 +1125,12 @@ class FeatureTour {
         const val PULL_TO = 1
         const val EDGE_SHARE = 10
         const val HOLD_MS = 900L
+        // The status bar's share of the height is under 1/STATUS_SHARE.
+        const val STATUS_SHARE = 16
+        const val SAMPLE_STEP = 4
+        const val PIXEL_TOLERANCE = 48
+        const val MOST_CHANGED = 0.05
+        const val PERCENT = 100.0
         const val DRAG_STEPS = 24
         const val DRAG_TO_SHARE = 3
         const val ROW = 3
