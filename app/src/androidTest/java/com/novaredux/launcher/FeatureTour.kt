@@ -764,9 +764,49 @@ class FeatureTour {
         check(first.isNotEmpty() && turned.isNotEmpty() && turned.first() != first.first()) {
             "a slow sideways drag didn't turn the page: ${first.firstOrNull()} then ${turned.firstOrNull()}"
         }
-        val open = device.hasObject(By.res(appId, "drawerSheet"))
-        return "page dots showed; a slow drag turned the page from ${first.first()} to ${turned.first()}; " +
-            "a drag up then showed ${after.firstOrNull()} first, the drawer ${if (open) "still open" else "closed"}"
+        // More rows set than a page holds at the tiles' own height, as a
+        // grid set for the scrolling drawer: they share the page out, every
+        // tile whole. A phone tester's last row was cut off, out of reach.
+        setPrefs { it[intPreferencesKey(Pref.drawerRows.key.name)] = TALL_GRID_ROWS }
+        settle()
+        val cut = tilesCutOff()
+        shot("eink-drawer-rows")
+        check(cut == 0) { "with $TALL_GRID_ROWS rows set, $cut tiles ran past the bottom of the page" }
+        // Scrolling drawer: the drawer's own style, a list that scrolls (3
+        // rows in view, so the emulator's apps run past them).
+        setPrefs {
+            it[booleanPreferencesKey(Pref.modeEinkScrollDrawer.key.name)] = true
+            it[intPreferencesKey(Pref.drawerRows.key.name)] = SMALL_GRID
+        }
+        settle()
+        val paged = device.hasObject(By.res(appId, "drawerPager"))
+        check(device.hasObject(By.res(appId, "drawerRecycler")) && !paged) {
+            "Scrolling drawer left the drawer in pages"
+        }
+        val list = device.findObject(By.res(appId, "drawerRecycler")).visibleBounds
+        val top = drawerNames().firstOrNull()
+        device.swipe(list.centerX(), list.bottom - edge, list.centerX(), list.top + edge, SLOW_SWIPE_STEPS)
+        settle()
+        val scrolled = drawerNames().firstOrNull()
+        shot("eink-drawer-scrolling")
+        check(top != null && scrolled != top) { "Scrolling drawer's list didn't scroll: $top, then $scrolled" }
+        return "page dots showed; a slow drag turned the page from ${first.first()} to ${turned.first()}, " +
+            "a drag up left ${after.firstOrNull()} in view; $TALL_GRID_ROWS rows set fit the page whole; " +
+            "Scrolling drawer scrolled from $top to $scrolled"
+    }
+
+    // The tiles of the drawer's page in view that run past its bottom,
+    // counted from the views themselves; -1 with no page to look at.
+    private fun tilesCutOff(): Int {
+        var cut = -1
+        onLauncher { launcher ->
+            val pager = launcher.findViewById<androidx.viewpager2.widget.ViewPager2>(R.id.drawerPager)
+            val pages = pager?.getChildAt(0) as? androidx.recyclerview.widget.RecyclerView
+            val page = pages?.layoutManager?.findViewByPosition(pager.currentItem)
+                as? androidx.recyclerview.widget.RecyclerView
+            if (page != null) cut = (0 until page.childCount).count { page.getChildAt(it).bottom > page.height }
+        }
+        return cut
     }
 
     // A finger pressed, moved in steps and lifted, photographed halfway.
@@ -1180,6 +1220,8 @@ class FeatureTour {
         const val EDGE_SHARE = 10
         const val HOLD_MS = 900L
         const val SMALL_GRID = 3
+        // More rows than fit a page of the emulator's at a tile's own height.
+        const val TALL_GRID_ROWS = 9
         // The status bar's share of the height is under 1/STATUS_SHARE.
         const val STATUS_SHARE = 16
         const val SAMPLE_STEP = 4
