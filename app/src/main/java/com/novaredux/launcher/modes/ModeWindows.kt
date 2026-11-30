@@ -5,6 +5,7 @@ import android.app.Application
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
+import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.view.View
@@ -75,6 +76,14 @@ object ModeWindows {
 
     // The plain colour over the wallpaper, and the window's own background
     // back once no mode wants one.
+    //
+    // The window stays translucent under the colour, and after it (#35). An
+    // opaque background makes the window opaque, and a window added while
+    // opaque gets a renderer that is opaque for good: an activity's first
+    // resume, where this runs, comes before its window is added (a restart,
+    // an update or a theme change with E-ink mode on). Such a renderer never
+    // clears its frames, so once the colour went every animation left its
+    // frames behind over the wallpaper, as ghosting does on e-paper.
     private fun paintBackground(activity: Activity, color: Int?) {
         val window = activity.window
         val root = window.decorView
@@ -82,6 +91,7 @@ object ModeWindows {
         when {
             color != null -> {
                 if (saved == null) root.setTag(R.id.tag_mode_background, Saved(root.background))
+                if (window.attributes.format != PixelFormat.TRANSLUCENT) window.setFormat(PixelFormat.TRANSLUCENT)
                 window.setBackgroundDrawable(color.toDrawable())
             }
             saved != null -> {
