@@ -736,7 +736,12 @@ class FeatureTour {
     // each photographed with the finger still down. A phone tester found
     // the drawer wouldn't scroll.
     private fun einkDrawer(): String {
-        setPrefs { it[booleanPreferencesKey(Pref.modeEink.key.name)] = true }
+        // Pages of 3 by 3, so the emulator's apps fill several.
+        setPrefs {
+            it[booleanPreferencesKey(Pref.modeEink.key.name)] = true
+            it[intPreferencesKey(Pref.drawerColumns.key.name)] = SMALL_GRID
+            it[intPreferencesKey(Pref.drawerRows.key.name)] = SMALL_GRID
+        }
         showHome()
         onLauncher { it.recreate() }
         SystemClock.sleep(SETTLE_MS)
@@ -1171,6 +1176,7 @@ class FeatureTour {
         const val PULL_TO = 1
         const val EDGE_SHARE = 10
         const val HOLD_MS = 900L
+        const val SMALL_GRID = 3
         // The status bar's share of the height is under 1/STATUS_SHARE.
         const val STATUS_SHARE = 16
         const val SAMPLE_STEP = 4
