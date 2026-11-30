@@ -504,6 +504,39 @@ class DrawerController(
             if (searchingExternally || (paged && !pagedEmpty)) View.GONE else View.VISIBLE
         binding.drawerPager.visibility =
             if (!searchingExternally && paged && !pagedEmpty) View.VISIBLE else View.GONE
+        updatePageIndicator()
+    }
+
+    // Which page shows, of how many, under the paged style's pages: without
+    // it a phone tester took E-ink mode's pages for a drawer that wouldn't
+    // scroll. Dots while they fit in half the width, else a line.
+    private fun updatePageIndicator() {
+        val indicator = binding.drawerPageIndicator
+        val count = pagerAdapter.pages.size
+        val paged = currentStyle == DrawerStyle.PAGED_GRID && binding.drawerPager.visibility == View.VISIBLE
+        if (!paged || count < 2) {
+            indicator.visibility = View.GONE
+            return
+        }
+        val prefs = viewModel.state.value.prefs
+        val dots = count * context.dp(PAGE_DOT_PITCH_DP) <= context.resources.displayMetrics.widthPixels / 2
+        indicator.configure(
+            if (dots) IndicatorStyle.DOTS else IndicatorStyle.LINE,
+            count,
+            autoHide = false,
+            color = Styles.resolve(context, prefs).of(SurfaceId.DRAWER).text,
+            motion = Animations.factor(prefs)
+        )
+        indicator.onPageScrolled(binding.drawerPager.currentItem % count, 0f)
+    }
+
+    // The dots sit in the band the pages leave above the bottom inset.
+    private fun placePageIndicator(bottom: Int) {
+        val indicator = binding.drawerPageIndicator
+        val params = indicator.layoutParams as? android.widget.FrameLayout.LayoutParams ?: return
+        if (params.bottomMargin == bottom) return
+        params.bottomMargin = bottom
+        indicator.layoutParams = params
     }
 
     private fun liftSearchRow() {
@@ -549,6 +582,7 @@ class DrawerController(
         // sides pad each page instead (PageHolder), so a page effect still
         // runs edge to edge.
         binding.drawerPager.setPadding(0, topPad, 0, context.dp(18) + listInset + bottomPad)
+        placePageIndicator(listInset + bottomPad)
         // Rows fade out towards both ends of the list. The bottom fade takes
         // in the navigation bar the list scrolls under, so a row is all but
         // gone by the time it is behind the buttons.
@@ -679,7 +713,13 @@ class DrawerController(
         // Paging is the paged style's scrolling, so it does the same.
         binding.drawerPager.registerOnPageChangeCallback(
             object : androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback() {
+                override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {
+                    val count = pagerAdapter.pages.size
+                    if (count > 1) binding.drawerPageIndicator.onPageScrolled(position % count, positionOffset)
+                }
+
                 override fun onPageScrollStateChanged(state: Int) {
+                    binding.drawerPageIndicator.onScrollStateChanged(state)
                     if (state == androidx.viewpager2.widget.ViewPager2.SCROLL_STATE_DRAGGING &&
                         binding.drawerSearch.hasFocus()
                     ) {
@@ -2851,6 +2891,7 @@ class DrawerController(
             pager.setCurrentItem(pages.size * (INFINITE_LOOPS / 2), false)
         }
         if (pages.size > 1) stockSparePages(perPage)
+        updatePageIndicator()
     }
 
     // Rows a page holds. 0 keeps the original derive-from-height behavior. A
@@ -2990,6 +3031,8 @@ class DrawerController(
         // The icon box and the minimum height item_drawer_app declares.
         const val TILE_ICON_DP = 48
         const val MIN_NAME_ROWS = 3
+        // The page dots' spacing (PageIndicatorView's DOTS).
+        const val PAGE_DOT_PITCH_DP = 12
         const val TILE_MIN_HEIGHT_DP = 98
         // The icon box item_drawer_app_row declares.
         const val ROW_ICON_DP = 40

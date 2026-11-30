@@ -41,7 +41,7 @@ Dock,Dock background colour and transparency,,No,Done,P2,Tint presets or any col
 Dock,Dock background image,,No,Done,P2,"From the gallery, dock theme apps or an icon pack","From the gallery or an icon pack's pictures, in the dock's shape and opacity, kept in backups"
 Dock,Dock background behind the navigation bar,5.0,No,Done,P2,Background extends under the nav bar,dock_bg_behind_nav
 Dock,Dock swipe actions,1.x,Yes,Done,P1,A swipe on a dock icon runs a second action,Icon swipe actions; check on the dock
-App drawer,"Drawer style: horizontal pages, vertical grid, list",1.x,No,Done,P0,Horizontal style returned in 7.0.10,DrawerStyle
+App drawer,"Drawer style: horizontal pages, vertical grid, list",1.x,No,Done,P0,Horizontal style returned in 7.0.10,"DrawerStyle; the pages have page dots below them (a line past half the width's worth)"
 App drawer,"Drawer grid, separate from the desktop",,No,Done,P0,Its own rows and columns,"drawer_columns, drawer_rows"
 App drawer,Landscape drawer grid,,No,Done,P2,Separate grid in landscape,"Drawer settings: Landscape columns and rows, 0 scales the portrait grid as before"
 App drawer,Drawer icon layout; match the desktop,6.0,No,Done,P1,"Icon size and labels, or follow the desktop","drawer_icon_scale, drawer_match_desktop"

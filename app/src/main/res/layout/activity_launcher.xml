@@ -319,6 +319,16 @@
                 android:layout_height="match_parent"
                 android:visibility="gone" />
 
+            <!-- The paged style's page dots, in the band its pages leave
+                 below them (DrawerController.updatePageIndicator). -->
+            <com.novaredux.launcher.ui.PageIndicatorView
+                android:id="@+id/drawerPageIndicator"
+                android:layout_width="match_parent"
+                android:layout_height="18dp"
+                android:layout_gravity="bottom"
+                android:importantForAccessibility="no"
+                android:visibility="gone" />
+
             <!-- The Work tab while the work profile is paused: this card
                  stands in for its apps. -->
             <LinearLayout

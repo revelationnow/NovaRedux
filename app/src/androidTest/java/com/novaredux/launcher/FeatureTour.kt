@@ -750,6 +750,9 @@ class FeatureTour {
         val pager = device.wait(Until.findObject(By.res(appId, "drawerPager")), WAIT_MS)?.visibleBounds
             ?: error("the drawer isn't in pages")
         val first = drawerNames()
+        var dots = false
+        onLauncher { dots = it.findViewById<View>(R.id.drawerPageIndicator)?.visibility == View.VISIBLE }
+        check(dots) { "the pages show no page dots" }
         shot("eink-drawer")
         val edge = pager.width() / EDGE_SHARE
         drag(pager.right - edge, pager.centerY(), pager.left + edge, pager.centerY(), "eink-drawer-sideways")
@@ -762,8 +765,8 @@ class FeatureTour {
             "a slow sideways drag didn't turn the page: ${first.firstOrNull()} then ${turned.firstOrNull()}"
         }
         val open = device.hasObject(By.res(appId, "drawerSheet"))
-        return "a slow drag turned the page from ${first.first()} to ${turned.first()}; a drag up then showed " +
-            "${after.firstOrNull()} first, the drawer ${if (open) "still open" else "closed"}"
+        return "page dots showed; a slow drag turned the page from ${first.first()} to ${turned.first()}; " +
+            "a drag up then showed ${after.firstOrNull()} first, the drawer ${if (open) "still open" else "closed"}"
     }
 
     // A finger pressed, moved in steps and lifted, photographed halfway.
