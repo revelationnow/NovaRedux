@@ -13,6 +13,7 @@ import android.service.notification.Condition
 import android.service.notification.ZenDeviceEffects
 import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.annotation.RequiresApi
+import androidx.core.net.toUri
 import com.novaredux.launcher.R
 import com.novaredux.launcher.SettingsActivity
 import com.novaredux.launcher.data.LauncherPrefs
@@ -38,7 +39,7 @@ object CalmGreyscale {
 
     // Ours among the app's rules, known by its condition. Lazy, as unit
     // tests have no Uri.
-    private val CONDITION: Uri by lazy { Uri.parse("novaredux://modes/calm/grey") }
+    private val CONDITION: Uri by lazy { "novaredux://modes/calm/grey".toUri() }
 
     @ChecksSdkIntAtLeast(api = Build.VERSION_CODES.VANILLA_ICE_CREAM)
     fun supported(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM
