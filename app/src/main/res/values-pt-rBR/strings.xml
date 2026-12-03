@@ -1301,4 +1301,10 @@
     <!-- E-ink mode's Scrolling drawer (modes/eink). -->
     <string name="mode_eink_scroll_drawer">Gaveta com rolagem</string>
     <string name="mode_eink_scroll_drawer_summary">A gaveta de apps mantém o próprio estilo e rola, em vez de virar páginas. A rolagem pode deixar rastros no papel eletrônico.</string>
+    <!-- Calm mode's whole-phone greyscale (modes/calm, #36). -->
+    <string name="mode_calm_grey_whole">Tira a cor do celular inteiro, com a escala de cinza do próprio Android</string>
+    <string name="mode_calm_grey_access">Celular inteiro em cinza</string>
+    <string name="mode_calm_grey_access_summary">O Android pode tirar a cor de todos os apps, não só do NovaRedux, depois que o NovaRedux tiver acesso ao Não perturbe. Suas notificações continuam como estão.</string>
+    <string name="mode_calm_rule_name">Modo Calma do NovaRedux</string>
+    <string name="mode_calm_rule_trigger">Enquanto a tela cinza do modo Calma estiver ativada</string>
 </resources>

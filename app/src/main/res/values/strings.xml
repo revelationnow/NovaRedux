@@ -1368,4 +1368,10 @@
     <!-- E-ink mode's Scrolling drawer (modes/eink). -->
     <string name="mode_eink_scroll_drawer">Scrolling drawer</string>
     <string name="mode_eink_scroll_drawer_summary">The app drawer keeps its own style and scrolls, instead of turning pages. Scrolling can smear on e-paper.</string>
+    <!-- Calm mode's whole-phone greyscale (modes/calm, #36). -->
+    <string name="mode_calm_grey_whole">Take the color out of the whole phone, with Android\'s own grayscale</string>
+    <string name="mode_calm_grey_access">Grey the whole phone</string>
+    <string name="mode_calm_grey_access_summary">Android can take the color out of every app, not only NovaRedux, once NovaRedux has Do Not Disturb access. Your notifications stay as they are.</string>
+    <string name="mode_calm_rule_name">NovaRedux Calm mode</string>
+    <string name="mode_calm_rule_trigger">While Calm mode\'s Grey screen is on</string>
 </resources>

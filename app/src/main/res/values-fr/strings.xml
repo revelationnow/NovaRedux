@@ -1301,4 +1301,10 @@
     <!-- E-ink mode's Scrolling drawer (modes/eink). -->
     <string name="mode_eink_scroll_drawer">Tiroir défilant</string>
     <string name="mode_eink_scroll_drawer_summary">Le tiroir d\'applications garde son propre style et défile, au lieu de tourner des pages. Le défilement peut laisser des traînées sur l\'encre électronique.</string>
+    <!-- Calm mode's whole-phone greyscale (modes/calm, #36). -->
+    <string name="mode_calm_grey_whole">Retire la couleur de tout le téléphone, avec les niveaux de gris d\'Android</string>
+    <string name="mode_calm_grey_access">Tout le téléphone en gris</string>
+    <string name="mode_calm_grey_access_summary">Android peut retirer la couleur de toutes les apps, pas seulement de NovaRedux, une fois que NovaRedux a l\'accès à Ne pas déranger. Vos notifications restent comme elles sont.</string>
+    <string name="mode_calm_rule_name">Mode Calme de NovaRedux</string>
+    <string name="mode_calm_rule_trigger">Tant que l\'écran en gris du mode Calme est activé</string>
 </resources>

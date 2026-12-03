@@ -1,6 +1,6 @@
 # Privacy policy
 
-Effective 26 November 2026. Applies to the NovaRedux launcher app
+Effective 3 December 2026. Applies to the NovaRedux launcher app
 (`io.github.revelationnow.novaredux`), a modified version of the Supernova
 launcher, and to its optional companion app NovaRedux Connect
 (`io.github.revelationnow.novaredux.connect`), wherever they are installed
@@ -32,6 +32,7 @@ most are off until you turn the feature on.
 | Modify system settings (`WRITE_SETTINGS`) | The Screen timeout lock method: the screen timeout is shortened while its black screen shows, and put back once the screen is off | Only if you choose this lock method |
 | Root (`su`), if your phone has it | The Root lock method, which runs one command that presses the power key. A root grant lets an app control the whole phone, so NovaRedux warns you before you choose it | Only if you choose this lock method; your root manager asks you |
 | Weather from Breezy Weather (`org.breezyweather.READ_PROVIDER`) | The temperature and conditions on the search bar's weather button, read from the Breezy Weather app on your phone for the first place in its list | Only when you add the weather button and allow it |
+| Do Not Disturb access (`ACCESS_NOTIFICATION_POLICY`) | Calm mode's Grey screen for the whole phone on Android 15 and up: NovaRedux keeps one mode of its own among Android's modes, whose only effect is Android's own greyscale while Grey screen is on. It silences no notifications and reads none | Only when you tap Grey the whole phone and allow it on Android's Do Not Disturb access page (notification access brings it too) |
 | Usage access (`PACKAGE_USAGE_STATS`) | The feed's screen time card: how long you used each app today, read from Android's own usage records | Only when you add that card and allow it on Android's Usage access screen |
 | Fingerprint, face or screen lock (`USE_BIOMETRIC`) | Lock hidden apps: Android's own prompt checks it's you before hidden apps show. NovaRedux only learns whether the check passed | Granted at install; used only if you turn on that lock |
 | Post notifications | The "Test notification badge" row in Settings | Only when you tap that row |

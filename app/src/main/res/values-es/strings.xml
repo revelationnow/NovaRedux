@@ -1301,4 +1301,10 @@
     <!-- E-ink mode's Scrolling drawer (modes/eink). -->
     <string name="mode_eink_scroll_drawer">Cajón con desplazamiento</string>
     <string name="mode_eink_scroll_drawer_summary">El cajón de aplicaciones mantiene su propio estilo y se desplaza, en lugar de pasar páginas. Desplazarse puede dejar rastros en el papel electrónico.</string>
+    <!-- Calm mode's whole-phone greyscale (modes/calm, #36). -->
+    <string name="mode_calm_grey_whole">Quita el color de todo el teléfono, con la escala de grises del propio Android</string>
+    <string name="mode_calm_grey_access">Todo el teléfono en gris</string>
+    <string name="mode_calm_grey_access_summary">Android puede quitar el color de todas las apps, no solo de NovaRedux, cuando NovaRedux tenga acceso a No molestar. Tus notificaciones no cambian.</string>
+    <string name="mode_calm_rule_name">Modo Calma de NovaRedux</string>
+    <string name="mode_calm_rule_trigger">Mientras la pantalla en gris del modo Calma esté activada</string>
 </resources>

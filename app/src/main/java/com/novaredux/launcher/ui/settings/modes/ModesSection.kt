@@ -4,6 +4,7 @@ import android.content.Context
 import com.novaredux.launcher.R
 import com.novaredux.launcher.data.LauncherPrefs
 import com.novaredux.launcher.data.Pref
+import com.novaredux.launcher.modes.calm.CalmGreyscale
 import com.novaredux.launcher.modes.calm.CalmMode
 import com.novaredux.launcher.modes.calm.CalmOffWait
 import com.novaredux.launcher.ui.LauncherViewModel
@@ -46,8 +47,19 @@ internal object ModesSection {
             R.string.mode_calm_grey,
             get = { it.modeCalmGrey },
             set = { viewModel.set(Pref.modeCalmGrey, it) },
-            subtitle = R.string.mode_calm_grey_summary
+            subtitle = R.string.mode_calm_grey_summary,
+            // The whole phone where Android's own greyscale may be used (#36).
+            subtitleText = {
+                val whole = CalmGreyscale.allowed(context)
+                context.getString(if (whole) R.string.mode_calm_grey_whole else R.string.mode_calm_grey_summary)
+            }
         ).nested(),
+        SettingItem.Row(
+            R.string.mode_calm_grey_access,
+            subtitle = { context.getString(R.string.mode_calm_grey_access_summary) },
+            onClick = { CalmGreyscale.openAccess(context) },
+            visibleIf = { it.modeCalmGrey && CalmGreyscale.supported() && !CalmGreyscale.allowed(context) }
+        ).nested(2),
         SettingItem.Toggle(
             R.string.mode_calm_names_only,
             get = { it.modeCalmNamesOnly },

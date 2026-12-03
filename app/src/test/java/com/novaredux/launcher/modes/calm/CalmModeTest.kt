@@ -176,6 +176,18 @@ class CalmModeTest {
     }
 
     @Test
+    fun `Android's own greyscale is wanted while Grey screen is in effect`() {
+        assertFalse(CalmGreyscale.wanted(mine.copy(modeCalmGrey = true)))
+        assertFalse(CalmGreyscale.wanted(mine.copy(modeCalm = true)))
+        assertTrue(CalmGreyscale.wanted(mine.copy(modeCalm = true, modeCalmGrey = true)))
+        val scheduled = mine.copy(modeCalmGrey = true, modeCalmSchedules = weekdaysNineToFive)
+        CalmMode.clock = at(10)
+        assertTrue(CalmGreyscale.wanted(scheduled))
+        CalmMode.clock = at(18)
+        assertFalse(CalmGreyscale.wanted(scheduled))
+    }
+
+    @Test
     fun `with only chosen apps, those and NovaRedux's own show`() {
         val choosing = mine.copy(modeCalm = true, modeCalmOnlyChosen = true, modeCalmChosenApps = setOf(mail))
         val chosen = CalmMode.chosen(choosing)

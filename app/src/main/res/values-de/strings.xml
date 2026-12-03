@@ -1278,4 +1278,10 @@
     <!-- E-ink mode's Scrolling drawer (modes/eink). -->
     <string name="mode_eink_scroll_drawer">Scrollender App-Drawer</string>
     <string name="mode_eink_scroll_drawer_summary">Der App-Drawer behält seinen eigenen Stil und scrollt, statt Seiten umzublättern. Scrollen kann auf E-Paper verschmieren.</string>
+    <!-- Calm mode's whole-phone greyscale (modes/calm, #36). -->
+    <string name="mode_calm_grey_whole">Nimmt dem ganzen Telefon die Farbe, mit den Graustufen von Android selbst</string>
+    <string name="mode_calm_grey_access">Ganzes Telefon in Graustufen</string>
+    <string name="mode_calm_grey_access_summary">Android kann jeder App die Farbe nehmen, nicht nur NovaRedux, sobald NovaRedux Zugriff auf „Bitte nicht stören“ hat. Deine Benachrichtigungen bleiben, wie sie sind.</string>
+    <string name="mode_calm_rule_name">NovaRedux-Ruhemodus</string>
+    <string name="mode_calm_rule_trigger">Solange die Graustufen des Ruhemodus an sind</string>
 </resources>

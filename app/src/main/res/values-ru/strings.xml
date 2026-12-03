@@ -1324,4 +1324,10 @@
     <!-- E-ink mode's Scrolling drawer (modes/eink). -->
     <string name="mode_eink_scroll_drawer">Прокручиваемое меню</string>
     <string name="mode_eink_scroll_drawer_summary">Меню приложений сохраняет свой стиль и прокручивается, а не листается страницами. Прокрутка может оставлять следы на электронной бумаге.</string>
+    <!-- Calm mode's whole-phone greyscale (modes/calm, #36). -->
+    <string name="mode_calm_grey_whole">Убирает цвет со всего телефона с помощью оттенков серого самого Android</string>
+    <string name="mode_calm_grey_access">Весь телефон в сером</string>
+    <string name="mode_calm_grey_access_summary">Android может убрать цвет из всех приложений, а не только из NovaRedux, когда у NovaRedux есть доступ к режиму «Не беспокоить». Уведомления остаются как есть.</string>
+    <string name="mode_calm_rule_name">Режим «Спокойствие» NovaRedux</string>
+    <string name="mode_calm_rule_trigger">Пока включён серый экран режима «Спокойствие»</string>
 </resources>

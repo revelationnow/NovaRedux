@@ -2,6 +2,7 @@ package com.novaredux.launcher.modes
 
 import android.app.Application
 import com.novaredux.launcher.data.LauncherPreferences
+import com.novaredux.launcher.modes.calm.CalmGreyscale
 import com.novaredux.launcher.modes.eink.EinkRefresh
 
 // What the modes set up as the app starts (#26): the window look, and
@@ -12,5 +13,6 @@ object Modes {
         ModeWindows.install(app, preferences.flow)
         ModeClock.install(app, preferences.storedFlow)
         EinkRefresh.install(app)
+        CalmGreyscale.install(app, preferences.flow)
     }
 }

@@ -74,6 +74,10 @@ Three ways to check:
   an icon's label, and the notification summary. The summary holds
   notifications from the apps you pick until its hours, using Android's
   own snooze. Nothing is stored or sent.
+- **Do Not Disturb access** (optional): on Android 15 and up, keeps one
+  mode of NovaRedux's own whose only effect is Android's greyscale, on
+  while Calm mode's Grey screen is. The mode allows every notification,
+  and NovaRedux never turns Do Not Disturb on.
 - **Root** (optional lock method): runs one fixed command, a power key
   press, through your root manager. A root grant gives an app full control
   of the phone, so NovaRedux warns you before you pick it. The

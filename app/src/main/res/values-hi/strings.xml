@@ -1278,4 +1278,10 @@
     <!-- E-ink mode's Scrolling drawer (modes/eink). -->
     <string name="mode_eink_scroll_drawer">स्क्रॉल होने वाला ड्रॉअर</string>
     <string name="mode_eink_scroll_drawer_summary">ऐप ड्रॉअर पन्ने पलटने के बजाय अपनी शैली रखता है और स्क्रॉल होता है. ई-पेपर पर स्क्रॉल करने से धब्बे रह सकते हैं.</string>
+    <!-- Calm mode's whole-phone greyscale (modes/calm, #36). -->
+    <string name="mode_calm_grey_whole">Android के अपने ग्रेस्केल से पूरे फ़ोन से रंग हटा दें</string>
+    <string name="mode_calm_grey_access">पूरा फ़ोन धूसर करें</string>
+    <string name="mode_calm_grey_access_summary">NovaRedux को परेशान न करें की ऐक्सेस मिलने पर Android सिर्फ़ NovaRedux से नहीं, हर ऐप से रंग हटा सकता है. आपकी सूचनाएं जैसी हैं वैसी ही रहती हैं.</string>
+    <string name="mode_calm_rule_name">NovaRedux शांत मोड</string>
+    <string name="mode_calm_rule_trigger">जब तक शांत मोड की धूसर स्क्रीन चालू है</string>
 </resources>

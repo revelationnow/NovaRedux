@@ -16,7 +16,7 @@ Those settings show greyed in Settings, marked "Set by Calm mode". Calm mode nev
 
 Options, under Calm mode:
 
-- **Grey screen** takes the colour out of every NovaRedux screen.
+- **Grey screen** takes the colour out of every NovaRedux screen. On Android 15 and up it greys the whole phone as well, with Android's own greyscale (the one Bedtime mode uses), once NovaRedux has Do Not Disturb access: **Grey the whole phone** under it opens that page, and notification access brings it too. NovaRedux then keeps one mode of its own, "NovaRedux Calm mode", which you'll see among Android's modes: its only effect is the greyscale, it silences nothing, and it is on exactly while Grey screen is. On older Android, or without the access, NovaRedux's screens go grey and the rest keep their colour.
 - **Names only in the drawer** shows apps in the drawer by name, without their icons.
 - **Only chosen apps** shows only the apps you pick under **Chosen apps**: everything else is hidden from the home screen, the dock, folders, the drawer and search while Calm mode is on, and back in its place when it goes off. A folder with none of them in it is hidden too; widgets stay. NovaRedux's own Settings always shows, so Calm mode turns off as it always does. With nothing chosen, every app shows.
 
