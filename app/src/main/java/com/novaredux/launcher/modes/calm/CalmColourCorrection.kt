@@ -1,11 +1,16 @@
 package com.novaredux.launcher.modes.calm
 
 import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ContentResolver
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 import android.provider.Settings
+import android.widget.Toast
 import androidx.core.content.edit
+import com.novaredux.launcher.R
 
 // Calm mode's Grey screen for the whole phone through color correction
 // (#37): Android's accessibility Color correction set to Grayscale. It works
@@ -52,6 +57,16 @@ object CalmColourCorrection {
     // The command that grants it to this build of NovaRedux.
     fun grantCommand(context: Context): String =
         "adb shell pm grant ${context.packageName} ${Manifest.permission.WRITE_SECURE_SETTINGS}"
+
+    // The command on the clipboard, for a computer or a shell on the phone.
+    // Android 13+ confirms a copy itself.
+    fun copyGrantCommand(context: Context) {
+        context.getSystemService(ClipboardManager::class.java)
+            ?.setPrimaryClip(ClipData.newPlainText("NovaRedux", grantCommand(context)))
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            Toast.makeText(context, R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show()
+        }
+    }
 
     // Keeps what is there, unless what was kept before is still in place
     // (NovaRedux's own grey, from before a restart).

@@ -92,9 +92,9 @@ class CalmColourCorrectionTest {
 
     @Test
     fun `color correction comes before the Android mode`() {
-        assertEquals(Way.COLOR_CORRECTION, CalmGreyscale.way(colorCorrection = true, mode = true))
-        assertEquals(Way.COLOR_CORRECTION, CalmGreyscale.way(colorCorrection = true, mode = false))
-        assertEquals(Way.ANDROID_MODE, CalmGreyscale.way(colorCorrection = false, mode = true))
-        assertEquals(Way.NONE, CalmGreyscale.way(colorCorrection = false, mode = false))
+        assertEquals(Way.COLOR_CORRECTION, Way.of(colorCorrection = true, mode = true))
+        assertEquals(Way.COLOR_CORRECTION, Way.of(colorCorrection = true, mode = false))
+        assertEquals(Way.ANDROID_MODE, Way.of(colorCorrection = false, mode = true))
+        assertEquals(Way.NONE, Way.of(colorCorrection = false, mode = false))
     }
 }

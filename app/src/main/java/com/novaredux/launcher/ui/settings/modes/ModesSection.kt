@@ -78,7 +78,7 @@ internal object ModesSection {
             subtitle = {
                 context.getString(R.string.mode_calm_grey_color_summary, CalmColourCorrection.grantCommand(context))
             },
-            onClick = { CalmGreyscale.copyGrantCommand(context) },
+            onClick = { CalmColourCorrection.copyGrantCommand(context) },
             visibleIf = { it.modeCalmGrey && !CalmColourCorrection.allowed(context) }
         ).nested(2)
     )

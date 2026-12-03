@@ -3,8 +3,6 @@ package com.novaredux.launcher.modes.calm
 import android.app.Application
 import android.app.AutomaticZenRule
 import android.app.NotificationManager
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -13,7 +11,6 @@ import android.os.Build
 import android.provider.Settings
 import android.service.notification.Condition
 import android.service.notification.ZenDeviceEffects
-import android.widget.Toast
 import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.annotation.RequiresApi
 import androidx.core.net.toUri
@@ -48,7 +45,17 @@ import kotlinx.coroutines.withContext
 // neither way gets that alone.
 object CalmGreyscale {
 
-    enum class Way { COLOR_CORRECTION, ANDROID_MODE, NONE }
+    enum class Way {
+        COLOR_CORRECTION, ANDROID_MODE, NONE;
+
+        companion object {
+            fun of(colorCorrection: Boolean, mode: Boolean): Way = when {
+                colorCorrection -> COLOR_CORRECTION
+                mode -> ANDROID_MODE
+                else -> NONE
+            }
+        }
+    }
 
     // Ours among the app's rules, known by its condition. Lazy, as unit
     // tests have no Uri.
@@ -64,13 +71,7 @@ object CalmGreyscale {
         return supported() && manager?.isNotificationPolicyAccessGranted == true
     }
 
-    fun way(context: Context): Way = way(CalmColourCorrection.allowed(context), modeAllowed(context))
-
-    fun way(colorCorrection: Boolean, mode: Boolean): Way = when {
-        colorCorrection -> Way.COLOR_CORRECTION
-        mode -> Way.ANDROID_MODE
-        else -> Way.NONE
-    }
+    fun way(context: Context): Way = Way.of(CalmColourCorrection.allowed(context), modeAllowed(context))
 
     // While Grey screen is in effect.
     fun wanted(prefs: LauncherPrefs): Boolean = prefs.modeCalmGrey && CalmMode.on(prefs)
@@ -79,17 +80,6 @@ object CalmGreyscale {
     fun openAccess(context: Context) {
         runLogged("open do not disturb access") {
             context.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
-        }
-    }
-
-    // The command that allows color correction, on the clipboard for a
-    // computer or a shell on the phone. Android 13+ confirms a copy itself.
-    fun copyGrantCommand(context: Context) {
-        val command = CalmColourCorrection.grantCommand(context)
-        context.getSystemService(ClipboardManager::class.java)
-            ?.setPrimaryClip(ClipData.newPlainText("NovaRedux", command))
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-            Toast.makeText(context, R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -128,25 +118,23 @@ object CalmGreyscale {
     }
 
     // keep: the mode stays, off, for the next time Grey screen is in effect.
+    // An Android that keeps the mode off once asked to turn it on says so in
+    // the crash log, the file a tester can send (Settings > About > Crash log).
     @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
     private fun applyMode(context: Context, on: Boolean, keep: Boolean) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         val id = manager.automaticZenRules.entries.firstOrNull { it.value.conditionId == CONDITION }?.key
         when {
-            on -> turnModeOn(context, manager, id ?: manager.addAutomaticZenRule(rule(context)))
+            on -> {
+                val mode = id ?: manager.addAutomaticZenRule(rule(context))
+                manager.setAutomaticZenRuleState(mode, condition(context, Condition.STATE_TRUE))
+                val state = manager.getAutomaticZenRuleState(mode)
+                if (state != Condition.STATE_TRUE) {
+                    Diagnostics.note("calm greyscale", "Android left NovaRedux's greyscale mode off (state $state)")
+                }
+            }
             id != null && !keep -> manager.removeAutomaticZenRule(id)
             id != null -> manager.setAutomaticZenRuleState(id, condition(context, Condition.STATE_FALSE))
-        }
-    }
-
-    // An Android that keeps the mode off says so in the crash log, the file
-    // a tester can send (Settings > About > Crash log).
-    @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
-    private fun turnModeOn(context: Context, manager: NotificationManager, id: String) {
-        manager.setAutomaticZenRuleState(id, condition(context, Condition.STATE_TRUE))
-        val state = manager.getAutomaticZenRuleState(id)
-        if (state != Condition.STATE_TRUE) {
-            Diagnostics.note("calm greyscale", "Android left NovaRedux's greyscale mode off (state $state)")
         }
     }
 
