@@ -17,10 +17,29 @@ Those settings show greyed in Settings, marked "Set by Calm mode". Calm mode nev
 Options, under Calm mode:
 
 - **Grey screen** takes the colour out of every NovaRedux screen. On Android 15 and up it greys the whole phone as well, with Android's own greyscale (the one Bedtime mode uses), once NovaRedux has Do Not Disturb access: **Grey the whole phone** under it opens that page, and notification access brings it too. NovaRedux then keeps one mode of its own, "NovaRedux Calm mode", which you'll see among Android's modes: its only effect is the greyscale, it silences nothing, and it is on exactly while Grey screen is. On older Android, or without the access, NovaRedux's screens go grey and the rest keep their colour.
+- **Grey the whole phone with color correction**, under Grey screen, is the way for phones that stay in colour the other way and for Android before 15. Some phones keep NovaRedux's mode but leave its greyscale out: Samsung's One UI 7 is one. See [The whole phone through colour correction](#the-whole-phone-through-colour-correction).
 - **Names only in the drawer** shows apps in the drawer by name, without their icons.
 - **Only chosen apps** shows only the apps you pick under **Chosen apps**: everything else is hidden from the home screen, the dock, folders, the drawer and search while Calm mode is on, and back in its place when it goes off. A folder with none of them in it is hidden too; widgets stay. NovaRedux's own Settings always shows, so Calm mode turns off as it always does. With nothing chosen, every app shows.
 
 With E-ink mode on too, Calm mode decides what shows and E-ink mode how things draw and move: the drawer stays in pages, and with names only each page is a column of names.
+
+## The whole phone through colour correction
+
+Android's accessibility **Color correction** has a **Grayscale** filter that greys every screen, on every Android NovaRedux runs on. Samsung's One UI lists it under **Settings › Accessibility › Vision enhancements › Color correction**. Grey screen can turn it on while Calm mode is on and put it back as it was after: if you use colour correction for your eyes, your own filter comes back when Calm mode goes off, and a filter you pick by hand while it is grey stays.
+
+Its two settings are secure ones, which Android lets an app change only with a permission that no screen grants. A computer grants it, once, over USB debugging:
+
+1. On the phone, turn on **Developer options › USB debugging**, and connect the phone to a computer that has [Android's platform tools](https://developer.android.com/tools/releases/platform-tools) (`adb`).
+2. Run the command from **Grey the whole phone with color correction** (a tap copies it). For the release build it is:
+
+   ```
+   adb shell pm grant io.github.revelationnow.novaredux android.permission.WRITE_SECURE_SETTINGS
+   ```
+
+   A debug build's ends in `.debug`. A shell on the phone itself that can run `adb shell` commands, such as one through Shizuku, works too.
+3. Come back to Settings: Grey screen's line now says it greys the whole phone with colour correction. Once it does, NovaRedux's Android mode isn't used, and it is taken away if it was there.
+
+The permission lets NovaRedux write any secure setting, but it writes only those two. It lasts until NovaRedux is uninstalled; `adb shell pm revoke` with the same names takes it back. Should the phone be grey when you uninstall NovaRedux or take the permission back, turn **Color correction** off by hand.
 
 ## Schedules
 

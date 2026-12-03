@@ -1330,4 +1330,8 @@
     <string name="mode_calm_grey_access_summary">Android может убрать цвет из всех приложений, а не только из NovaRedux, когда у NovaRedux есть доступ к режиму «Не беспокоить». Уведомления остаются как есть.</string>
     <string name="mode_calm_rule_name">Режим «Спокойствие» NovaRedux</string>
     <string name="mode_calm_rule_trigger">Пока включён серый экран режима «Спокойствие»</string>
+    <!-- Calm mode's whole-phone grey through color correction (modes/calm, #37). -->
+    <string name="mode_calm_grey_color_on">Убирает цвет со всего телефона с помощью коррекции цвета Android</string>
+    <string name="mode_calm_grey_color">Весь телефон в сером через коррекцию цвета</string>
+    <string name="mode_calm_grey_color_summary">Для телефонов, которые остаются цветными, в том числе Samsung, и Android до 15: коррекция цвета Android в оттенках серого, а затем всё как было. Для этого нужно один раз выполнить эту команду на компьютере с отладкой по USB. Нажмите, чтобы скопировать:\n%1$s</string>
 </resources>

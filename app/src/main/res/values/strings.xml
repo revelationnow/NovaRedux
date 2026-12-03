@@ -1374,4 +1374,8 @@
     <string name="mode_calm_grey_access_summary">Android can take the color out of every app, not only NovaRedux, once NovaRedux has Do Not Disturb access. Your notifications stay as they are.</string>
     <string name="mode_calm_rule_name">NovaRedux Calm mode</string>
     <string name="mode_calm_rule_trigger">While Calm mode\'s Grey screen is on</string>
+    <!-- Calm mode's whole-phone grey through color correction (modes/calm, #37). -->
+    <string name="mode_calm_grey_color_on">Take the color out of the whole phone, with Android\'s color correction</string>
+    <string name="mode_calm_grey_color">Grey the whole phone with color correction</string>
+    <string name="mode_calm_grey_color_summary">For phones that stay in color the other way, Samsung\'s among them, and Android before 15: Android\'s Color correction set to Grayscale, and put back as it was after. It needs a command run once from a computer with USB debugging. Tap to copy it:\n%1$s</string>
 </resources>

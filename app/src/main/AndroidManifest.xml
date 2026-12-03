@@ -70,6 +70,15 @@
          Do Not Disturb access page, which Settings opens; notification
          access brings it too. -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <!-- The same through color correction (#37), for phones whose Android
+         leaves that mode's greyscale out (Samsung's) and Android before 15:
+         Calm mode sets Accessibility > Color correction to Grayscale and
+         puts it back after. Never granted by installing: only by a command
+         the user runs from a computer (adb shell pm grant), which Settings
+         offers to copy. NovaRedux writes no other secure setting. -->
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
 
     <queries>
         <intent>

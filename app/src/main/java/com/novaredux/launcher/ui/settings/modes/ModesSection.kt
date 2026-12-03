@@ -4,6 +4,7 @@ import android.content.Context
 import com.novaredux.launcher.R
 import com.novaredux.launcher.data.LauncherPrefs
 import com.novaredux.launcher.data.Pref
+import com.novaredux.launcher.modes.calm.CalmColourCorrection
 import com.novaredux.launcher.modes.calm.CalmGreyscale
 import com.novaredux.launcher.modes.calm.CalmMode
 import com.novaredux.launcher.modes.calm.CalmOffWait
@@ -21,7 +22,8 @@ internal object ModesSection {
     fun section(context: Context, viewModel: LauncherViewModel, showStored: () -> Unit): SettingsSection =
         SettingsSection(
             R.string.settings_section_modes,
-            calm(context, viewModel, showStored) + pause(context, viewModel) + eink(viewModel)
+            calm(context, viewModel, showStored) + grey(context, viewModel) + chosen(context, viewModel) +
+                pause(context, viewModel) + eink(viewModel)
         )
 
     // Calm mode (#29): its switch, on by hand or by its schedules, with its
@@ -42,24 +44,47 @@ internal object ModesSection {
             R.string.mode_calm_schedules,
             subtitle = { CalmSchedulesDialog.summary(context, it) },
             onClick = { CalmSchedulesDialog.show(context, viewModel) }
-        ).nested(),
+        ).nested()
+    )
+
+    // Grey screen, with the whole phone in Android's own greyscale where it
+    // can be (#36, #37): its line says which way, and a row under it leads
+    // to what each way needs while it hasn't got it.
+    private fun grey(context: Context, viewModel: LauncherViewModel) = listOf(
         SettingItem.Toggle(
             R.string.mode_calm_grey,
             get = { it.modeCalmGrey },
             set = { viewModel.set(Pref.modeCalmGrey, it) },
             subtitle = R.string.mode_calm_grey_summary,
-            // The whole phone where Android's own greyscale may be used (#36).
             subtitleText = {
-                val whole = CalmGreyscale.allowed(context)
-                context.getString(if (whole) R.string.mode_calm_grey_whole else R.string.mode_calm_grey_summary)
+                val line = when (CalmGreyscale.way(context)) {
+                    CalmGreyscale.Way.COLOR_CORRECTION -> R.string.mode_calm_grey_color_on
+                    CalmGreyscale.Way.ANDROID_MODE -> R.string.mode_calm_grey_whole
+                    CalmGreyscale.Way.NONE -> R.string.mode_calm_grey_summary
+                }
+                context.getString(line)
             }
         ).nested(),
         SettingItem.Row(
             R.string.mode_calm_grey_access,
             subtitle = { context.getString(R.string.mode_calm_grey_access_summary) },
             onClick = { CalmGreyscale.openAccess(context) },
-            visibleIf = { it.modeCalmGrey && CalmGreyscale.supported() && !CalmGreyscale.allowed(context) }
+            visibleIf = {
+                it.modeCalmGrey && CalmGreyscale.supported() && CalmGreyscale.way(context) == CalmGreyscale.Way.NONE
+            }
         ).nested(2),
+        SettingItem.Row(
+            R.string.mode_calm_grey_color,
+            subtitle = {
+                context.getString(R.string.mode_calm_grey_color_summary, CalmColourCorrection.grantCommand(context))
+            },
+            onClick = { CalmGreyscale.copyGrantCommand(context) },
+            visibleIf = { it.modeCalmGrey && !CalmColourCorrection.allowed(context) }
+        ).nested(2)
+    )
+
+    // What Calm mode leaves showing: names only, chosen apps only.
+    private fun chosen(context: Context, viewModel: LauncherViewModel) = listOf(
         SettingItem.Toggle(
             R.string.mode_calm_names_only,
             get = { it.modeCalmNamesOnly },

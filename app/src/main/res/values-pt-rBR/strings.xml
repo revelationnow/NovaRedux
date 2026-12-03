@@ -1307,4 +1307,8 @@
     <string name="mode_calm_grey_access_summary">O Android pode tirar a cor de todos os apps, não só do NovaRedux, depois que o NovaRedux tiver acesso ao Não perturbe. Suas notificações continuam como estão.</string>
     <string name="mode_calm_rule_name">Modo Calma do NovaRedux</string>
     <string name="mode_calm_rule_trigger">Enquanto a tela cinza do modo Calma estiver ativada</string>
+    <!-- Calm mode's whole-phone grey through color correction (modes/calm, #37). -->
+    <string name="mode_calm_grey_color_on">Tira a cor do celular inteiro, com a correção de cor do Android</string>
+    <string name="mode_calm_grey_color">Celular inteiro em cinza com a correção de cor</string>
+    <string name="mode_calm_grey_color_summary">Para celulares que continuam coloridos, como os da Samsung, e Android anterior ao 15: a correção de cor do Android em escala de cinza, que depois volta a ser como era. É preciso executar este comando uma vez em um computador com depuração USB. Toque para copiar:\n%1$s</string>
 </resources>

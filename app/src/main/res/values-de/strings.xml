@@ -1284,4 +1284,8 @@
     <string name="mode_calm_grey_access_summary">Android kann jeder App die Farbe nehmen, nicht nur NovaRedux, sobald NovaRedux Zugriff auf „Bitte nicht stören“ hat. Deine Benachrichtigungen bleiben, wie sie sind.</string>
     <string name="mode_calm_rule_name">NovaRedux-Ruhemodus</string>
     <string name="mode_calm_rule_trigger">Solange die Graustufen des Ruhemodus an sind</string>
+    <!-- Calm mode's whole-phone grey through color correction (modes/calm, #37). -->
+    <string name="mode_calm_grey_color_on">Nimmt dem ganzen Telefon die Farbe, mit der Farbkorrektur von Android</string>
+    <string name="mode_calm_grey_color">Ganzes Telefon grau mit der Farbkorrektur</string>
+    <string name="mode_calm_grey_color_summary">Für Telefone, die sonst farbig bleiben, darunter die von Samsung, und Android vor Version 15: die Farbkorrektur von Android auf Graustufen, danach wieder wie vorher. Dafür muss ein Computer mit USB-Debugging einmal diesen Befehl ausführen. Tippen zum Kopieren:\n%1$s</string>
 </resources>

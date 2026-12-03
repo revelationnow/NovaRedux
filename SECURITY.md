@@ -78,6 +78,12 @@ Three ways to check:
   mode of NovaRedux's own whose only effect is Android's greyscale, on
   while Calm mode's Grey screen is. The mode allows every notification,
   and NovaRedux never turns Do Not Disturb on.
+- **Write secure settings** (optional, granted only by a command from a
+  computer): sets Android's accessibility Color correction to Grayscale
+  while Calm mode's Grey screen is on, and puts back what was there. The
+  permission would allow any secure setting; NovaRedux writes only
+  `accessibility_display_daltonizer_enabled` and
+  `accessibility_display_daltonizer`.
 - **Root** (optional lock method): runs one fixed command, a power key
   press, through your root manager. A root grant gives an app full control
   of the phone, so NovaRedux warns you before you pick it. The

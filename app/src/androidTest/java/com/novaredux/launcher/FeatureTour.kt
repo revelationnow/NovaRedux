@@ -157,6 +157,7 @@ class FeatureTour {
             "calm" to ::calmMode,
             "calm-chosen" to ::calmChosenApps,
             "calm-greyscale" to ::calmGreyscale,
+            "calm-color" to ::calmColorCorrection,
             "eink" to ::einkCalmNames,
             "eink-off" to ::einkOff,
             "eink-drawer" to ::einkDrawer,
@@ -703,6 +704,7 @@ class FeatureTour {
             val all = NotificationManager.INTERRUPTION_FILTER_ALL
             check(rule.interruptionFilter == all) { "the mode blocks notifications" }
             check(manager.currentInterruptionFilter == all) { "Do Not Disturb came on" }
+            Log.i(TAG, "color_display with the mode on:\n" + device.executeShellCommand("dumpsys color_display"))
             shot("calm-greyscale")
             setPrefs { it[booleanPreferencesKey(Pref.modeCalm.key.name)] = false }
             check(waitFor { greyRule(manager)?.let { manager.getAutomaticZenRuleState(it) } == STATE_OFF }) {
@@ -715,6 +717,62 @@ class FeatureTour {
         } finally {
             device.executeShellCommand("cmd notification disallow_dnd $appId")
         }
+    }
+
+    // Calm mode's Grey screen through color correction (#37): once given
+    // WRITE_SECURE_SETTINGS, as the command Settings copies does, color
+    // correction is Grayscale while Grey screen is in effect, and as it was
+    // (here Deuteranomaly) once Calm mode goes off. A filter picked by hand
+    // while grey stays. The Android mode isn't made, access or not.
+    private fun calmColorCorrection(): String {
+        val before = secure(DALTONIZER_ENABLED) to secure(DALTONIZER)
+        device.executeShellCommand("settings put secure $DALTONIZER_ENABLED 1")
+        device.executeShellCommand("settings put secure $DALTONIZER $DEUTERANOMALY")
+        device.executeShellCommand("pm grant $appId android.permission.WRITE_SECURE_SETTINGS")
+        device.executeShellCommand("cmd notification allow_dnd $appId")
+        try {
+            setPrefs {
+                it[booleanPreferencesKey(Pref.modeCalm.key.name)] = true
+                it[booleanPreferencesKey(Pref.modeCalmGrey.key.name)] = true
+            }
+            showHome()
+            check(waitFor { secure(DALTONIZER_ENABLED) == "1" && secure(DALTONIZER) == GRAYSCALE_FILTER }) {
+                "color correction didn't go to Grayscale: ${secure(DALTONIZER_ENABLED)}/${secure(DALTONIZER)}"
+            }
+            Log.i(TAG, "color_display with color correction:\n" + device.executeShellCommand("dumpsys color_display"))
+            shot("calm-color")
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                val manager = context.getSystemService(NotificationManager::class.java)
+                check(greyRule(manager) == null) { "the Android mode was made as well" }
+            }
+            setPrefs { it[booleanPreferencesKey(Pref.modeCalm.key.name)] = false }
+            check(waitFor { secure(DALTONIZER_ENABLED) == "1" && secure(DALTONIZER) == DEUTERANOMALY }) {
+                "color correction didn't come back: ${secure(DALTONIZER_ENABLED)}/${secure(DALTONIZER)}"
+            }
+            setPrefs { it[booleanPreferencesKey(Pref.modeCalm.key.name)] = true }
+            check(waitFor { secure(DALTONIZER) == GRAYSCALE_FILTER }) { "Grayscale didn't come on again" }
+            device.executeShellCommand("settings put secure $DALTONIZER $PROTANOMALY")
+            setPrefs { it[booleanPreferencesKey(Pref.modeCalm.key.name)] = false }
+            SystemClock.sleep(SETTLE_MS)
+            check(secure(DALTONIZER) == PROTANOMALY) { "the filter picked while grey was undone" }
+            return "Grayscale while in effect, Deuteranomaly back after, a filter picked meanwhile kept, " +
+                "no Android mode"
+        } finally {
+            setPrefs { it[booleanPreferencesKey(Pref.modeCalm.key.name)] = false }
+            SystemClock.sleep(SETTLE_MS)
+            putSecure(DALTONIZER_ENABLED, before.first)
+            putSecure(DALTONIZER, before.second)
+            device.executeShellCommand("cmd notification disallow_dnd $appId")
+            device.executeShellCommand("pm revoke $appId android.permission.WRITE_SECURE_SETTINGS")
+        }
+    }
+
+    private fun secure(name: String): String = device.executeShellCommand("settings get secure $name").trim()
+
+    // "null" is how settings prints one the phone doesn't have.
+    private fun putSecure(name: String, value: String) {
+        val command = if (value == "null") "settings delete secure $name" else "settings put secure $name $value"
+        device.executeShellCommand(command)
     }
 
     // NovaRedux's greyscale mode among its rules, by its condition.
@@ -1271,6 +1329,11 @@ class FeatureTour {
         const val HOLD_MS = 900L
         const val SMALL_GRID = 3
         const val GREY_CONDITION = "novaredux://modes/calm/grey"
+        const val DALTONIZER_ENABLED = "accessibility_display_daltonizer_enabled"
+        const val DALTONIZER = "accessibility_display_daltonizer"
+        const val GRAYSCALE_FILTER = "0"
+        const val PROTANOMALY = "11"
+        const val DEUTERANOMALY = "12"
         // Condition.STATE_TRUE and STATE_FALSE, as the rule states read.
         const val STATE_ON = 1
         const val STATE_OFF = 0
