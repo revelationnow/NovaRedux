@@ -156,6 +156,7 @@ class FeatureTour {
             "screen-time" to ::screenTime,
             "calm" to ::calmMode,
             "calm-chosen" to ::calmChosenApps,
+            "calm-greyscale" to ::calmGreyscale,
             "eink" to ::einkCalmNames,
             "eink-off" to ::einkOff,
             "eink-drawer" to ::einkDrawer,
@@ -678,6 +679,55 @@ class FeatureTour {
         shot("calm-chosen-off")
         return "with ${chosen.label} chosen, the drawer listed ${listed.joinToString()} and home left out " +
             "${other.label}, back once Calm mode went off"
+    }
+
+    // Calm mode's Grey screen with Android's own greyscale (#36): with Do Not
+    // Disturb access, given here as a shell can, NovaRedux's mode is on with
+    // greyscale and blocks nothing while Grey screen is in effect, off when
+    // Calm mode goes off, and gone when Grey screen does.
+    private fun calmGreyscale(): String {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return "skipped before Android 15"
+        val manager = context.getSystemService(NotificationManager::class.java)
+        device.executeShellCommand("cmd notification allow_dnd $appId")
+        try {
+            setPrefs {
+                it[booleanPreferencesKey(Pref.modeCalm.key.name)] = true
+                it[booleanPreferencesKey(Pref.modeCalmGrey.key.name)] = true
+            }
+            showHome()
+            check(waitFor { greyRule(manager)?.let { manager.getAutomaticZenRuleState(it) } == STATE_ON }) {
+                "NovaRedux's greyscale mode didn't come on"
+            }
+            val rule = manager.getAutomaticZenRule(greyRule(manager) ?: error("the greyscale mode went"))
+            check(rule.deviceEffects?.shouldDisplayGrayscale() == true) { "the mode doesn't grey the display" }
+            val all = NotificationManager.INTERRUPTION_FILTER_ALL
+            check(rule.interruptionFilter == all) { "the mode blocks notifications" }
+            check(manager.currentInterruptionFilter == all) { "Do Not Disturb came on" }
+            shot("calm-greyscale")
+            setPrefs { it[booleanPreferencesKey(Pref.modeCalm.key.name)] = false }
+            check(waitFor { greyRule(manager)?.let { manager.getAutomaticZenRuleState(it) } == STATE_OFF }) {
+                "NovaRedux's greyscale mode stayed on with Calm mode off"
+            }
+            setPrefs { it[booleanPreferencesKey(Pref.modeCalmGrey.key.name)] = false }
+            check(waitFor { greyRule(manager) == null }) { "the mode stayed with Grey screen off" }
+            return "with Do Not Disturb access: on with greyscale and no notification blocked, off with Calm mode, " +
+                "gone with Grey screen"
+        } finally {
+            device.executeShellCommand("cmd notification disallow_dnd $appId")
+        }
+    }
+
+    // NovaRedux's greyscale mode among its rules, by its condition.
+    private fun greyRule(manager: NotificationManager): String? =
+        manager.automaticZenRules.entries.firstOrNull { it.value.conditionId.toString() == GREY_CONDITION }?.key
+
+    private fun waitFor(test: () -> Boolean): Boolean {
+        val until = SystemClock.uptimeMillis() + WAIT_MS
+        while (!test()) {
+            if (SystemClock.uptimeMillis() > until) return false
+            SystemClock.sleep(TAP_MS)
+        }
+        return true
     }
 
     // E-ink mode with Calm mode's names only (#33): the drawer in pages,
@@ -1220,6 +1270,10 @@ class FeatureTour {
         const val EDGE_SHARE = 10
         const val HOLD_MS = 900L
         const val SMALL_GRID = 3
+        const val GREY_CONDITION = "novaredux://modes/calm/grey"
+        // Condition.STATE_TRUE and STATE_FALSE, as the rule states read.
+        const val STATE_ON = 1
+        const val STATE_OFF = 0
         // More rows than fit a page of the emulator's at a tile's own height.
         const val TALL_GRID_ROWS = 9
         // The status bar's share of the height is under 1/STATUS_SHARE.
