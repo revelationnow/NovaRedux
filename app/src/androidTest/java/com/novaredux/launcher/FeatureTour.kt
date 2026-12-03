@@ -728,7 +728,7 @@ class FeatureTour {
         val before = secure(DALTONIZER_ENABLED) to secure(DALTONIZER)
         device.executeShellCommand("settings put secure $DALTONIZER_ENABLED 1")
         device.executeShellCommand("settings put secure $DALTONIZER $DEUTERANOMALY")
-        device.executeShellCommand("pm grant $appId android.permission.WRITE_SECURE_SETTINGS")
+        device.executeShellCommand("pm grant $appId $WRITE_SECURE_SETTINGS")
         device.executeShellCommand("cmd notification allow_dnd $appId")
         try {
             setPrefs {
@@ -763,7 +763,7 @@ class FeatureTour {
             putSecure(DALTONIZER_ENABLED, before.first)
             putSecure(DALTONIZER, before.second)
             device.executeShellCommand("cmd notification disallow_dnd $appId")
-            device.executeShellCommand("pm revoke $appId android.permission.WRITE_SECURE_SETTINGS")
+            device.executeShellCommand("pm revoke $appId $WRITE_SECURE_SETTINGS")
         }
     }
 
@@ -999,6 +999,10 @@ class FeatureTour {
     // As the Screens tour sets up: the first-run layout, the fresh search bar,
     // onboarding done, and a Home press that does nothing of its own.
     private fun prepare() = runBlocking {
+        // `adb install -g` grants it, and with it Grey screen would use
+        // color correction: only calm-color gives it, as a user's command
+        // does (#37).
+        device.executeShellCommand("pm revoke $appId $WRITE_SECURE_SETTINGS")
         val prefs = graph.preferences.snapshot()
         // Planted whatever the seed's claim says: the first-run wizard, up
         // as the app became the home app, can claim it and be stopped
@@ -1329,6 +1333,7 @@ class FeatureTour {
         const val HOLD_MS = 900L
         const val SMALL_GRID = 3
         const val GREY_CONDITION = "novaredux://modes/calm/grey"
+        const val WRITE_SECURE_SETTINGS = "android.permission.WRITE_SECURE_SETTINGS"
         const val DALTONIZER_ENABLED = "accessibility_display_daltonizer_enabled"
         const val DALTONIZER = "accessibility_display_daltonizer"
         const val GRAYSCALE_FILTER = "0"
