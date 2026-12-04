@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tile mode's app list (#41), a swipe left of Start: every app A-Z, with
+     the drawer's letter strip on the edge. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/tileAppsList"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:scrollbars="none" />
+
+    <com.novaredux.launcher.ui.FastScrollerView
+        android:id="@+id/tileAppsScroller"
+        android:layout_width="32dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="end"
+        android:paddingVertical="@dimen/space_ms" />
+
+    <TextView
+        android:id="@+id/tileAppsBubble"
+        android:layout_width="75dp"
+        android:layout_height="62dp"
+        android:layout_gravity="top|end"
+        android:layout_marginEnd="@dimen/space_ml"
+        android:background="@drawable/bg_fast_scroll_bubble"
+        android:elevation="3dp"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:includeFontPadding="false"
+        android:paddingHorizontal="@dimen/space_ms"
+        android:textSize="@dimen/text_display"
+        android:visibility="invisible" />
+</FrameLayout>

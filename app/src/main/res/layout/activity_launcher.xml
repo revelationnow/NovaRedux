@@ -165,6 +165,20 @@
         </FrameLayout>
     </LinearLayout>
 
+    <!-- Tile mode's Start (#41): tiles, and a swipe left every app A-Z, over
+         the home pages it hides (ui/tile/TileHome). -->
+    <FrameLayout
+        android:id="@+id/tileHome"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <androidx.viewpager2.widget.ViewPager2
+            android:id="@+id/tilePager"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
+
     <View
         android:id="@+id/drawerScrim"
         android:layout_width="match_parent"

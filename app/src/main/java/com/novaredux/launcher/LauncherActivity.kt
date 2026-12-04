@@ -113,6 +113,7 @@ import com.novaredux.launcher.ui.PageTransformers
 import com.novaredux.launcher.ui.TouchTrace
 import com.novaredux.launcher.ui.DrawerController
 import com.novaredux.launcher.ui.minimal.MinimalHome
+import com.novaredux.launcher.ui.tile.TileHome
 import com.novaredux.launcher.ui.FeedController
 import com.novaredux.launcher.ui.SearchBarConfig
 import com.novaredux.launcher.ui.SearchController
@@ -143,6 +144,7 @@ class LauncherActivity :
     override lateinit var workspaceAdapter: WorkspacePagerAdapter
     private lateinit var drawer: DrawerController
     private lateinit var minimal: MinimalHome
+    private lateinit var tiles: TileHome
     private lateinit var drag: LiveDragController
     private lateinit var widgets: WidgetController
     private lateinit var search: SearchController
@@ -689,6 +691,7 @@ class LauncherActivity :
         setupFeed()
         setupDock()
         setupMinimal()
+        setupTiles()
         drag = LiveDragController(binding, viewModel, host = this, drops = workspaceDrops)
         setupEditMode()
         observeState()
@@ -1142,23 +1145,7 @@ class LauncherActivity :
         // unless the press is on what edit mode puts over the page.
         val framedInEditMode = ::editMode.isInitialized && editMode.isOpen && !editMode.pressOnChrome(ev)
         if (framedInEditMode && widgets.trackResizeDrag(ev, keepOnPress = true)) return true
-        // isVisible, not isExpanded: the sheet leaves EXPANDED the moment a
-        // closing swipe starts, and the still-observing gesture detector
-        // would read that swipe as the home swipe-down binding.
-        if ((::drawer.isInitialized && drawer.isVisible && !drawer.isClosing) ||
-            (::search.isInitialized && search.isOpen) ||
-            // Edit mode: sheet drags and chip taps must not read as gestures.
-            (::editMode.isInitialized && editMode.isOpen) ||
-            // Desktop previews: its thumbnails take their own taps and
-            // drags; a swipe there pulled the shade or opened the drawer
-            // behind them, and a double tap ran the double-tap action.
-            desktopPreviews.isShowing ||
-            // Minimal mode's list (#40): a swipe scrolls it, a hold is its
-            // app's menu.
-            (::minimal.isInitialized && minimal.isShowing)
-        ) {
-            return super.dispatchTouchEvent(ev)
-        }
+        if (touchesSkipGestures()) return super.dispatchTouchEvent(ev)
         // A drag on a widget resize frame's edge is the frame's alone, as a
         // live drag is the drag layer's: nothing below may read it. On the
         // first page the feed would take a rightward one for its pull, and
@@ -1611,6 +1598,26 @@ class LauncherActivity :
         com.novaredux.launcher.ui.WallpaperOffsets.send(this, token, offset, step)
     }
 
+    // While one of these shows, its views take every touch, as any app's
+    // do: no home gesture reads them.
+    private fun touchesSkipGestures(): Boolean = when {
+        // isVisible, not isExpanded: the sheet leaves EXPANDED the moment a
+        // closing swipe starts, and the still-observing gesture detector
+        // would read that swipe as the home swipe-down binding.
+        ::drawer.isInitialized && drawer.isVisible && !drawer.isClosing -> true
+        ::search.isInitialized && search.isOpen -> true
+        // Edit mode: sheet drags and chip taps must not read as gestures.
+        ::editMode.isInitialized && editMode.isOpen -> true
+        // Desktop previews: its thumbnails take their own taps and drags; a
+        // swipe there pulled the shade or opened the drawer behind them, and
+        // a double tap ran the double-tap action.
+        desktopPreviews.isShowing -> true
+        // Minimal mode's list (#40): a swipe scrolls it, a hold is its app's
+        // menu. Tile mode's Start (#41) likewise.
+        ::minimal.isInitialized && minimal.isShowing -> true
+        else -> ::tiles.isInitialized && tiles.isShowing
+    }
+
     // Minimal mode's home (#40), over the home pages while the mode is on:
     // apps open and show their menus as the drawer's do, and its widgets are
     // bound and kept as the feed's cards are.
@@ -1633,6 +1640,35 @@ class LauncherActivity :
                     val raw = viewModel.state.value.prefs.more.modeMinimalWidgets
                     viewModel.set(Pref.modeMinimalWidgets, MinimalWidgets.removed(raw, id))
                     widgets.freeMinimalWidget(id)
+                }
+            }
+        )
+    }
+
+    // Tile mode's Start (#41), over the home pages while the mode is on:
+    // each tile opens and offers its menu as its home icon does.
+    private fun setupTiles() {
+        tiles = TileHome(
+            binding, viewModel,
+            host = object : TileHome.Host {
+                override fun icon(item: LauncherItem, onLate: () -> Unit) = itemIcon(item, onLate)
+
+                override fun label(item: LauncherItem): String = viewModel.overrideFor(item)?.customLabel ?: item.label
+
+                override fun liveText(item: LauncherItem): String? = item.packageName?.let {
+                    NovaReduxNotificationListener.textFor(it, userHashOf(item))
+                }
+
+                override fun open(view: View, item: LauncherItem) = launchItem(item, view)
+
+                override fun menu(view: View, item: LauncherItem) {
+                    workspaceMenus.show(view, item)
+                }
+
+                override fun launch(view: View, app: LaunchableApp) = launchApp(app, view)
+
+                override fun appMenu(view: View, app: LaunchableApp) {
+                    drawerMenus.appMenu(view, app)
                 }
             }
         )
@@ -2103,6 +2139,7 @@ class LauncherActivity :
                     }
                     drawer.onState(state)
                     minimal.onState(state)
+                    tiles.onState(state)
                     // Search lists what the apps, the hidden set, app edits
                     // and the drawer's groups made; a change to any of them
                     // (Hide, Edit or Rename from one of its own menus, an

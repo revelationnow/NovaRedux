@@ -1315,4 +1315,16 @@
     <string name="mode_minimal_icons_summary">हर ऐप का आइकन उसके नाम के पास दिखाता है</string>
     <string name="minimal_add_widget">विजेट जोड़ें</string>
     <string name="minimal_remove_widget">विजेट हटाएं</string>
+    <!-- Tile mode (modes/tile, ui/tile, #41). -->
+    <string name="mode_held_by_tile">‘मोड’ में टाइल मोड ने सेट किया है</string>
+    <string name="mode_tile">टाइल मोड</string>
+    <string name="mode_tile_summary">होम स्क्रीन आपकी होम स्क्रीन से बनी सपाट टाइलों का स्क्रॉल होने वाला ग्रिड है, Windows Phone की Start जैसा, और सभी ऐप बाईं ओर एक स्वाइप पर</string>
+    <string name="mode_tile_app_colors">ऐप के रंग</string>
+    <string name="mode_tile_app_colors_summary">हर टाइल ऐक्सेंट रंग की जगह अपने ऐप के रंग में</string>
+    <string name="mode_tile_live">लाइव टाइलें</string>
+    <string name="mode_tile_live_summary">नोटिफ़िकेशन ऐक्सेस के साथ, चौड़ी टाइलें अपने ऐप की सबसे नई सूचना दिखाती हैं</string>
+    <string name="tile_small">छोटी</string>
+    <string name="tile_medium">मध्यम</string>
+    <string name="tile_wide">चौड़ी</string>
+    <string name="tile_more">और</string>
 </resources>

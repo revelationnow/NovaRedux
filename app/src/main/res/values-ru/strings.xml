@@ -1361,4 +1361,16 @@
     <string name="mode_minimal_icons_summary">Показывает значок каждого приложения рядом с названием</string>
     <string name="minimal_add_widget">Добавить виджет</string>
     <string name="minimal_remove_widget">Убрать виджет</string>
+    <!-- Tile mode (modes/tile, ui/tile, #41). -->
+    <string name="mode_held_by_tile">Задано плиточным режимом (раздел «Режимы»)</string>
+    <string name="mode_tile">Плиточный режим</string>
+    <string name="mode_tile_summary">Главный экран — прокручиваемая сетка плоских плиток из вашего главного экрана, как «Пуск» в Windows Phone, а все приложения — свайпом влево</string>
+    <string name="mode_tile_app_colors">Цвета приложений</string>
+    <string name="mode_tile_app_colors_summary">Каждая плитка в цвете своего приложения вместо акцентного цвета</string>
+    <string name="mode_tile_live">Живые плитки</string>
+    <string name="mode_tile_live_summary">Широкие плитки показывают последнее уведомление приложения, при доступе к уведомлениям</string>
+    <string name="tile_small">Маленькая</string>
+    <string name="tile_medium">Средняя</string>
+    <string name="tile_wide">Широкая</string>
+    <string name="tile_more">Ещё</string>
 </resources>

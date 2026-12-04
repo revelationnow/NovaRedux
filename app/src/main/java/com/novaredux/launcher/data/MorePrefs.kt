@@ -30,5 +30,12 @@ data class MorePrefs(
     // "id:provider" entries).
     val modeMinimal: Boolean = false,
     val modeMinimalIcons: Boolean = true,
-    val modeMinimalWidgets: String = ""
+    val modeMinimalWidgets: String = "",
+    // Tile mode (#41): home as Windows Phone's Start; each tile in its app's
+    // own colour instead of the accent; wide tiles showing their newest
+    // notification; sizes other than medium (modes/tile/TileGrid).
+    val modeTile: Boolean = false,
+    val modeTileAppColors: Boolean = false,
+    val modeTileLive: Boolean = false,
+    val modeTileSizes: String = ""
 )

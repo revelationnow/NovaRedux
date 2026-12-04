@@ -1405,4 +1405,16 @@
     <string name="mode_minimal_icons_summary">Shows each app\'s icon beside its name</string>
     <string name="minimal_add_widget">Add widget</string>
     <string name="minimal_remove_widget">Remove widget</string>
+    <!-- Tile mode (modes/tile, ui/tile, #41). -->
+    <string name="mode_held_by_tile">Set by Tile mode, in Modes</string>
+    <string name="mode_tile">Tile mode</string>
+    <string name="mode_tile_summary">Home is a scrolling grid of flat tiles made from your home screen, like Windows Phone\'s Start, with every app a swipe left</string>
+    <string name="mode_tile_app_colors">App colors</string>
+    <string name="mode_tile_app_colors_summary">Each tile in its app\'s own color instead of the accent color</string>
+    <string name="mode_tile_live">Live tiles</string>
+    <string name="mode_tile_live_summary">Wide tiles show their app\'s newest notification, with notification access</string>
+    <string name="tile_small">Small</string>
+    <string name="tile_medium">Medium</string>
+    <string name="tile_wide">Wide</string>
+    <string name="tile_more">More</string>
 </resources>

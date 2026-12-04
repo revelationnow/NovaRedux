@@ -1338,4 +1338,16 @@
     <string name="mode_minimal_icons_summary">Affiche l\'icône de chaque application à côté de son nom</string>
     <string name="minimal_add_widget">Ajouter un widget</string>
     <string name="minimal_remove_widget">Retirer le widget</string>
+    <!-- Tile mode (modes/tile, ui/tile, #41). -->
+    <string name="mode_held_by_tile">Défini par le mode vignettes, dans Modes</string>
+    <string name="mode_tile">Mode vignettes</string>
+    <string name="mode_tile_summary">L\'écran d\'accueil est une grille de vignettes plates faite de votre écran d\'accueil, comme l\'écran Démarrer de Windows Phone, avec toutes les applications d\'un glissement vers la gauche</string>
+    <string name="mode_tile_app_colors">Couleurs des applications</string>
+    <string name="mode_tile_app_colors_summary">Chaque vignette dans la couleur de son application au lieu de la couleur d\'accent</string>
+    <string name="mode_tile_live">Vignettes dynamiques</string>
+    <string name="mode_tile_live_summary">Les vignettes larges affichent la dernière notification de leur application, avec l\'accès aux notifications</string>
+    <string name="tile_small">Petite</string>
+    <string name="tile_medium">Moyenne</string>
+    <string name="tile_wide">Large</string>
+    <string name="tile_more">Plus</string>
 </resources>

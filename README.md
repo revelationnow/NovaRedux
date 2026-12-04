@@ -38,11 +38,11 @@ Legend: ✅ done · 🟡 partial · ❌ missing · ❔ needs a check on a device
 | Status | Features |
 | --- | --- |
 | ✅ Done | 178 |
-| 🟡 Partial | 8 |
+| 🟡 Partial | 9 |
 | ❌ Missing | 0 |
 | ❔ Needs a check on a device | 0 |
 | ⛔ Won't do | 2 |
-| **Total** | **188** |
+| **Total** | **189** |
 
 <details>
 <summary><b>Home screen</b> · 23 features · ✅ 23</summary>
@@ -302,7 +302,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing · ❔ needs a check on a device
 </details>
 
 <details>
-<summary><b>Beyond Nova</b> · 28 features · ✅ 23 · 🟡 5</summary>
+<summary><b>Beyond Nova</b> · 29 features · ✅ 23 · 🟡 6</summary>
 
 | Status | Feature | Since | Prime | Priority | What Nova did | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -334,6 +334,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing · ❔ needs a check on a device
 | 🟡 | Elderly mode |  |  | P2 | Samsung's Easy mode and the big-icon senior launchers | #38. In Settings, Modes, off by default: icons on home, in the dock, drawer and folders a third bigger, labels at their largest (18 sp) and allowed two lines everywhere, the biggest outlined badges, page dots that stay, a drawer four across, a solid drawer; a plain white screen with black labels (or White on black), or the wallpaper kept with shadowed labels; the home screen locked unless that option is off (ElderlyMode). The home grid stays, so nothing moves or goes missing. Held over the user's settings and given back when it goes off. Checked on the API 35 emulator (FeatureTour elderly); not yet on a phone. Later: bigger text in Settings and menus. |
 | 🟡 | Color blind mode |  |  | P2 | Android's Color correction, for the launcher | #39. In Settings, Modes, off by default: a daltonization filter over everything NovaRedux draws, Red-green (deuteranomaly, the default), Green-red (protanomaly) or Blue-yellow (tritanomaly), the three Android's own Color correction has (ColorBlindMode, Daltonize). For power users, with Modes > Advanced's switch and WRITE_SECURE_SETTINGS granted over adb, Android's Color correction is set to the same filter while it is on and put back after (ColorCorrection). Grey (Calm mode's Grey screen, E-ink mode) goes over it. Checked on the API 35 emulator (FeatureTour color-blind); not yet on a phone. |
 | 🟡 | Minimal mode |  |  | P2 | Niagara Launcher's list home | #40. In Settings, Modes, off by default: home becomes a few widgets above every app A-Z by name (icons optional) with a letter strip, and no drawer (ui/minimal/MinimalHome, MinimalMode). A tap opens an app, a hold opens the drawer's app menu; Add widget, then a hold on a widget to add another or remove it (up to three, bound as feed cards are, imported only if this phone has them). The home pages stay, hidden; the dock, home search bar, page dots and feed are held off; home gestures don't run while it shows. Checked on the API 35 emulator (FeatureTour minimal); not yet on a phone. |
+| 🟡 | Tile mode |  |  | P2 | Windows Phone's Start screen and its launcher clones | #41. In Settings, Modes, off by default: home becomes a scrolling grid of flat tiles made from the home screen's items in order (pages, then the dock; no widgets), small, medium or wide from a tile's hold, packed four squares across first-fit (ui/tile/TileHome, TileGrid); each in the accent colour or, with App colors, its icon's own, darkened; a tap does what the home icon does, More is the home icon's menu; Live tiles (off by default) show a wide tile's newest notification. A swipe left is every app A-Z. The home pages stay, hidden; the dock, home search bar, page dots and feed are held off. Checked on the API 35 emulator (FeatureTour tiles); not yet on a phone. |
 
 </details>
 

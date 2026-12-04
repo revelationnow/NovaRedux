@@ -485,6 +485,16 @@ class WidgetController(
         )
     }
 
+    // A widget bound for Minimal mode's area: listed under those it has, the
+    // oldest going past the most it takes.
+    private fun finishMinimal(widgetId: Int, info: AppWidgetProviderInfo) {
+        val raw = viewModel.state.value.prefs.more.modeMinimalWidgets
+        val entry = MinimalWidgets.Entry(widgetId, info.provider?.flattenToString().orEmpty())
+        val (next, dropped) = MinimalWidgets.added(raw, entry)
+        viewModel.set(Pref.modeMinimalWidgets, next)
+        dropped.forEach { freeMinimalWidget(it.id) }
+    }
+
     // A widget gone from Minimal mode's area: its id handed back, and its
     // kept view with it.
     fun freeMinimalWidget(id: Int) {
@@ -1170,13 +1180,7 @@ class WidgetController(
                     target.cardId, pending.widgetId, info.provider?.flattenToString().orEmpty()
                 )
             }
-            Target.Minimal -> {
-                val raw = viewModel.state.value.prefs.more.modeMinimalWidgets
-                val entry = MinimalWidgets.Entry(pending.widgetId, info.provider?.flattenToString().orEmpty())
-                val (next, dropped) = MinimalWidgets.added(raw, entry)
-                viewModel.set(Pref.modeMinimalWidgets, next)
-                dropped.forEach { freeMinimalWidget(it.id) }
-            }
+            Target.Minimal -> finishMinimal(pending.widgetId, info)
             Target.SearchBar -> {
                 // The old stand-in is dropped only once the new one is bound,
                 // so a cancelled pick leaves the bar as it was.

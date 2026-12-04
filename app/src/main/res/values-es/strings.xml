@@ -1338,4 +1338,16 @@
     <string name="mode_minimal_icons_summary">Muestra el icono de cada aplicación junto a su nombre</string>
     <string name="minimal_add_widget">Añadir widget</string>
     <string name="minimal_remove_widget">Quitar widget</string>
+    <!-- Tile mode (modes/tile, ui/tile, #41). -->
+    <string name="mode_held_by_tile">Lo fija el modo mosaico, en Modos</string>
+    <string name="mode_tile">Modo mosaico</string>
+    <string name="mode_tile_summary">La pantalla de inicio es una cuadrícula de mosaicos planos hecha con tu pantalla de inicio, como el Inicio de Windows Phone, con todas las aplicaciones deslizando a la izquierda</string>
+    <string name="mode_tile_app_colors">Colores de las aplicaciones</string>
+    <string name="mode_tile_app_colors_summary">Cada mosaico en el color de su aplicación en vez del color de acento</string>
+    <string name="mode_tile_live">Mosaicos dinámicos</string>
+    <string name="mode_tile_live_summary">Los mosaicos anchos muestran la notificación más reciente de su aplicación, con acceso a las notificaciones</string>
+    <string name="tile_small">Pequeño</string>
+    <string name="tile_medium">Mediano</string>
+    <string name="tile_wide">Ancho</string>
+    <string name="tile_more">Más</string>
 </resources>

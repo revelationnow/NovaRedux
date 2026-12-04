@@ -20,6 +20,7 @@ import com.novaredux.launcher.databinding.ActivityLauncherBinding
 import com.novaredux.launcher.modes.ModeLayer
 import com.novaredux.launcher.modes.minimal.MinimalMode
 import com.novaredux.launcher.modes.minimal.MinimalWidgets
+import com.novaredux.launcher.modes.tile.TileMode
 import com.novaredux.launcher.ui.LauncherUiState
 import com.novaredux.launcher.ui.LauncherViewModel
 import java.text.Collator
@@ -76,7 +77,8 @@ class MinimalHome(
 
     fun onState(state: LauncherUiState) {
         val prefs = state.prefs
-        val on = MinimalMode.on(prefs)
+        // Tile mode's Start shows instead while both are on.
+        val on = MinimalMode.on(prefs) && !TileMode.on(prefs)
         binding.minimalHome.isVisible = on
         binding.workspacePager.isInvisible = on
         if (!on) return

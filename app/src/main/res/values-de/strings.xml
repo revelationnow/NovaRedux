@@ -1315,4 +1315,16 @@
     <string name="mode_minimal_icons_summary">Zeigt das Symbol jeder App neben ihrem Namen</string>
     <string name="minimal_add_widget">Widget hinzufügen</string>
     <string name="minimal_remove_widget">Widget entfernen</string>
+    <!-- Tile mode (modes/tile, ui/tile, #41). -->
+    <string name="mode_held_by_tile">Vom Kachelmodus festgelegt, unter „Modi“</string>
+    <string name="mode_tile">Kachelmodus</string>
+    <string name="mode_tile_summary">Der Startbildschirm ist ein scrollbares Raster flacher Kacheln aus deinem Startbildschirm, wie die Startseite von Windows Phone, mit allen Apps eine Wischbewegung nach links entfernt</string>
+    <string name="mode_tile_app_colors">App-Farben</string>
+    <string name="mode_tile_app_colors_summary">Jede Kachel in der Farbe ihrer App statt in der Akzentfarbe</string>
+    <string name="mode_tile_live">Live-Kacheln</string>
+    <string name="mode_tile_live_summary">Breite Kacheln zeigen die neueste Benachrichtigung ihrer App, mit Zugriff auf Benachrichtigungen</string>
+    <string name="tile_small">Klein</string>
+    <string name="tile_medium">Mittel</string>
+    <string name="tile_wide">Breit</string>
+    <string name="tile_more">Mehr</string>
 </resources>

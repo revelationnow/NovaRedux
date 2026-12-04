@@ -1333,9 +1333,21 @@
     <!-- Minimal mode (modes/minimal, ui/minimal, #40). -->
     <string name="mode_held_by_minimal">Definido pelo modo mínimo, em Modos</string>
     <string name="mode_minimal">Modo mínimo</string>
-    <string name="mode_minimal_summary">A tela inicial é uma lista de todos os apps, de A a Z, abaixo de alguns widgets, sem gaveta de apps</string>
+    <string name="mode_minimal_summary">A tela inicial é uma lista de todos os apps em ordem alfabética, abaixo de alguns widgets, sem gaveta de apps</string>
     <string name="mode_minimal_icons">Ícones dos apps</string>
     <string name="mode_minimal_icons_summary">Mostra o ícone de cada app ao lado do nome</string>
     <string name="minimal_add_widget">Adicionar widget</string>
     <string name="minimal_remove_widget">Remover widget</string>
+    <!-- Tile mode (modes/tile, ui/tile, #41). -->
+    <string name="mode_held_by_tile">Definido pelo modo blocos, em Modos</string>
+    <string name="mode_tile">Modo blocos</string>
+    <string name="mode_tile_summary">A tela inicial é uma grade de blocos planos feita da sua tela inicial, como a tela Iniciar do Windows Phone, com todos os apps a um deslize para a esquerda</string>
+    <string name="mode_tile_app_colors">Cores dos apps</string>
+    <string name="mode_tile_app_colors_summary">Cada bloco na cor do próprio app em vez da cor de destaque</string>
+    <string name="mode_tile_live">Blocos dinâmicos</string>
+    <string name="mode_tile_live_summary">Blocos largos mostram a notificação mais recente do app, com acesso às notificações</string>
+    <string name="tile_small">Pequeno</string>
+    <string name="tile_medium">Médio</string>
+    <string name="tile_wide">Largo</string>
+    <string name="tile_more">Mais</string>
 </resources>

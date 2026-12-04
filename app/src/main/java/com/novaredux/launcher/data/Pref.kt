@@ -425,6 +425,10 @@ object Pref {
     val modeMinimal = bool("mode_minimal")
     val modeMinimalIcons = bool("mode_minimal_icons")
     val modeMinimalWidgets = text("mode_minimal_widgets")
+    val modeTile = bool("mode_tile")
+    val modeTileAppColors = bool("mode_tile_app_colors")
+    val modeTileLive = bool("mode_tile_live")
+    val modeTileSizes = text("mode_tile_sizes")
 
     private val byField: Map<String, PrefSpec<*>> = specs.associateBy { it.field }
 

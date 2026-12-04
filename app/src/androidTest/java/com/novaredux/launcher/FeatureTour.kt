@@ -161,6 +161,7 @@ class FeatureTour {
             "elderly" to ::elderly,
             "color-blind" to ::colorBlind,
             "minimal" to ::minimal,
+            "tiles" to ::tiles,
             "eink" to ::einkCalmNames,
             "eink-off" to ::einkOff,
             "eink-drawer" to ::einkDrawer,
@@ -878,6 +879,37 @@ class FeatureTour {
             "scrolled to ${later.first()}"
     }
 
+    // Tile mode (#41): Start over the home pages, a tile per home item, one
+    // made wide from its menu, and every app a swipe left.
+    private fun tiles(): String {
+        val app = app(*SETTINGS)
+        layout(listOf(appItem(app, 0, ROW), appItem(app(*CLOCKS), 1, ROW)))
+        setPrefs { it[booleanPreferencesKey(Pref.modeTile.key.name)] = true }
+        showHome()
+        val tile = device.wait(Until.findObject(By.desc(app.label)), WAIT_MS) ?: error("no tile for ${app.label}")
+        val medium = tile.visibleBounds.width()
+        shot("tile-start")
+        tile.longClick()
+        val wide = device.wait(Until.findObject(By.text(context.getString(R.string.tile_wide))), WAIT_MS)
+            ?: error("a hold on the tile offered no sizes")
+        wide.click()
+        check(waitFor { (device.findObject(By.desc(app.label))?.visibleBounds?.width() ?: 0) > medium * WIDENED }) {
+            "the tile didn't widen from $medium px"
+        }
+        val widened = device.findObject(By.desc(app.label)).visibleBounds.width()
+        shot("tile-wide")
+        val width = device.displayWidth
+        val height = device.displayHeight
+        device.swipe(width * 4 / 5, height / 2, width / 5, height / 2, FLICK_STEPS)
+        check(device.wait(Until.hasObject(By.res(appId, "tileAppsList")), WAIT_MS)) { "a swipe left showed no app list" }
+        settle()
+        val names = minimalNames()
+        shot("tile-apps")
+        check(names.size > MIN_NAMES) { "the app list shows ${names.size} names" }
+        return "a tile per home item; ${app.label} $medium px wide, $widened once Wide; " +
+            "${names.size} apps a swipe left, from ${names.first()}"
+    }
+
     private fun minimalNames(): List<String> =
         device.findObjects(By.res(appId, "minimalAppName")).mapNotNull { it.text }
 
@@ -1457,6 +1489,7 @@ class FeatureTour {
         const val WRITE_SECURE_SETTINGS = "android.permission.WRITE_SECURE_SETTINGS"
         const val GROWN = 1.2f
         const val MIN_NAMES = 3
+        const val WIDENED = 1.5f
         const val DALTONIZER_ENABLED = "accessibility_display_daltonizer_enabled"
         const val DALTONIZER = "accessibility_display_daltonizer"
         const val GRAYSCALE_FILTER = "0"
