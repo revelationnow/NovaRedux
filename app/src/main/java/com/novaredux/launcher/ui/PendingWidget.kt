@@ -34,6 +34,7 @@ internal data class PendingWidget(
                 putString(REF, target.itemId)
             }
             WidgetController.Target.SearchBar -> putString(KIND, KIND_SEARCH_BAR)
+            WidgetController.Target.Minimal -> putString(KIND, KIND_MINIMAL)
             is WidgetController.Target.Stack -> {
                 putString(KIND, KIND_STACK)
                 putString(REF, target.itemId)
@@ -62,6 +63,7 @@ internal data class PendingWidget(
         private const val KIND_SEARCH_BAR = "search_bar"
         private const val KIND_STACK = "stack"
         private const val KIND_SHUTTER = "shutter"
+        private const val KIND_MINIMAL = "minimal"
         private const val DOWN = "down"
 
         // Null for an empty or unreadable bundle: nothing was pending.
@@ -81,6 +83,7 @@ internal data class PendingWidget(
             KIND_CARD -> state.getString(REF)?.let(WidgetController.Target::Card)
             KIND_RESTORED -> state.getString(REF)?.let(WidgetController.Target::Restored)
             KIND_SEARCH_BAR -> WidgetController.Target.SearchBar
+            KIND_MINIMAL -> WidgetController.Target.Minimal
             KIND_STACK -> state.getString(REF)?.let(WidgetController.Target::Stack)
             KIND_SHUTTER -> state.getString(REF)?.let { WidgetController.Target.Shutter(it, state.getBoolean(DOWN)) }
             else -> null

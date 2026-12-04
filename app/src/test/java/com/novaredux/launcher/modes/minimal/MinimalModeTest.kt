@@ -1,0 +1,41 @@
+package com.novaredux.launcher.modes.minimal
+
+import com.novaredux.launcher.data.LauncherPrefs
+import com.novaredux.launcher.data.MorePrefs
+import com.novaredux.launcher.modes.ModeLayer
+import com.novaredux.launcher.modes.minimal.MinimalWidgets.Entry
+import com.novaredux.launcher.ui.IndicatorStyle
+import com.novaredux.launcher.ui.SearchBarConfig
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Test
+
+// Minimal mode (#40): what the list takes the place of is held away, and
+// its widgets are kept as a short list.
+class MinimalModeTest {
+
+    @Test
+    fun `the dock, home bar, page dots and feed go while it is on`() {
+        val mine = LauncherPrefs(dockEnabled = true, feedEnabled = true, pageIndicatorStyle = IndicatorStyle.DOTS)
+        val held = ModeLayer.applied(mine.copy(more = MorePrefs(modeMinimal = true)))
+        assertFalse(held.dockEnabled)
+        assertFalse(held.feedEnabled)
+        assertEquals(IndicatorStyle.NONE, held.pageIndicatorStyle)
+        assertEquals("NONE", SearchBarConfig.decode(held.searchBarConfig).desktop.placement)
+        assertEquals(mine, ModeLayer.applied(mine))
+    }
+
+    @Test
+    fun `widgets are kept in order, up to three, the oldest going first`() {
+        var raw = ""
+        for (id in 1..4) {
+            val (next, dropped) = MinimalWidgets.added(raw, Entry(id, "p/.W$id"))
+            raw = next
+            assertEquals(if (id == 4) listOf(Entry(1, "p/.W1")) else emptyList<Entry>(), dropped)
+        }
+        assertEquals(listOf(2, 3, 4), MinimalWidgets.parse(raw).map { it.id })
+        assertEquals(listOf(2, 4), MinimalWidgets.parse(MinimalWidgets.removed(raw, 3)).map { it.id })
+        assertEquals(listOf(3), MinimalWidgets.parse(MinimalWidgets.kept(raw) { id, _ -> id == 3 }).map { it.id })
+        assertEquals(emptyList<Entry>(), MinimalWidgets.parse("x,0:a,"))
+    }
+}

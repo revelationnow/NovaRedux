@@ -1330,4 +1330,12 @@
     <string name="mode_color_blind_deutan">Rojo-verde (deuteranomalía)</string>
     <string name="mode_color_blind_protan">Verde-rojo (protanomalía)</string>
     <string name="mode_color_blind_tritan">Azul-amarillo (tritanomalía)</string>
+    <!-- Minimal mode (modes/minimal, ui/minimal, #40). -->
+    <string name="mode_held_by_minimal">Lo fija el modo mínimo, en Modos</string>
+    <string name="mode_minimal">Modo mínimo</string>
+    <string name="mode_minimal_summary">La pantalla de inicio es una lista de todas las aplicaciones, de la A a la Z, bajo unos pocos widgets, sin cajón de aplicaciones</string>
+    <string name="mode_minimal_icons">Iconos de aplicaciones</string>
+    <string name="mode_minimal_icons_summary">Muestra el icono de cada aplicación junto a su nombre</string>
+    <string name="minimal_add_widget">Añadir widget</string>
+    <string name="minimal_remove_widget">Quitar widget</string>
 </resources>

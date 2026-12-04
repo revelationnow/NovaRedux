@@ -37,7 +37,7 @@ object ElderlyMode : Mode {
                 labelSize = LABEL_SIZE,
                 labelSingleLine = false,
                 labelShadow = shadow,
-                labelConfig = plainLabels(it.labelConfig, shadow)
+                labelConfig = plainLabels(it.labelConfig)
             )
         },
         Hold(R.string.dock_labels) { it.copy(dockLabels = true) },
@@ -81,7 +81,7 @@ object ElderlyMode : Mode {
     // The dock's, drawer's and folders' own sizes, single lines and shadows
     // set aside: shadows everywhere over the wallpaper, none on the plain
     // screen. Parsed here (LabelConfig.parse) as this runs off the main thread.
-    private fun plainLabels(raw: String, shadow: Boolean): String {
+    private fun plainLabels(raw: String): String {
         val config = LabelConfig.parse(raw)
         fun LabelOverride.plain() = copy(size = null, singleLine = null, shadow = null)
         return config.copy(dock = config.dock.plain(), drawer = config.drawer.plain(), folder = config.folder.plain())

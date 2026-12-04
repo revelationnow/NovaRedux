@@ -422,6 +422,9 @@ object Pref {
     val modeElderlyLock = bool("mode_elderly_lock")
     val modeColorBlind = bool("mode_color_blind")
     val modeColorBlindFilter = int("mode_color_blind_filter", COLOR_FILTER_FIRST..COLOR_FILTER_LAST)
+    val modeMinimal = bool("mode_minimal")
+    val modeMinimalIcons = bool("mode_minimal_icons")
+    val modeMinimalWidgets = text("mode_minimal_widgets")
 
     private val byField: Map<String, PrefSpec<*>> = specs.associateBy { it.field }
 
@@ -454,11 +457,11 @@ object PrefStoreFormat {
         // group of fields (MorePrefs) is always read, by a reader of its own.
         override fun decodeElementIndex(descriptor: SerialDescriptor): Int {
             while (++index < descriptor.elementsCount) {
-                if (isGroup(descriptor, index)) {
-                    current = null
-                    return index
+                current = if (isGroup(descriptor, index)) {
+                    null
+                } else {
+                    Pref.forField(descriptor.getElementName(index))?.stored(values) ?: continue
                 }
-                current = Pref.forField(descriptor.getElementName(index))?.stored(values) ?: continue
                 return index
             }
             return CompositeDecoder.DECODE_DONE

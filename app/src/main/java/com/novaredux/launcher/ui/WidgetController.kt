@@ -31,11 +31,13 @@ import com.novaredux.launcher.data.LauncherModel
 import com.novaredux.launcher.feed.FeaturedType
 import com.novaredux.launcher.data.LauncherPrefs
 import com.novaredux.launcher.data.LauncherRepository
+import com.novaredux.launcher.data.Pref
 import com.novaredux.launcher.data.ShutterWidgets
 import com.novaredux.launcher.data.StackedWidget
 import com.novaredux.launcher.data.WidgetStacks
 import com.novaredux.launcher.data.WorkspaceGeometry
 import com.novaredux.launcher.databinding.ActivityLauncherBinding
+import com.novaredux.launcher.modes.minimal.MinimalWidgets
 import com.novaredux.launcher.runLogged
 import com.novaredux.launcher.widget.NovaReduxWidgetHost
 import com.novaredux.launcher.widget.NovaReduxWidgetHostView
@@ -174,6 +176,9 @@ class WidgetController(
         data class Stack(val itemId: String) : Target
         // The widget an icon's swipe up or down shows (#14).
         data class Shutter(val itemId: String, val down: Boolean) : Target
+
+        // One more in Minimal mode's widget area (#40).
+        data object Minimal : Target
     }
 
     // Who hears that a swipe's widget is bound and saved (#14): the Edit
@@ -465,6 +470,26 @@ class WidgetController(
             onPicked = { info -> bind(info, Target.SearchBar) },
             icons = WidgetPickerIcons.of(viewModel.appCatalog())
         )
+    }
+
+    // Minimal mode's widget area (#40): any widget, bound and set up as any
+    // other, then stacked under those it has.
+    fun showMinimalWidgetPicker() {
+        val prefs = viewModel.state.value.prefs
+        val (cellWidth, cellHeight) = host.currentCellSizePx()
+        WidgetPickerSheet.show(
+            activity, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows,
+            prefs = prefs,
+            onPicked = { info -> bind(info, Target.Minimal) },
+            icons = WidgetPickerIcons.of(viewModel.appCatalog())
+        )
+    }
+
+    // A widget gone from Minimal mode's area: its id handed back, and its
+    // kept view with it.
+    fun freeMinimalWidget(id: Int) {
+        cardWidgetViews.remove(id)
+        freeWidgetId(id)
     }
 
     fun restoreBuiltInSearchBar() {
@@ -1144,6 +1169,13 @@ class WidgetController(
                 viewModel.setCardWidget(
                     target.cardId, pending.widgetId, info.provider?.flattenToString().orEmpty()
                 )
+            }
+            Target.Minimal -> {
+                val raw = viewModel.state.value.prefs.more.modeMinimalWidgets
+                val entry = MinimalWidgets.Entry(pending.widgetId, info.provider?.flattenToString().orEmpty())
+                val (next, dropped) = MinimalWidgets.added(raw, entry)
+                viewModel.set(Pref.modeMinimalWidgets, next)
+                dropped.forEach { freeMinimalWidget(it.id) }
             }
             Target.SearchBar -> {
                 // The old stand-in is dropped only once the new one is bound,

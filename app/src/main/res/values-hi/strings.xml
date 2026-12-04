@@ -1307,4 +1307,12 @@
     <string name="mode_color_blind_deutan">लाल-हरा (ड्यूटेरानॉमली)</string>
     <string name="mode_color_blind_protan">हरा-लाल (प्रोटानॉमली)</string>
     <string name="mode_color_blind_tritan">नीला-पीला (ट्राइटानॉमली)</string>
+    <!-- Minimal mode (modes/minimal, ui/minimal, #40). -->
+    <string name="mode_held_by_minimal">‘मोड’ में मिनिमल मोड ने सेट किया है</string>
+    <string name="mode_minimal">मिनिमल मोड</string>
+    <string name="mode_minimal_summary">होम स्क्रीन कुछ विजेट के नीचे सभी ऐप की A से Z तक की सूची है, कोई ऐप ड्रॉअर नहीं</string>
+    <string name="mode_minimal_icons">ऐप आइकन</string>
+    <string name="mode_minimal_icons_summary">हर ऐप का आइकन उसके नाम के पास दिखाता है</string>
+    <string name="minimal_add_widget">विजेट जोड़ें</string>
+    <string name="minimal_remove_widget">विजेट हटाएं</string>
 </resources>

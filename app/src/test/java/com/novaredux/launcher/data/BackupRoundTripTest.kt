@@ -196,7 +196,10 @@ class BackupRoundTripTest {
             modeElderlyWallpaper = true,
             modeElderlyLock = false,
             modeColorBlind = true,
-            modeColorBlindFilter = 13
+            modeColorBlindFilter = 13,
+            modeMinimal = true,
+            modeMinimalIcons = false,
+            modeMinimalWidgets = "7:com.example/.Clock"
         ),
         modeCalm = true,
         modeCalmGrey = true,
@@ -368,7 +371,10 @@ class BackupRoundTripTest {
         val target = mutablePreferencesOf()
         LauncherPreferences.writeAll(target, nonDefaultPrefs())
 
-        val fieldCount = LauncherPrefs::class.primaryConstructor!!.parameters.size
+        // LauncherPrefs' fields, its group past the JVM's limit (MorePrefs)
+        // counted by its own.
+        val fieldCount = LauncherPrefs::class.primaryConstructor!!.parameters.size - 1 +
+            MorePrefs::class.primaryConstructor!!.parameters.size
         assertEquals(
             "writeAll must persist exactly one key per LauncherPrefs field; " +
                 "a new pref was probably added without a writeAll line",

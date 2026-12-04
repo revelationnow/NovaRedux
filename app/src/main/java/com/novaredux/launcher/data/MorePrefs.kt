@@ -24,5 +24,11 @@ data class MorePrefs(
     // numbers them: 12 red-green (deuteranomaly), 11 green-red
     // (protanomaly), 13 blue-yellow (tritanomaly).
     val modeColorBlind: Boolean = false,
-    val modeColorBlindFilter: Int = 12
+    val modeColorBlindFilter: Int = 12,
+    // Minimal mode (#40): home a list of every app A-Z, with their icons
+    // unless turned off, under its own widgets (modes/minimal/MinimalWidgets,
+    // "id:provider" entries).
+    val modeMinimal: Boolean = false,
+    val modeMinimalIcons: Boolean = true,
+    val modeMinimalWidgets: String = ""
 )

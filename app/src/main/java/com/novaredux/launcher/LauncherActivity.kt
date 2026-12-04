@@ -77,6 +77,8 @@ import com.novaredux.launcher.data.DrawerGroup
 import com.novaredux.launcher.data.ItemType
 import com.novaredux.launcher.data.LauncherPrefs
 import com.novaredux.launcher.data.LaunchableApp
+import com.novaredux.launcher.data.Pref
+import com.novaredux.launcher.modes.minimal.MinimalWidgets
 import com.novaredux.launcher.data.LARGE_ICON_SPAN
 import com.novaredux.launcher.data.LauncherItem
 import com.novaredux.launcher.data.ShutterWidgets
@@ -110,6 +112,7 @@ import com.novaredux.launcher.ui.LauncherViewModel
 import com.novaredux.launcher.ui.PageTransformers
 import com.novaredux.launcher.ui.TouchTrace
 import com.novaredux.launcher.ui.DrawerController
+import com.novaredux.launcher.ui.minimal.MinimalHome
 import com.novaredux.launcher.ui.FeedController
 import com.novaredux.launcher.ui.SearchBarConfig
 import com.novaredux.launcher.ui.SearchController
@@ -139,6 +142,7 @@ class LauncherActivity :
 
     override lateinit var workspaceAdapter: WorkspacePagerAdapter
     private lateinit var drawer: DrawerController
+    private lateinit var minimal: MinimalHome
     private lateinit var drag: LiveDragController
     private lateinit var widgets: WidgetController
     private lateinit var search: SearchController
@@ -684,6 +688,7 @@ class LauncherActivity :
         setupSearch()
         setupFeed()
         setupDock()
+        setupMinimal()
         drag = LiveDragController(binding, viewModel, host = this, drops = workspaceDrops)
         setupEditMode()
         observeState()
@@ -1147,7 +1152,10 @@ class LauncherActivity :
             // Desktop previews: its thumbnails take their own taps and
             // drags; a swipe there pulled the shade or opened the drawer
             // behind them, and a double tap ran the double-tap action.
-            desktopPreviews.isShowing
+            desktopPreviews.isShowing ||
+            // Minimal mode's list (#40): a swipe scrolls it, a hold is its
+            // app's menu.
+            (::minimal.isInitialized && minimal.isShowing)
         ) {
             return super.dispatchTouchEvent(ev)
         }
@@ -1601,6 +1609,33 @@ class LauncherActivity :
             null
         }
         com.novaredux.launcher.ui.WallpaperOffsets.send(this, token, offset, step)
+    }
+
+    // Minimal mode's home (#40), over the home pages while the mode is on:
+    // apps open and show their menus as the drawer's do, and its widgets are
+    // bound and kept as the feed's cards are.
+    private fun setupMinimal() {
+        minimal = MinimalHome(
+            binding, viewModel,
+            decorateIcon = { icon, app -> itemIcons.withBadge(icon, app.packageName, app.className, app.userSerial) },
+            host = object : MinimalHome.Host {
+                override fun launch(view: View, app: LaunchableApp) = launchApp(app, view)
+
+                override fun appMenu(view: View, app: LaunchableApp) {
+                    drawerMenus.appMenu(view, app)
+                }
+
+                override fun widgetView(id: Int): View? = widgets.cardWidgetView(id)
+
+                override fun addWidget() = widgets.showMinimalWidgetPicker()
+
+                override fun removeWidget(id: Int) {
+                    val raw = viewModel.state.value.prefs.more.modeMinimalWidgets
+                    viewModel.set(Pref.modeMinimalWidgets, MinimalWidgets.removed(raw, id))
+                    widgets.freeMinimalWidget(id)
+                }
+            }
+        )
     }
 
     private fun setupDrawer() {
@@ -2067,6 +2102,7 @@ class LauncherActivity :
                         runCatching { reportFullyDrawn() }
                     }
                     drawer.onState(state)
+                    minimal.onState(state)
                     // Search lists what the apps, the hidden set, app edits
                     // and the drawer's groups made; a change to any of them
                     // (Hide, Edit or Rename from one of its own menus, an

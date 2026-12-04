@@ -160,6 +160,7 @@ class FeatureTour {
             "calm-color" to ::calmColorCorrection,
             "elderly" to ::elderly,
             "color-blind" to ::colorBlind,
+            "minimal" to ::minimal,
             "eink" to ::einkCalmNames,
             "eink-off" to ::einkOff,
             "eink-drawer" to ::einkDrawer,
@@ -847,6 +848,39 @@ class FeatureTour {
         }
     }
 
+    // Minimal mode (#40): every app A-Z by name over the home pages, which
+    // it hides; a hold on a name opens the app's menu; the list scrolls.
+    private fun minimal(): String {
+        setPrefs { it[booleanPreferencesKey(Pref.modeMinimal.key.name)] = true }
+        showHome()
+        val list = device.wait(Until.findObject(By.res(appId, "minimalList")), WAIT_MS) ?: error("no list on home")
+        var pagesHidden = false
+        onLauncher { pagesHidden = it.findViewById<View>(R.id.workspacePager).visibility != View.VISIBLE }
+        check(pagesHidden) { "the home pages still show" }
+        val names = minimalNames()
+        val sorted = names.sortedWith(String.CASE_INSENSITIVE_ORDER)
+        check(names.size > MIN_NAMES && names == sorted) { "the list isn't every app A-Z: $names" }
+        shot("minimal")
+        val first = device.findObject(By.res(appId, "minimalAppName")) ?: error("no name in the list")
+        val held = first.text
+        first.longClick()
+        val info = context.getString(R.string.app_info)
+        check(device.wait(Until.hasObject(By.text(info)), WAIT_MS)) { "a hold on $held opened no menu" }
+        shot("minimal-menu")
+        device.pressBack()
+        settle()
+        list.scroll(androidx.test.uiautomator.Direction.DOWN, 1f)
+        settle()
+        val later = minimalNames()
+        shot("minimal-scrolled")
+        check(later.isNotEmpty() && later.first() != names.first()) { "the list didn't scroll" }
+        return "${names.size} names on screen from ${names.first()}, A-Z; $info on a hold of $held; " +
+            "scrolled to ${later.first()}"
+    }
+
+    private fun minimalNames(): List<String> =
+        device.findObjects(By.res(appId, "minimalAppName")).mapNotNull { it.text }
+
     // An icon's or label's size on the home screen (width for the icon,
     // height for the label), or 0 if it isn't there.
     private fun partSize(label: String, part: String): Int {
@@ -1422,6 +1456,7 @@ class FeatureTour {
         const val GREY_CONDITION = "novaredux://modes/calm/grey"
         const val WRITE_SECURE_SETTINGS = "android.permission.WRITE_SECURE_SETTINGS"
         const val GROWN = 1.2f
+        const val MIN_NAMES = 3
         const val DALTONIZER_ENABLED = "accessibility_display_daltonizer_enabled"
         const val DALTONIZER = "accessibility_display_daltonizer"
         const val GRAYSCALE_FILTER = "0"

@@ -38,11 +38,11 @@ Legend: ✅ done · 🟡 partial · ❌ missing · ❔ needs a check on a device
 | Status | Features |
 | --- | --- |
 | ✅ Done | 178 |
-| 🟡 Partial | 7 |
+| 🟡 Partial | 8 |
 | ❌ Missing | 0 |
 | ❔ Needs a check on a device | 0 |
 | ⛔ Won't do | 2 |
-| **Total** | **187** |
+| **Total** | **188** |
 
 <details>
 <summary><b>Home screen</b> · 23 features · ✅ 23</summary>
@@ -302,7 +302,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing · ❔ needs a check on a device
 </details>
 
 <details>
-<summary><b>Beyond Nova</b> · 27 features · ✅ 23 · 🟡 4</summary>
+<summary><b>Beyond Nova</b> · 28 features · ✅ 23 · 🟡 5</summary>
 
 | Status | Feature | Since | Prime | Priority | What Nova did | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -333,6 +333,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing · ❔ needs a check on a device
 | 🟡 | Calm mode |  |  | P2 | The quiet, text-first home of Olauncher and inkOS; Android's Focus and Bedtime modes | #29, #33, #34, #36, #37. In Settings, Modes, off by default: no badges or notification text on icons, no frequent or suggested apps in the drawer and search, no web suggestions, no feed, and a list drawer, held over the user's settings and given back when it goes off (CalmMode). Options: a grey screen (the whole phone with Android's own greyscale on Android 15+ with Do Not Disturb access, or, for power users, through color correction's Grayscale on any Android, Samsung's included, with Modes > Advanced's switch on and WRITE_SECURE_SETTINGS granted over adb), names without icons in the drawer (a column of names on each page with E-ink mode on), and only chosen apps: the rest hidden from home, the dock, folders, the drawer and search, NovaRedux's own Settings always kept. Schedules (days, a start and an end, several) turn it on by themselves; turned off in a scheduled stretch it stays off until the stretch ends. A Toggle Calm mode action and a Quick Settings tile. With E-ink mode on too, calm decides what shows and e-ink how it draws. A pause before apps marked as distracting, opened from NovaRedux: the app's name, today's opens and a countdown (3 to 30 s), then Open or Not now, and a few minutes' grace after (CalmPause, #30); their notifications held for Notification summary's hours, and a half-minute wait to turn it off, as options. docs/CALM.md. Daily limits are still to come (#30), and a calm home page (#32); not yet used for a week on a phone |
 | 🟡 | Elderly mode |  |  | P2 | Samsung's Easy mode and the big-icon senior launchers | #38. In Settings, Modes, off by default: icons on home, in the dock, drawer and folders a third bigger, labels at their largest (18 sp) and allowed two lines everywhere, the biggest outlined badges, page dots that stay, a drawer four across, a solid drawer; a plain white screen with black labels (or White on black), or the wallpaper kept with shadowed labels; the home screen locked unless that option is off (ElderlyMode). The home grid stays, so nothing moves or goes missing. Held over the user's settings and given back when it goes off. Checked on the API 35 emulator (FeatureTour elderly); not yet on a phone. Later: bigger text in Settings and menus. |
 | 🟡 | Color blind mode |  |  | P2 | Android's Color correction, for the launcher | #39. In Settings, Modes, off by default: a daltonization filter over everything NovaRedux draws, Red-green (deuteranomaly, the default), Green-red (protanomaly) or Blue-yellow (tritanomaly), the three Android's own Color correction has (ColorBlindMode, Daltonize). For power users, with Modes > Advanced's switch and WRITE_SECURE_SETTINGS granted over adb, Android's Color correction is set to the same filter while it is on and put back after (ColorCorrection). Grey (Calm mode's Grey screen, E-ink mode) goes over it. Checked on the API 35 emulator (FeatureTour color-blind); not yet on a phone. |
+| 🟡 | Minimal mode |  |  | P2 | Niagara Launcher's list home | #40. In Settings, Modes, off by default: home becomes a few widgets above every app A-Z by name (icons optional) with a letter strip, and no drawer (ui/minimal/MinimalHome, MinimalMode). A tap opens an app, a hold opens the drawer's app menu; Add widget, then a hold on a widget to add another or remove it (up to three, bound as feed cards are, imported only if this phone has them). The home pages stay, hidden; the dock, home search bar, page dots and feed are held off; home gestures don't run while it shows. Checked on the API 35 emulator (FeatureTour minimal); not yet on a phone. |
 
 </details>
 

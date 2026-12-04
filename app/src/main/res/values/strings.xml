@@ -1397,4 +1397,12 @@
     <string name="mode_color_blind_deutan">Red-green (deuteranomaly)</string>
     <string name="mode_color_blind_protan">Green-red (protanomaly)</string>
     <string name="mode_color_blind_tritan">Blue-yellow (tritanomaly)</string>
+    <!-- Minimal mode (modes/minimal, ui/minimal, #40). -->
+    <string name="mode_held_by_minimal">Set by Minimal mode, in Modes</string>
+    <string name="mode_minimal">Minimal mode</string>
+    <string name="mode_minimal_summary">Home is a list of every app, A to Z, under a few widgets, with no app drawer</string>
+    <string name="mode_minimal_icons">App icons</string>
+    <string name="mode_minimal_icons_summary">Shows each app\'s icon beside its name</string>
+    <string name="minimal_add_widget">Add widget</string>
+    <string name="minimal_remove_widget">Remove widget</string>
 </resources>

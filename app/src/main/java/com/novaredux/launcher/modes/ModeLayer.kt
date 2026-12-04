@@ -6,17 +6,19 @@ import com.novaredux.launcher.modes.calm.CalmMode
 import com.novaredux.launcher.modes.colorblind.ColorBlindMode
 import com.novaredux.launcher.modes.eink.EinkMode
 import com.novaredux.launcher.modes.elderly.ElderlyMode
+import com.novaredux.launcher.modes.minimal.MinimalMode
 import java.time.LocalDateTime
 
 // The modes as one layer over the user's settings (#26). LauncherPreferences
 // lays it over the stored settings as they are read; nothing here writes
 // them, so a mode turned off leaves NovaRedux as it was. Where two modes hold
 // the same setting the later one wins: Color blind mode's filter (#39) goes
-// under any grey, Elderly mode (#38) sizes things, Calm mode decides what
-// shows, and E-ink mode, which decides how things draw and move, comes last.
+// under any grey, Elderly mode (#38) sizes things, Minimal mode (#40) puts a
+// list in the home pages' place, Calm mode decides what shows, and E-ink
+// mode, which decides how things draw and move, comes last.
 object ModeLayer {
 
-    private val modes: List<Mode> = listOf(ColorBlindMode, ElderlyMode, CalmMode, EinkMode)
+    private val modes: List<Mode> = listOf(ColorBlindMode, ElderlyMode, MinimalMode, CalmMode, EinkMode)
 
     fun applied(prefs: LauncherPrefs): LauncherPrefs =
         on(prefs).fold(prefs) { held, mode ->

@@ -13,7 +13,8 @@ import kotlin.math.abs
 // Color blind mode (#39): a correction filter, under any grey.
 class ColorBlindModeTest {
 
-    private fun blind(filter: Int) = LauncherPrefs(more = MorePrefs(modeColorBlind = true, modeColorBlindFilter = filter))
+    private fun blind(filter: Int) =
+        LauncherPrefs(more = MorePrefs(modeColorBlind = true, modeColorBlindFilter = filter))
 
     @Test
     fun `each of Android's filters is its correction`() {

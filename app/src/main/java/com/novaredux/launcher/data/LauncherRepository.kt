@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Resources
 import androidx.datastore.preferences.core.edit
 import com.novaredux.launcher.R
+import com.novaredux.launcher.modes.minimal.MinimalWidgets
 import com.novaredux.launcher.runLogged
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
@@ -984,7 +985,10 @@ class LauncherRepository(private val context: Context) {
             migrated.copy(items = kept.filterNot { it.id in emptyFolders }),
             widgetBound
         )
-        val importedPrefs = ImportedIntents.calmed(payload.prefs)
+        val calmed = ImportedIntents.calmed(payload.prefs)
+        // Minimal mode's widgets (#40) only as far as this phone has them.
+        val minimal = MinimalWidgets.kept(calmed.more.modeMinimalWidgets) { id, provider -> widgetBound(id, provider) }
+        val importedPrefs = calmed.copy(more = calmed.more.copy(modeMinimalWidgets = minimal))
         val restoredPrefs = if (widgetBound(importedPrefs.searchBarWidgetId, importedPrefs.searchBarWidgetProvider)) {
             importedPrefs
         } else {

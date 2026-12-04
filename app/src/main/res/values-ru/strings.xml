@@ -1353,4 +1353,12 @@
     <string name="mode_color_blind_deutan">Красный-зелёный (дейтераномалия)</string>
     <string name="mode_color_blind_protan">Зелёный-красный (протаномалия)</string>
     <string name="mode_color_blind_tritan">Синий-жёлтый (тританомалия)</string>
+    <!-- Minimal mode (modes/minimal, ui/minimal, #40). -->
+    <string name="mode_held_by_minimal">Задано минималистичным режимом (раздел «Режимы»)</string>
+    <string name="mode_minimal">Минималистичный режим</string>
+    <string name="mode_minimal_summary">Главный экран — список всех приложений от А до Я под несколькими виджетами, без меню приложений</string>
+    <string name="mode_minimal_icons">Значки приложений</string>
+    <string name="mode_minimal_icons_summary">Показывает значок каждого приложения рядом с названием</string>
+    <string name="minimal_add_widget">Добавить виджет</string>
+    <string name="minimal_remove_widget">Убрать виджет</string>
 </resources>
