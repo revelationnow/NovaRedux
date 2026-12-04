@@ -124,6 +124,10 @@ class TileHome(
         apps.tileAppsScroller.attach(apps.tileAppsList, apps.tileAppsBubble)
         apps.tileAppsScroller.sections = { adapter.sections() }
         binding.tilePager.adapter = Pages(listOf(start, apps.root))
+        // Both pages laid out from the start: on the emulator a quick swipe
+        // dragged Start but settled back on it while the list was still to
+        // be made, where a slow one turned.
+        binding.tilePager.offscreenPageLimit = 1
         trace()
         ViewCompat.setOnApplyWindowInsetsListener(binding.tileHome) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
