@@ -410,6 +410,7 @@ object Pref {
     val modeCalmOffWait = bool("mode_calm_off_wait")
     val modeCalmOnlyChosen = bool("mode_calm_only_chosen")
     val modeCalmChosenApps = textSet("mode_calm_chosen_apps")
+    val modeSystemColor = bool("mode_system_color")
 
     private val byField: Map<String, PrefSpec<*>> = specs.associateBy { it.field }
 

@@ -23,7 +23,7 @@ internal object ModesSection {
         SettingsSection(
             R.string.settings_section_modes,
             calm(context, viewModel, showStored) + grey(context, viewModel) + chosen(context, viewModel) +
-                pause(context, viewModel) + eink(viewModel)
+                pause(context, viewModel) + eink(viewModel) + advanced(context, viewModel)
         )
 
     // Calm mode (#29): its switch, on by hand or by its schedules, with its
@@ -48,16 +48,17 @@ internal object ModesSection {
     )
 
     // Grey screen, with the whole phone in Android's own greyscale where it
-    // can be (#36, #37): its line says which way, and a row under it leads
-    // to what each way needs while it hasn't got it.
+    // can be (#36): its line says which way, and a row under it leads to
+    // Do Not Disturb access while it hasn't got it. Color correction is the
+    // power users' way, under Advanced (#37).
     private fun grey(context: Context, viewModel: LauncherViewModel) = listOf(
         SettingItem.Toggle(
             R.string.mode_calm_grey,
             get = { it.modeCalmGrey },
             set = { viewModel.set(Pref.modeCalmGrey, it) },
             subtitle = R.string.mode_calm_grey_summary,
-            subtitleText = {
-                val line = when (CalmGreyscale.way(context)) {
+            subtitleText = { prefs ->
+                val line = when (CalmGreyscale.way(context, prefs)) {
                     CalmGreyscale.Way.COLOR_CORRECTION -> R.string.mode_calm_grey_color_on
                     CalmGreyscale.Way.ANDROID_MODE -> R.string.mode_calm_grey_whole
                     CalmGreyscale.Way.NONE -> R.string.mode_calm_grey_summary
@@ -70,17 +71,31 @@ internal object ModesSection {
             subtitle = { context.getString(R.string.mode_calm_grey_access_summary) },
             onClick = { CalmGreyscale.openAccess(context) },
             visibleIf = {
-                it.modeCalmGrey && CalmGreyscale.supported() && CalmGreyscale.way(context) == CalmGreyscale.Way.NONE
+                it.modeCalmGrey && CalmGreyscale.supported() &&
+                    CalmGreyscale.way(context, it) == CalmGreyscale.Way.NONE
             }
-        ).nested(2),
+        ).nested(2)
+    )
+
+    // Advanced, for power users (#37): the modes may change Android's own
+    // color correction, so the whole phone follows, once a permission is
+    // granted over adb. The command shows, copied with a tap, until it is.
+    private fun advanced(context: Context, viewModel: LauncherViewModel) = listOf(
+        SettingItem.Accordion(R.string.advanced),
+        SettingItem.Toggle(
+            R.string.mode_system_color,
+            get = { it.modeSystemColor },
+            set = { viewModel.set(Pref.modeSystemColor, it) },
+            subtitle = R.string.mode_system_color_summary
+        ),
         SettingItem.Row(
             R.string.mode_calm_grey_color,
             subtitle = {
                 context.getString(R.string.mode_calm_grey_color_summary, CalmColourCorrection.grantCommand(context))
             },
             onClick = { CalmColourCorrection.copyGrantCommand(context) },
-            visibleIf = { it.modeCalmGrey && !CalmColourCorrection.allowed(context) }
-        ).nested(2)
+            visibleIf = { it.modeSystemColor && !CalmColourCorrection.allowed(context) }
+        ).nested()
     )
 
     // What Calm mode leaves showing: names only, chosen apps only.

@@ -708,7 +708,11 @@ data class LauncherPrefs(
     // Calm mode's chosen apps: with the option on, only these show while the
     // mode is, as drawer keys ("userSerial/package/class").
     val modeCalmOnlyChosen: Boolean = false,
-    val modeCalmChosenApps: Set<String> = emptySet()
+    val modeCalmChosenApps: Set<String> = emptySet(),
+    // Modes' Advanced switch for power users (#37): the modes may change
+    // Android's own color correction, so the whole phone follows, once
+    // WRITE_SECURE_SETTINGS has been granted over adb.
+    val modeSystemColor: Boolean = false
 )
 
 object BadgeLimits {

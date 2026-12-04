@@ -1286,6 +1286,8 @@
     <string name="mode_calm_rule_trigger">जब तक शांत मोड की धूसर स्क्रीन चालू है</string>
     <!-- Calm mode's whole-phone grey through color correction (modes/calm, #37). -->
     <string name="mode_calm_grey_color_on">Android के रंग सुधार से पूरे फ़ोन से रंग हटा दें</string>
-    <string name="mode_calm_grey_color">रंग सुधार से पूरा फ़ोन धूसर करें</string>
-    <string name="mode_calm_grey_color_summary">उन फ़ोन के लिए जो रंगीन ही रहते हैं, जैसे Samsung के, और Android 15 से पहले के लिए: Android का रंग सुधार ग्रेस्केल पर, बाद में पहले जैसा. इसके लिए USB डीबगिंग वाले कंप्यूटर से यह कमांड एक बार चलानी होगी. कॉपी करने के लिए टैप करें:\n%1$s</string>
+    <string name="mode_calm_grey_color">adb कमांड कॉपी करें</string>
+    <string name="mode_calm_grey_color_summary">इसे USB डीबगिंग वाले कंप्यूटर से, या फ़ोन पर Shizuku या LADB से एक बार चलाएं:\n%1$s</string>
+    <string name="mode_system_color">पूरे सिस्टम के रंग बदलें (adb)</string>
+    <string name="mode_system_color_summary">अनुभवी उपयोगकर्ताओं के लिए. धूसर स्क्रीन Android के रंग सुधार को ग्रेस्केल पर कर देता है, जिससे पूरा फ़ोन धूसर हो जाता है, और बाद में पहले जैसा कर देता है. इसके लिए adb से एक बार दी गई अनुमति चाहिए.</string>
 </resources>

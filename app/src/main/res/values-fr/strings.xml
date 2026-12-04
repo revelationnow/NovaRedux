@@ -1309,6 +1309,8 @@
     <string name="mode_calm_rule_trigger">Tant que l\'écran en gris du mode Calme est activé</string>
     <!-- Calm mode's whole-phone grey through color correction (modes/calm, #37). -->
     <string name="mode_calm_grey_color_on">Retire la couleur de tout le téléphone, avec la correction des couleurs d\'Android</string>
-    <string name="mode_calm_grey_color">Tout le téléphone en gris avec la correction des couleurs</string>
-    <string name="mode_calm_grey_color_summary">Pour les téléphones qui restent en couleur, dont ceux de Samsung, et Android avant la version 15 : la correction des couleurs d\'Android en nuances de gris, remise comme avant ensuite. Il faut lancer cette commande une fois depuis un ordinateur avec le débogage USB. Appuyez pour la copier :\n%1$s</string>
+    <string name="mode_calm_grey_color">Copier la commande adb</string>
+    <string name="mode_calm_grey_color_summary">Lancez-la une fois depuis un ordinateur avec le débogage USB, ou sur le téléphone avec Shizuku ou LADB :\n%1$s</string>
+    <string name="mode_system_color">Changer les couleurs de tout le système (adb)</string>
+    <string name="mode_system_color_summary">Pour les utilisateurs avancés. Écran en gris met la correction des couleurs d\'Android en nuances de gris, pour que tout le téléphone passe en gris, puis la remet comme avant. Nécessite une autorisation accordée une fois par adb.</string>
 </resources>

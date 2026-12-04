@@ -29,8 +29,9 @@ import kotlinx.coroutines.withContext
 
 // Calm mode's Grey screen for the whole phone, with Android's own greyscale
 // where the phone has it (#36, #37), in one of two ways (Way):
-//  - Color correction's Grayscale (CalmColourCorrection), once a computer
-//    has given NovaRedux WRITE_SECURE_SETTINGS. It works on every Android
+//  - Color correction's Grayscale (CalmColourCorrection), for power users:
+//    with Modes > Advanced's switch on (modeSystemColor) and
+//    WRITE_SECURE_SETTINGS granted over adb. It works on every Android
 //    NovaRedux runs on, Samsung's included, so it comes first.
 //  - From Android 15, a mode of NovaRedux's own (an automatic zen rule)
 //    whose device effects grey the display, the greyscale Bedtime mode uses,
@@ -71,7 +72,8 @@ object CalmGreyscale {
         return supported() && manager?.isNotificationPolicyAccessGranted == true
     }
 
-    fun way(context: Context): Way = Way.of(CalmColourCorrection.allowed(context), modeAllowed(context))
+    fun way(context: Context, prefs: LauncherPrefs): Way =
+        Way.of(prefs.modeSystemColor && CalmColourCorrection.allowed(context), modeAllowed(context))
 
     // While Grey screen is in effect.
     fun wanted(prefs: LauncherPrefs): Boolean = prefs.modeCalmGrey && CalmMode.on(prefs)
@@ -89,7 +91,7 @@ object CalmGreyscale {
     // what it was in a file.
     fun install(app: Application, prefs: Flow<LauncherPrefs>) {
         MainScope().launch {
-            prefs.map { Want(wanted(it), it.modeCalmGrey, way(app)) }
+            prefs.map { Want(wanted(it), it.modeCalmGrey, way(app, it)) }
                 .distinctUntilChanged()
                 .collect { want ->
                     withContext(Dispatchers.IO) { runLogged("calm greyscale") { apply(app, want) } }

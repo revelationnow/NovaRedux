@@ -736,6 +736,10 @@ class FeatureTour {
                 it[booleanPreferencesKey(Pref.modeCalmGrey.key.name)] = true
             }
             showHome()
+            // Without Advanced's switch, the permission alone changes nothing.
+            SystemClock.sleep(SETTLE_MS)
+            check(secure(DALTONIZER) == DEUTERANOMALY) { "color correction changed with the switch off" }
+            setPrefs { it[booleanPreferencesKey(Pref.modeSystemColor.key.name)] = true }
             check(waitFor { secure(DALTONIZER_ENABLED) == "1" && secure(DALTONIZER) == GRAYSCALE_FILTER }) {
                 "color correction didn't go to Grayscale: ${secure(DALTONIZER_ENABLED)}/${secure(DALTONIZER)}"
             }
@@ -755,8 +759,8 @@ class FeatureTour {
             setPrefs { it[booleanPreferencesKey(Pref.modeCalm.key.name)] = false }
             SystemClock.sleep(SETTLE_MS)
             check(secure(DALTONIZER) == PROTANOMALY) { "the filter picked while grey was undone" }
-            return "Grayscale while in effect, Deuteranomaly back after, a filter picked meanwhile kept, " +
-                "no Android mode"
+            return "nothing without Advanced's switch; with it, Grayscale while in effect, Deuteranomaly back " +
+                "after, a filter picked meanwhile kept, no Android mode"
         } finally {
             setPrefs { it[booleanPreferencesKey(Pref.modeCalm.key.name)] = false }
             SystemClock.sleep(SETTLE_MS)

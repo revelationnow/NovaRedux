@@ -1309,6 +1309,8 @@
     <string name="mode_calm_rule_trigger">Enquanto a tela cinza do modo Calma estiver ativada</string>
     <!-- Calm mode's whole-phone grey through color correction (modes/calm, #37). -->
     <string name="mode_calm_grey_color_on">Tira a cor do celular inteiro, com a correção de cor do Android</string>
-    <string name="mode_calm_grey_color">Celular inteiro em cinza com a correção de cor</string>
-    <string name="mode_calm_grey_color_summary">Para celulares que continuam coloridos, como os da Samsung, e Android anterior ao 15: a correção de cor do Android em escala de cinza, que depois volta a ser como era. É preciso executar este comando uma vez em um computador com depuração USB. Toque para copiar:\n%1$s</string>
+    <string name="mode_calm_grey_color">Copiar o comando adb</string>
+    <string name="mode_calm_grey_color_summary">Execute uma vez em um computador com depuração USB, ou no celular com Shizuku ou LADB:\n%1$s</string>
+    <string name="mode_system_color">Mudar as cores no sistema todo (adb)</string>
+    <string name="mode_system_color_summary">Para usuários avançados. Tela cinza coloca a correção de cor do Android em escala de cinza, para o celular inteiro ficar cinza, e depois a volta a como era. Precisa de uma permissão dada uma vez por adb.</string>
 </resources>

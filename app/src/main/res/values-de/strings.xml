@@ -1286,6 +1286,8 @@
     <string name="mode_calm_rule_trigger">Solange die Graustufen des Ruhemodus an sind</string>
     <!-- Calm mode's whole-phone grey through color correction (modes/calm, #37). -->
     <string name="mode_calm_grey_color_on">Nimmt dem ganzen Telefon die Farbe, mit der Farbkorrektur von Android</string>
-    <string name="mode_calm_grey_color">Ganzes Telefon grau mit der Farbkorrektur</string>
-    <string name="mode_calm_grey_color_summary">Für Telefone, die sonst farbig bleiben, darunter die von Samsung, und Android vor Version 15: die Farbkorrektur von Android auf Graustufen, danach wieder wie vorher. Dafür muss ein Computer mit USB-Debugging einmal diesen Befehl ausführen. Tippen zum Kopieren:\n%1$s</string>
+    <string name="mode_calm_grey_color">adb-Befehl kopieren</string>
+    <string name="mode_calm_grey_color_summary">Einmal von einem Computer mit USB-Debugging ausführen oder auf dem Telefon mit Shizuku oder LADB:\n%1$s</string>
+    <string name="mode_system_color">Farben systemweit ändern (adb)</string>
+    <string name="mode_system_color_summary">Für Fortgeschrittene. Graustufen stellt die Farbkorrektur von Android auf Graustufen, sodass das ganze Telefon grau wird, und stellt sie danach zurück. Braucht eine Berechtigung, die einmal über adb erteilt wird.</string>
 </resources>
