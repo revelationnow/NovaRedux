@@ -712,7 +712,14 @@ data class LauncherPrefs(
     // Modes' Advanced switch for power users (#37): the modes may change
     // Android's own color correction, so the whole phone follows, once
     // WRITE_SECURE_SETTINGS has been granted over adb.
-    val modeSystemColor: Boolean = false
+    val modeSystemColor: Boolean = false,
+    // Elderly mode (#38): bigger, clearer and steadier; white on black
+    // instead of black on white; the wallpaper kept (labels shadowed)
+    // instead of a plain screen; the home screen locked unless turned off.
+    val modeElderly: Boolean = false,
+    val modeElderlyDark: Boolean = false,
+    val modeElderlyWallpaper: Boolean = false,
+    val modeElderlyLock: Boolean = true
 )
 
 object BadgeLimits {

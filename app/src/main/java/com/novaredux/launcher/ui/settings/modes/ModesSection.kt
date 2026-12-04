@@ -23,7 +23,8 @@ internal object ModesSection {
         SettingsSection(
             R.string.settings_section_modes,
             calm(context, viewModel, showStored) + grey(context, viewModel) + chosen(context, viewModel) +
-                pause(context, viewModel) + eink(viewModel) + advanced(context, viewModel)
+                pause(context, viewModel) + eink(viewModel) + ElderlyModeRows.rows(viewModel) +
+                advanced(context, viewModel)
         )
 
     // Calm mode (#29): its switch, on by hand or by its schedules, with its

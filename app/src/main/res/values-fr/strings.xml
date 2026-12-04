@@ -1313,4 +1313,14 @@
     <string name="mode_calm_grey_color_summary">Lancez-la une fois depuis un ordinateur avec le débogage USB, ou sur le téléphone avec Shizuku ou LADB :\n%1$s</string>
     <string name="mode_system_color">Changer les couleurs de tout le système (adb)</string>
     <string name="mode_system_color_summary">Pour les utilisateurs avancés. Écran en gris met la correction des couleurs d\'Android en nuances de gris, pour que tout le téléphone passe en gris, puis la remet comme avant. Nécessite une autorisation accordée une fois par adb.</string>
+    <!-- Elderly mode (modes/elderly, #38). -->
+    <string name="mode_held_by_elderly">Défini par le mode senior, dans Modes</string>
+    <string name="mode_elderly">Mode senior</string>
+    <string name="mode_elderly_summary">Icônes et noms plus grands, un fond uni pour plus de contraste et un écran d\'accueil qui reste en place</string>
+    <string name="mode_elderly_dark">Blanc sur noir</string>
+    <string name="mode_elderly_dark_summary">Noms clairs sur noir au lieu de foncés sur blanc</string>
+    <string name="mode_elderly_wallpaper">Garder le fond d\'écran</string>
+    <string name="mode_elderly_wallpaper_summary">Affiche le fond d\'écran derrière l\'écran d\'accueil, avec une ombre sous les noms</string>
+    <string name="mode_elderly_lock">Verrouiller l\'écran d\'accueil</string>
+    <string name="mode_elderly_lock_summary">Les icônes et widgets ne peuvent pas être déplacés ni retirés par accident. Désactivez-le pour les réorganiser.</string>
 </resources>

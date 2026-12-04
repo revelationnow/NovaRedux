@@ -158,6 +158,7 @@ class FeatureTour {
             "calm-chosen" to ::calmChosenApps,
             "calm-greyscale" to ::calmGreyscale,
             "calm-color" to ::calmColorCorrection,
+            "elderly" to ::elderly,
             "eink" to ::einkCalmNames,
             "eink-off" to ::einkOff,
             "eink-drawer" to ::einkDrawer,
@@ -771,6 +772,38 @@ class FeatureTour {
         }
     }
 
+    // Elderly mode (#38): home's icons and labels bigger, on a plain white
+    // screen with black labels; the drawer four across. Measured on an icon
+    // and its label as the mode goes on, photographed for the rest.
+    private fun elderly(): String {
+        val app = app(*SETTINGS)
+        layout(listOf(appItem(app, 0, ROW), appItem(app(*CLOCKS), 1, ROW)))
+        showHome()
+        val icon = partSize(app.label, "icon")
+        val label = partSize(app.label, "label")
+        check(icon > 0 && label > 0) { "${app.label} isn't on the home screen" }
+        shot("elderly-before")
+        setPrefs { it[booleanPreferencesKey(Pref.modeElderly.key.name)] = true }
+        check(waitFor { partSize(app.label, "icon") >= icon * GROWN }) {
+            "${app.label}'s icon didn't grow: $icon px, now ${partSize(app.label, "icon")}"
+        }
+        val bigger = partSize(app.label, "icon")
+        val taller = partSize(app.label, "label")
+        check(taller >= label * GROWN) { "${app.label}'s label didn't grow: $label px tall, now $taller" }
+        shot("elderly-home")
+        check(openDrawer()) { "the drawer didn't open" }
+        shot("elderly-drawer")
+        return "${app.label}'s icon $icon px wide, $bigger with the mode; its label $label px tall, $taller; " +
+            "plain screen and drawer photographed"
+    }
+
+    // An icon's or label's size on the home screen (width for the icon,
+    // height for the label), or 0 if it isn't there.
+    private fun partSize(label: String, part: String): Int {
+        val bounds = device.findObject(By.desc(label))?.findObject(By.res(appId, part))?.visibleBounds ?: return 0
+        return if (part == "icon") bounds.width() else bounds.height()
+    }
+
     private fun secure(name: String): String = device.executeShellCommand("settings get secure $name").trim()
 
     // "null" is how settings prints one the phone doesn't have.
@@ -1338,6 +1371,7 @@ class FeatureTour {
         const val SMALL_GRID = 3
         const val GREY_CONDITION = "novaredux://modes/calm/grey"
         const val WRITE_SECURE_SETTINGS = "android.permission.WRITE_SECURE_SETTINGS"
+        const val GROWN = 1.2f
         const val DALTONIZER_ENABLED = "accessibility_display_daltonizer_enabled"
         const val DALTONIZER = "accessibility_display_daltonizer"
         const val GRAYSCALE_FILTER = "0"

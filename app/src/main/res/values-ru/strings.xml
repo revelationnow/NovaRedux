@@ -1336,4 +1336,14 @@
     <string name="mode_calm_grey_color_summary">Выполните её один раз с компьютера с отладкой по USB или на телефоне через Shizuku или LADB:\n%1$s</string>
     <string name="mode_system_color">Менять цвета во всей системе (adb)</string>
     <string name="mode_system_color_summary">Для опытных пользователей. Серый экран включает в коррекции цвета Android оттенки серого, чтобы весь телефон стал серым, а потом возвращает всё как было. Нужно разрешение, выданное один раз через adb.</string>
+    <!-- Elderly mode (modes/elderly, #38). -->
+    <string name="mode_held_by_elderly">Задано режимом для пожилых (раздел «Режимы»)</string>
+    <string name="mode_elderly">Режим для пожилых</string>
+    <string name="mode_elderly_summary">Крупные значки и подписи, однотонный фон для контраста и главный экран, который остаётся на месте</string>
+    <string name="mode_elderly_dark">Белым по чёрному</string>
+    <string name="mode_elderly_dark_summary">Светлые подписи на чёрном вместо тёмных на белом</string>
+    <string name="mode_elderly_wallpaper">Оставить обои</string>
+    <string name="mode_elderly_wallpaper_summary">Показывает обои за главным экраном, с тенью под подписями</string>
+    <string name="mode_elderly_lock">Заблокировать главный экран</string>
+    <string name="mode_elderly_lock_summary">Значки и виджеты нельзя случайно сдвинуть или удалить. Выключите, чтобы переставить их.</string>
 </resources>

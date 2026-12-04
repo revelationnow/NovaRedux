@@ -4,16 +4,18 @@ import androidx.annotation.StringRes
 import com.novaredux.launcher.data.LauncherPrefs
 import com.novaredux.launcher.modes.calm.CalmMode
 import com.novaredux.launcher.modes.eink.EinkMode
+import com.novaredux.launcher.modes.elderly.ElderlyMode
 import java.time.LocalDateTime
 
 // The modes as one layer over the user's settings (#26). LauncherPreferences
 // lays it over the stored settings as they are read; nothing here writes
 // them, so a mode turned off leaves NovaRedux as it was. Where two modes hold
-// the same setting the later one wins: Calm mode decides what shows, and
-// E-ink mode, which decides how things draw and move, comes last.
+// the same setting the later one wins: Elderly mode (#38) sizes things first,
+// Calm mode decides what shows, and E-ink mode, which decides how things
+// draw and move, comes last.
 object ModeLayer {
 
-    private val modes: List<Mode> = listOf(CalmMode, EinkMode)
+    private val modes: List<Mode> = listOf(ElderlyMode, CalmMode, EinkMode)
 
     fun applied(prefs: LauncherPrefs): LauncherPrefs =
         on(prefs).fold(prefs) { held, mode ->
@@ -26,9 +28,18 @@ object ModeLayer {
     fun heldBy(prefs: LauncherPrefs, @StringRes row: Int): Int? =
         on(prefs).lastOrNull { mode -> mode.holds.any { row in it.rows && it.applies(prefs) } }?.reason
 
-    // How NovaRedux's windows look: as the last mode on with a look of its
-    // own has them, or as they always do (null).
-    fun look(prefs: LauncherPrefs): WindowLook? = on(prefs).mapNotNull { it.look(prefs) }.lastOrNull()
+    // How NovaRedux's windows look: each part (background, filter, colour on
+    // home) as the last mode on that sets it has it, or as they always do
+    // (null): Elderly mode's plain screen stays under Calm mode's grey.
+    fun look(prefs: LauncherPrefs): WindowLook? {
+        val looks = on(prefs).mapNotNull { it.look(prefs) }
+        if (looks.isEmpty()) return null
+        return WindowLook(
+            background = looks.lastOrNull { it.background != null }?.background,
+            filter = looks.lastOrNull { it.filter != null }?.filter,
+            onHome = looks.lastOrNull { it.onHome != null }?.onHome
+        )
+    }
 
     // The next time any mode turns on or off by itself, on or not now.
     fun nextChange(prefs: LauncherPrefs, now: LocalDateTime): LocalDateTime? =

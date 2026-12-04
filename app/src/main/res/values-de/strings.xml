@@ -1290,4 +1290,14 @@
     <string name="mode_calm_grey_color_summary">Einmal von einem Computer mit USB-Debugging ausführen oder auf dem Telefon mit Shizuku oder LADB:\n%1$s</string>
     <string name="mode_system_color">Farben systemweit ändern (adb)</string>
     <string name="mode_system_color_summary">Für Fortgeschrittene. Graustufen stellt die Farbkorrektur von Android auf Graustufen, sodass das ganze Telefon grau wird, und stellt sie danach zurück. Braucht eine Berechtigung, die einmal über adb erteilt wird.</string>
+    <!-- Elderly mode (modes/elderly, #38). -->
+    <string name="mode_held_by_elderly">Vom Seniorenmodus festgelegt, unter „Modi“</string>
+    <string name="mode_elderly">Seniorenmodus</string>
+    <string name="mode_elderly_summary">Größere Symbole und Beschriftungen, ein schlichter Hintergrund für mehr Kontrast und ein Startbildschirm, der an seinem Platz bleibt</string>
+    <string name="mode_elderly_dark">Weiß auf Schwarz</string>
+    <string name="mode_elderly_dark_summary">Helle Beschriftungen auf Schwarz statt dunkler auf Weiß</string>
+    <string name="mode_elderly_wallpaper">Hintergrundbild behalten</string>
+    <string name="mode_elderly_wallpaper_summary">Zeigt das Hintergrundbild hinter dem Startbildschirm, mit Schatten unter den Beschriftungen</string>
+    <string name="mode_elderly_lock">Startbildschirm sperren</string>
+    <string name="mode_elderly_lock_summary">Symbole und Widgets lassen sich nicht versehentlich verschieben oder entfernen. Zum Umordnen ausschalten.</string>
 </resources>
