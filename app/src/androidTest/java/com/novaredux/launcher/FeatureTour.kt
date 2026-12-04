@@ -48,6 +48,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import com.novaredux.launcher.data.ContainerType
@@ -916,8 +917,18 @@ class FeatureTour {
     // An icon's or label's size on the home screen (width for the icon,
     // height for the label), or 0 if it isn't there.
     private fun partSize(label: String, part: String): Int {
-        val bounds = device.findObject(By.desc(label))?.findObject(By.res(appId, part))?.visibleBounds ?: return 0
-        return if (part == "icon") bounds.width() else bounds.height()
+        // Gone stale under the finder as the mode redraws home: not there yet.
+        val bounds = try {
+            device.findObject(By.desc(label))?.findObject(By.res(appId, part))?.visibleBounds
+        } catch (stale: StaleObjectException) {
+            Log.i(TAG, "redrawn under the finder: ${stale.message}")
+            null
+        }
+        return when {
+            bounds == null -> 0
+            part == "icon" -> bounds.width()
+            else -> bounds.height()
+        }
     }
 
     private fun secure(name: String): String = device.executeShellCommand("settings get secure $name").trim()
@@ -1330,7 +1341,8 @@ class FeatureTour {
                 .addCategory(Intent.CATEGORY_HOME)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         )
-        check(device.wait(Until.hasObject(By.res(appId, "workspacePager")), WAIT_MS)) { "the home screen didn't draw" }
+        // The home pages, or a mode's own home over them (#40, #41).
+        check(waitFor { HOMES.any { device.hasObject(By.res(appId, it)) } }) { "the home screen didn't draw" }
         repeat(2) { if (device.hasObject(By.res(appId, "drawerSheet"))) device.pressBack() }
         settle()
     }
@@ -1489,6 +1501,7 @@ class FeatureTour {
         const val WRITE_SECURE_SETTINGS = "android.permission.WRITE_SECURE_SETTINGS"
         const val GROWN = 1.2f
         const val MIN_NAMES = 3
+        val HOMES = listOf("workspacePager", "minimalHome", "tileHome")
         const val WIDENED = 1.5f
         const val DALTONIZER_ENABLED = "accessibility_display_daltonizer_enabled"
         const val DALTONIZER = "accessibility_display_daltonizer"
