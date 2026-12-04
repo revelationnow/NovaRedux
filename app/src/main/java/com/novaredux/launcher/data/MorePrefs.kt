@@ -1,0 +1,23 @@
+package com.novaredux.launcher.data
+
+import kotlinx.serialization.Serializable
+
+// Settings past LauncherPrefs' limit (see its last field), read and written
+// with it: each field is filled from the stored key named after it, as
+// LauncherPrefs' own are (Pref, PrefStoreFormat).
+@Serializable
+data class MorePrefs(
+    // Export PNG in a desktop item's long-press menu.
+    val labsExportPng: Boolean = false,
+    // Modes' Advanced switch for power users (#37): the modes may change
+    // Android's own color correction, so the whole phone follows, once
+    // WRITE_SECURE_SETTINGS has been granted over adb.
+    val modeSystemColor: Boolean = false,
+    // Elderly mode (#38): bigger, clearer and steadier; white on black
+    // instead of black on white; the wallpaper kept (labels shadowed)
+    // instead of a plain screen; the home screen locked unless turned off.
+    val modeElderly: Boolean = false,
+    val modeElderlyDark: Boolean = false,
+    val modeElderlyWallpaper: Boolean = false,
+    val modeElderlyLock: Boolean = true
+)

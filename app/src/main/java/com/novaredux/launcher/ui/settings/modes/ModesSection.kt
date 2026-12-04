@@ -85,7 +85,7 @@ internal object ModesSection {
         SettingItem.Accordion(R.string.advanced),
         SettingItem.Toggle(
             R.string.mode_system_color,
-            get = { it.modeSystemColor },
+            get = { it.more.modeSystemColor },
             set = { viewModel.set(Pref.modeSystemColor, it) },
             subtitle = R.string.mode_system_color_summary
         ),
@@ -95,7 +95,7 @@ internal object ModesSection {
                 context.getString(R.string.mode_calm_grey_color_summary, CalmColourCorrection.grantCommand(context))
             },
             onClick = { CalmColourCorrection.copyGrantCommand(context) },
-            visibleIf = { it.modeSystemColor && !CalmColourCorrection.allowed(context) }
+            visibleIf = { it.more.modeSystemColor && !CalmColourCorrection.allowed(context) }
         ).nested()
     )
 

@@ -13,31 +13,31 @@ internal object ElderlyModeRows {
     fun rows(viewModel: LauncherViewModel) = listOf(
         SettingItem.Toggle(
             R.string.mode_elderly,
-            get = { it.modeElderly },
+            get = { it.more.modeElderly },
             set = { viewModel.set(Pref.modeElderly, it) },
             subtitle = R.string.mode_elderly_summary
         ),
         SettingItem.Toggle(
             R.string.mode_elderly_dark,
-            get = { it.modeElderlyDark },
+            get = { it.more.modeElderlyDark },
             set = { viewModel.set(Pref.modeElderlyDark, it) },
             subtitle = R.string.mode_elderly_dark_summary
         ).hiddenWhen(off).nested(),
         SettingItem.Toggle(
             R.string.mode_elderly_wallpaper,
-            get = { it.modeElderlyWallpaper },
+            get = { it.more.modeElderlyWallpaper },
             set = { viewModel.set(Pref.modeElderlyWallpaper, it) },
             subtitle = R.string.mode_elderly_wallpaper_summary
         ).hiddenWhen(off).nested(),
         SettingItem.Toggle(
             R.string.mode_elderly_lock,
-            get = { it.modeElderlyLock },
+            get = { it.more.modeElderlyLock },
             set = { viewModel.set(Pref.modeElderlyLock, it) },
             subtitle = R.string.mode_elderly_lock_summary
         ).hiddenWhen(off).nested()
     )
 
     private val off: (LauncherPrefs) -> SettingItem.HiddenBy? = { prefs ->
-        SettingItem.HiddenBy(R.string.mode_elderly, SettingItem.HiddenBy.Needs.ON).takeIf { !prefs.modeElderly }
+        SettingItem.HiddenBy(R.string.mode_elderly, SettingItem.HiddenBy.Needs.ON).takeIf { !prefs.more.modeElderly }
     }
 }

@@ -114,7 +114,7 @@ class ItemMenuKit(private val surfaces: ItemSurfaces) {
 
     // The item as it sits on the home screen, on a transparent background.
     fun addExportPngRow(menu: NovaReduxPopupMenu, view: View, name: String) {
-        if (!viewModel.state.value.prefs.labsExportPng) return
+        if (!viewModel.state.value.prefs.more.labsExportPng) return
         menu.addRow(activity.getString(R.string.export_png), R.drawable.ic_menu_export) {
             viewModel.pendingExportPng = runLogged("draw icon for PNG export") {
                 view.drawToBitmap()

@@ -12,6 +12,8 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.novaredux.launcher.ui.DrawerSort
 import com.novaredux.launcher.ui.ScrollEffect
 import com.novaredux.launcher.ui.theme.ThemeMode
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.descriptors.StructureKind
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -22,8 +24,14 @@ import org.junit.Test
 // what installs in the field already have on disk.
 class PrefRegistryTest {
 
-    private val fields: List<String> =
-        LauncherPrefs.serializer().descriptor.let { d -> (0 until d.elementsCount).map(d::getElementName) }
+    // LauncherPrefs' fields, and those of its group past the JVM's limit
+    // (MorePrefs) in its place.
+    private val fields: List<String> = fieldsOf(LauncherPrefs.serializer().descriptor)
+
+    private fun fieldsOf(d: SerialDescriptor): List<String> = (0 until d.elementsCount).flatMap { i ->
+        val element = d.getElementDescriptor(i)
+        if (element.kind == StructureKind.CLASS) fieldsOf(element) else listOf(d.getElementName(i))
+    }
 
     @Test
     fun `every LauncherPrefs field has one line in Pref`() {

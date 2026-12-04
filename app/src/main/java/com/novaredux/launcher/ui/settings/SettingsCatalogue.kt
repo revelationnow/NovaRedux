@@ -2285,7 +2285,7 @@ object SettingsCatalogue {
                 ),
                 SettingItem.Toggle(
                     R.string.labs_export_png,
-                    get = { it.labsExportPng },
+                    get = { it.more.labsExportPng },
                     set = { viewModel.set(Pref.labsExportPng, it) },
                     subtitle = R.string.labs_export_png_summary
                 ),

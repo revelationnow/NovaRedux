@@ -665,8 +665,6 @@ data class LauncherPrefs(
     // Labs' switches.
     // The app's component name in its edit sheet, for icon theme makers.
     val labsShowComponent: Boolean = false,
-    // Export PNG in a desktop item's long-press menu.
-    val labsExportPng: Boolean = false,
     // The grid pickers offer GridLimits' big sizes.
     val labsBigGrid: Boolean = false,
     // Bypass system icon theme: apps' own icons, without the frames or theme
@@ -709,17 +707,11 @@ data class LauncherPrefs(
     // mode is, as drawer keys ("userSerial/package/class").
     val modeCalmOnlyChosen: Boolean = false,
     val modeCalmChosenApps: Set<String> = emptySet(),
-    // Modes' Advanced switch for power users (#37): the modes may change
-    // Android's own color correction, so the whole phone follows, once
-    // WRITE_SECURE_SETTINGS has been granted over adb.
-    val modeSystemColor: Boolean = false,
-    // Elderly mode (#38): bigger, clearer and steadier; white on black
-    // instead of black on white; the wallpaper kept (labels shadowed)
-    // instead of a plain screen; the home screen locked unless turned off.
-    val modeElderly: Boolean = false,
-    val modeElderlyDark: Boolean = false,
-    val modeElderlyWallpaper: Boolean = false,
-    val modeElderlyLock: Boolean = true
+    // Settings added once this class reached the JVM's limit on a method's
+    // parameters (its copy and constructor take one per field): 245 fields
+    // fit, a 246th fails to load with a ClassFormatError. New settings go in
+    // MorePrefs, whose fields are filled from the store the same way.
+    val more: MorePrefs = MorePrefs()
 )
 
 object BadgeLimits {

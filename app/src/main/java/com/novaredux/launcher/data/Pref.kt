@@ -36,9 +36,11 @@ import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.descriptors.StructureKind
 import kotlinx.serialization.encoding.AbstractDecoder
 import kotlinx.serialization.encoding.AbstractEncoder
 import kotlinx.serialization.encoding.CompositeDecoder
+import kotlinx.serialization.encoding.CompositeEncoder
 import kotlinx.serialization.modules.EmptySerializersModule
 import kotlinx.serialization.modules.SerializersModule
 
@@ -428,6 +430,9 @@ object Pref {
 @OptIn(ExperimentalSerializationApi::class)
 object PrefStoreFormat {
 
+    private fun isGroup(descriptor: SerialDescriptor, index: Int): Boolean =
+        descriptor.getElementDescriptor(index).kind == StructureKind.CLASS
+
     fun read(values: Preferences): LauncherPrefs =
         LauncherPrefs.serializer().deserialize(Reader(values))
 
@@ -440,23 +445,31 @@ object PrefStoreFormat {
         private var index = -1
         private var current: Any? = null
 
-        // Only the fields the store holds: the rest keep their defaults.
+        // Only the fields the store holds: the rest keep their defaults. A
+        // group of fields (MorePrefs) is always read, by a reader of its own.
         override fun decodeElementIndex(descriptor: SerialDescriptor): Int {
             while (++index < descriptor.elementsCount) {
+                if (isGroup(descriptor, index)) {
+                    current = null
+                    return index
+                }
                 current = Pref.forField(descriptor.getElementName(index))?.stored(values) ?: continue
                 return index
             }
             return CompositeDecoder.DECODE_DONE
         }
 
+        override fun beginStructure(descriptor: SerialDescriptor): CompositeDecoder =
+            if (index < 0) this else Reader(values)
+
         override fun decodeValue(): Any = checkNotNull(current)
 
         // A set of strings is held by the store as it is. An enum is held
         // as its name, which its own serializer reads back through
-        // decodeString.
+        // decodeString. A group reads itself, through beginStructure.
         @Suppress("UNCHECKED_CAST")
         override fun <T> decodeSerializableValue(deserializer: DeserializationStrategy<T>): T {
-            val value = decodeValue()
+            val value = current ?: return deserializer.deserialize(this)
             return if (value is Set<*>) value as T else deserializer.deserialize(this)
         }
     }
@@ -464,12 +477,18 @@ object PrefStoreFormat {
     private class Writer(private val target: MutablePreferences) : AbstractEncoder() {
         override val serializersModule: SerializersModule = EmptySerializersModule()
         private var spec: PrefSpec<*>? = null
+        private var started = false
 
         // A field at its default is written too: a restore or a reset has
         // to replace whatever the store held.
         override fun shouldEncodeElementDefault(descriptor: SerialDescriptor, index: Int): Boolean = true
 
+        // A group of fields (MorePrefs) is written by a writer of its own.
+        override fun beginStructure(descriptor: SerialDescriptor): CompositeEncoder =
+            if (started) Writer(target) else this.also { started = true }
+
         override fun encodeElement(descriptor: SerialDescriptor, index: Int): Boolean {
+            if (isGroup(descriptor, index)) return true
             spec = checkNotNull(Pref.forField(descriptor.getElementName(index))) {
                 "LauncherPrefs.${descriptor.getElementName(index)} has no line in Pref"
             }
@@ -481,7 +500,7 @@ object PrefStoreFormat {
         }
 
         // As read: a set goes in whole, an enum through its serializer,
-        // which hands its name to encodeString.
+        // which hands its name to encodeString, a group through its own.
         override fun <T> encodeSerializableValue(serializer: SerializationStrategy<T>, value: T) {
             if (value is Set<*>) encodeValue(value) else serializer.serialize(this, value)
         }

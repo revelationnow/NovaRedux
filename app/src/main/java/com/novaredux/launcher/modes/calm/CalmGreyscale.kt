@@ -73,7 +73,7 @@ object CalmGreyscale {
     }
 
     fun way(context: Context, prefs: LauncherPrefs): Way =
-        Way.of(prefs.modeSystemColor && CalmColourCorrection.allowed(context), modeAllowed(context))
+        Way.of(prefs.more.modeSystemColor && CalmColourCorrection.allowed(context), modeAllowed(context))
 
     // While Grey screen is in effect.
     fun wanted(prefs: LauncherPrefs): Boolean = prefs.modeCalmGrey && CalmMode.on(prefs)
