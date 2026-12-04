@@ -17,6 +17,7 @@ import android.widget.TextView
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
+import androidx.core.graphics.get
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isInvisible
@@ -259,7 +260,7 @@ class TileHome(
         var blue = 0L
         var count = 0
         for (x in 0 until SAMPLE) for (y in 0 until SAMPLE) {
-            val pixel = bitmap.getPixel(x, y)
+            val pixel = bitmap[x, y]
             if (Color.alpha(pixel) < OPAQUE) continue
             red += Color.red(pixel)
             green += Color.green(pixel)
@@ -268,9 +269,9 @@ class TileHome(
         }
         bitmap.recycle()
         if (count == 0) return@getOrPut Color.DKGRAY
-        val hsv = FloatArray(3)
+        val hsv = FloatArray(HSV)
         Color.RGBToHSV((red / count).toInt(), (green / count).toInt(), (blue / count).toInt(), hsv)
-        hsv[2] = hsv[2].coerceAtMost(MAX_VALUE)
+        hsv[VALUE] = hsv[VALUE].coerceAtMost(MAX_VALUE)
         Color.HSVToColor(hsv)
     }
 
@@ -304,6 +305,8 @@ class TileHome(
         const val SAMPLE = 16
         const val OPAQUE = 200
         const val MAX_VALUE = 0.7f
+        const val HSV = 3
+        const val VALUE = 2
         const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
     }
