@@ -903,13 +903,20 @@ class FeatureTour {
         val height = device.displayHeight
         device.executeShellCommand("setprop log.tag.NovaTouch DEBUG")
         onLauncher { com.novaredux.launcher.ui.TouchTrace.refresh() }
+        // A fast swipe, once the menu's change has settled.
+        settle()
+        SystemClock.sleep(SETTLE_MS)
+        Log.i(TAG, "tile swipe before: ${tileState()}")
         device.swipe(width * 4 / 5, height / 2, width / 5, height / 2, FLICK_STEPS)
         val swiped = device.wait(Until.hasObject(By.res(appId, "tileAppsList")), WAIT_MS)
         device.executeShellCommand("setprop log.tag.NovaTouch INFO")
         if (!swiped) {
             Log.i(TAG, "tile swipe missed: ${tileState()}\n" + device.executeShellCommand("logcat -d -s NovaTouch:D"))
-            // Again, slower, then below the tiles: which, if any, turns.
-            device.swipe(width * 4 / 5, height / 2, width / 5, height / 2, SLOW_STEPS)
+            // Again, as fast, then slower, then below the tiles: which turns.
+            device.swipe(width * 4 / 5, height / 2, width / 5, height / 2, FLICK_STEPS)
+            val again = device.wait(Until.hasObject(By.res(appId, "tileAppsList")), SHORT_MS)
+            Log.i(TAG, "tile swipe again: $again ${tileState()}")
+            if (!again) device.swipe(width * 4 / 5, height / 2, width / 5, height / 2, SLOW_STEPS)
             val slow = device.wait(Until.hasObject(By.res(appId, "tileAppsList")), SHORT_MS)
             Log.i(TAG, "tile swipe slow: $slow ${tileState()}")
             if (!slow) {
