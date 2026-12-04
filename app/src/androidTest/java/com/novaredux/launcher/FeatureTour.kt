@@ -901,12 +901,26 @@ class FeatureTour {
         shot("tile-wide")
         val width = device.displayWidth
         val height = device.displayHeight
+        device.executeShellCommand("setprop log.tag.NovaTouch DEBUG")
+        onLauncher { com.novaredux.launcher.ui.TouchTrace.refresh() }
         device.swipe(width * 4 / 5, height / 2, width / 5, height / 2, FLICK_STEPS)
-        check(device.wait(Until.hasObject(By.res(appId, "tileAppsList")), WAIT_MS)) { "a swipe left showed no app list" }
+        val swiped = device.wait(Until.hasObject(By.res(appId, "tileAppsList")), WAIT_MS)
+        device.executeShellCommand("setprop log.tag.NovaTouch INFO")
+        if (!swiped) {
+            var pager = ""
+            onLauncher {
+                val view = it.findViewById<androidx.viewpager2.widget.ViewPager2>(R.id.tilePager)
+                pager = "page ${view.currentItem}, state ${view.scrollState}, input ${view.isUserInputEnabled}"
+            }
+            Log.i(TAG, "tile swipe missed: $pager\n" + device.executeShellCommand("logcat -d -s NovaTouch:D"))
+            device.findObject(By.res(appId, "tileAllApps"))?.click() ?: error("no All apps link")
+            check(device.wait(Until.hasObject(By.res(appId, "tileAppsList")), WAIT_MS)) { "All apps showed no list" }
+        }
         settle()
         val names = minimalNames()
         shot("tile-apps")
         check(names.size > MIN_NAMES) { "the app list shows ${names.size} names" }
+        check(swiped) { "a swipe left showed no app list (All apps did)" }
         return "a tile per home item; ${app.label} $medium px wide, $widened once Wide; " +
             "${names.size} apps a swipe left, from ${names.first()}"
     }

@@ -1350,4 +1350,6 @@
     <string name="tile_medium">Médio</string>
     <string name="tile_wide">Largo</string>
     <string name="tile_more">Mais</string>
+    <!-- Tile mode's All apps link (#41). -->
+    <string name="tile_all_apps">Todos os apps ›</string>
 </resources>

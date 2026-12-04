@@ -78,11 +78,29 @@ class TileHome(
         val side = (SIDE_DP * density).toInt()
         setPadding(side, side, side, side)
     }
+    // Under the tiles, as on Windows Phone: the way to every app, beside
+    // the swipe left.
+    private val allApps = TextView(context).apply {
+        id = R.id.tileAllApps
+        setText(R.string.tile_all_apps)
+        setTextColor(Color.WHITE)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, ALL_APPS_SP)
+        gravity = Gravity.CENTER_VERTICAL or Gravity.END
+        minHeight = (TOUCH_DP * density).toInt()
+        val side = (SIDE_DP * density).toInt()
+        setPadding(side, 0, side, 0)
+        setOnClickListener { binding.tilePager.setCurrentItem(1, true) }
+    }
     private val start = ScrollView(context).apply {
         isFillViewport = true
         isVerticalScrollBarEnabled = false
         clipToPadding = false
-        addView(grid, ViewGroup.LayoutParams(MATCH, WRAP))
+        val column = android.widget.LinearLayout(context).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            addView(grid, ViewGroup.LayoutParams(MATCH, WRAP))
+            addView(allApps, ViewGroup.LayoutParams(MATCH, WRAP))
+        }
+        addView(column, ViewGroup.LayoutParams(MATCH, WRAP))
     }
     private val apps = ViewTileAppsBinding.inflate(LayoutInflater.from(context))
     private val adapter = MinimalAppsAdapter(
@@ -307,6 +325,8 @@ class TileHome(
         const val MAX_VALUE = 0.7f
         const val HSV = 3
         const val VALUE = 2
+        const val ALL_APPS_SP = 16f
+        const val TOUCH_DP = 48
         const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
     }

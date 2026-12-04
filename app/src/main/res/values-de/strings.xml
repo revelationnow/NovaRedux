@@ -1327,4 +1327,6 @@
     <string name="tile_medium">Mittel</string>
     <string name="tile_wide">Breit</string>
     <string name="tile_more">Mehr</string>
+    <!-- Tile mode's All apps link (#41). -->
+    <string name="tile_all_apps">Alle Apps ›</string>
 </resources>

@@ -1327,4 +1327,6 @@
     <string name="tile_medium">मध्यम</string>
     <string name="tile_wide">चौड़ी</string>
     <string name="tile_more">और</string>
+    <!-- Tile mode's All apps link (#41). -->
+    <string name="tile_all_apps">सभी ऐप ›</string>
 </resources>

@@ -1373,4 +1373,6 @@
     <string name="tile_medium">Средняя</string>
     <string name="tile_wide">Широкая</string>
     <string name="tile_more">Ещё</string>
+    <!-- Tile mode's All apps link (#41). -->
+    <string name="tile_all_apps">Все приложения ›</string>
 </resources>
