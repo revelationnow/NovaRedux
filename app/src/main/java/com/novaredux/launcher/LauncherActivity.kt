@@ -1580,16 +1580,8 @@ class LauncherActivity :
 
     // Back closes what is open, the topmost first.
     private fun onBack() {
+        if (closeTopmost()) return
         when {
-            // A long-press menu first: it is not focusable, so back reaches
-            // here, and closing the drawer under it left the menu floating
-            // over the home screen.
-            drag.activeItemPopup?.isShowing == true -> drag.activeItemPopup?.dismiss()
-            // A widget's resize frame next: it sits on the page, under
-            // whatever else is open.
-            widgets.activeResizeFrame != null -> widgets.dismissResizeFrame()
-            ::editMode.isInitialized && editMode.isOpen -> editMode.exit()
-            desktopPreviews.isShowing -> desktopPreviews.dismiss()
             ::search.isInitialized && search.isOpen -> search.hide()
             // Feed before drawer: the pane overlays the workspace, so back
             // must close it before it can ever reach the (hidden) drawer.
@@ -1601,6 +1593,23 @@ class LauncherActivity :
             ::tiles.isInitialized && tiles.isShowing -> tiles.showStart()
             else -> Unit
         }
+    }
+
+    // What sits over everything else, closed first if open.
+    private fun closeTopmost(): Boolean {
+        when {
+            // A long-press menu first: it is not focusable, so back reaches
+            // here, and closing the drawer under it left the menu floating
+            // over the home screen.
+            drag.activeItemPopup?.isShowing == true -> drag.activeItemPopup?.dismiss()
+            // A widget's resize frame next: it sits on the page, under
+            // whatever else is open.
+            widgets.activeResizeFrame != null -> widgets.dismissResizeFrame()
+            ::editMode.isInitialized && editMode.isOpen -> editMode.exit()
+            desktopPreviews.isShowing -> desktopPreviews.dismiss()
+            else -> return false
+        }
+        return true
     }
 
     // While one of these shows, its views take every touch, as any app's

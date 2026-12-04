@@ -791,8 +791,13 @@ class FeatureTour {
         check(waitFor { partSize(app.label, "icon") >= icon * GROWN }) {
             "${app.label}'s icon didn't grow: $icon px, now ${partSize(app.label, "icon")}"
         }
-        val bigger = partSize(app.label, "icon")
-        val taller = partSize(app.label, "label")
+        var bigger = 0
+        var taller = 0
+        waitFor {
+            bigger = partSize(app.label, "icon")
+            taller = partSize(app.label, "label")
+            bigger > 0 && taller > 0
+        }
         check(taller >= label * GROWN) { "${app.label}'s label didn't grow: $label px tall, now $taller" }
         shot("elderly-home")
         check(openDrawer()) { "the drawer didn't open" }
