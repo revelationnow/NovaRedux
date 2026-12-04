@@ -14,7 +14,7 @@ Your home pages, dock and drawer stay as they are, hidden while the mode is on, 
 
 ## All apps
 
-Swipe left from Start for every app A to Z, with a letter strip on the edge. A tap opens an app, a touch and hold opens its menu. Swipe right to go back to Start.
+Swipe left from Start, or tap **All apps ›** under the tiles, for every app A to Z, with a letter strip on the edge. A tap opens an app, a touch and hold opens its menu. Swipe right, or press Back, to go back to Start.
 
 ## What it sets aside
 

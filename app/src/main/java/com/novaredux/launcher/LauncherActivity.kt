@@ -681,6 +681,8 @@ class LauncherActivity :
                 // A query typed in the drawer goes first: the full list
                 // comes back, and the next Back closes the drawer.
                 ::drawer.isInitialized && drawer.isExpanded -> if (!drawer.clearQuery()) drawer.hide()
+                // Tile mode's app list (#41): back to Start.
+                ::tiles.isInitialized && tiles.isShowing -> tiles.showStart()
                 else -> Unit
             }
         }

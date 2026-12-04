@@ -1,6 +1,5 @@
 package com.novaredux.launcher.ui.tile
 
-import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -9,7 +8,6 @@ import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -124,9 +122,8 @@ class TileHome(
         apps.tileAppsScroller.attach(apps.tileAppsList, apps.tileAppsBubble)
         apps.tileAppsScroller.sections = { adapter.sections() }
         binding.tilePager.adapter = Pages(listOf(start, apps.root))
-        // Both pages laid out from the start: on the emulator a quick swipe
-        // dragged Start but settled back on it while the list was still to
-        // be made, where a slow one turned.
+        // Both pages laid out from the start, so the list is ready as the
+        // swipe begins.
         binding.tilePager.offscreenPageLimit = 1
         trace()
         ViewCompat.setOnApplyWindowInsetsListener(binding.tileHome) { view, insets ->
@@ -139,8 +136,6 @@ class TileHome(
     }
 
     // With the touch trace on (TouchTrace), how Start turns to the list.
-    // The listener only watches: it takes no touch, so needs no click.
-    @SuppressLint("ClickableViewAccessibility")
     private fun trace() {
         binding.tilePager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageScrollStateChanged(state: Int) =
@@ -148,10 +143,12 @@ class TileHome(
 
             override fun onPageSelected(position: Int) = TouchTrace.log { "tiles: page $position" }
         })
-        start.setOnTouchListener { _, event ->
-            TouchTrace.log { "tiles: start ${MotionEvent.actionToString(event.action)} ${event.x.toInt()}" }
-            false
-        }
+    }
+
+    // Back on the app list: Start again, at its top.
+    fun showStart() {
+        binding.tilePager.setCurrentItem(0, true)
+        start.scrollTo(0, 0)
     }
 
     fun onState(state: LauncherUiState) {

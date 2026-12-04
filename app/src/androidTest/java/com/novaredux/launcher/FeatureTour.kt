@@ -899,56 +899,29 @@ class FeatureTour {
         }
         val widened = device.findObject(By.desc(app.label)).visibleBounds.width()
         shot("tile-wide")
+        // A swipe at a finger's pace. A quick one reaches the slow emulator
+        // as one batch that the pager takes only at the lift, so it settles
+        // back (traced on 4 Dec: dragging, then settling on Start).
         val width = device.displayWidth
         val height = device.displayHeight
-        device.executeShellCommand("setprop log.tag.NovaTouch DEBUG")
-        onLauncher { com.novaredux.launcher.ui.TouchTrace.refresh() }
-        // A fast swipe, once the menu's change has settled.
-        settle()
-        SystemClock.sleep(SETTLE_MS)
-        Log.i(TAG, "tile swipe before: ${tileState()}")
-        device.swipe(width * 4 / 5, height / 2, width / 5, height / 2, FLICK_STEPS)
-        val swiped = device.wait(Until.hasObject(By.res(appId, "tileAppsList")), WAIT_MS)
-        device.executeShellCommand("setprop log.tag.NovaTouch INFO")
-        if (!swiped) {
-            Log.i(TAG, "tile swipe missed: ${tileState()}\n" + device.executeShellCommand("logcat -d -s NovaTouch:D"))
-            // Again, as fast, then slower, then below the tiles: which turns.
-            device.swipe(width * 4 / 5, height / 2, width / 5, height / 2, FLICK_STEPS)
-            val again = device.wait(Until.hasObject(By.res(appId, "tileAppsList")), SHORT_MS)
-            Log.i(TAG, "tile swipe again: $again ${tileState()}\n" + device.executeShellCommand("logcat -d -s NovaTouch:D"))
-            if (!again) device.swipe(width * 4 / 5, height / 2, width / 5, height / 2, SLOW_STEPS)
-            val slow = device.wait(Until.hasObject(By.res(appId, "tileAppsList")), SHORT_MS)
-            Log.i(TAG, "tile swipe slow: $slow ${tileState()}")
-            if (!slow) {
-                device.swipe(width * 4 / 5, height * 9 / 10, width / 5, height * 9 / 10, SLOW_STEPS)
-                val low = device.wait(Until.hasObject(By.res(appId, "tileAppsList")), SHORT_MS)
-                Log.i(TAG, "tile swipe low: $low ${tileState()}")
-            }
-            if (!device.hasObject(By.res(appId, "tileAppsList"))) {
-                device.findObject(By.res(appId, "tileAllApps"))?.click() ?: error("no All apps link")
-                check(device.wait(Until.hasObject(By.res(appId, "tileAppsList")), WAIT_MS)) { "All apps showed no list" }
-            }
-        }
+        device.swipe(width * 4 / 5, height / 2, width / 5, height / 2, SLOW_STEPS)
+        check(device.wait(Until.hasObject(By.res(appId, "tileAppsList")), WAIT_MS)) { "a swipe left showed no app list" }
         settle()
         val names = minimalNames()
         shot("tile-apps")
         check(names.size > MIN_NAMES) { "the app list shows ${names.size} names" }
-        check(swiped) { "a swipe left showed no app list (All apps did)" }
+        device.pressBack()
+        check(waitFor { tilePage() == 0 }) { "Back left the app list up" }
+        device.findObject(By.res(appId, "tileAllApps"))?.click() ?: error("no All apps link under the tiles")
+        check(waitFor { tilePage() == 1 }) { "All apps didn't turn to the list" }
         return "a tile per home item; ${app.label} $medium px wide, $widened once Wide; " +
-            "${names.size} apps a swipe left, from ${names.first()}"
+            "${names.size} apps a swipe left, from ${names.first()}; Back to Start; All apps to the list again"
     }
 
-    private fun tileState(): String {
-        var state = ""
-        onLauncher {
-            val pager = it.findViewById<androidx.viewpager2.widget.ViewPager2>(R.id.tilePager)
-            val start = it.findViewById<android.widget.ScrollView>(R.id.tileStart)
-            val list = pager.getChildAt(0) as? androidx.recyclerview.widget.RecyclerView
-            state = "page ${pager.currentItem}, state ${pager.scrollState}, input ${pager.isUserInputEnabled}, " +
-                "pager children ${list?.childCount}, start ${start?.scrollY}/${start?.canScrollVertically(1)} " +
-                "${start?.height}x${start?.getChildAt(0)?.height}"
-        }
-        return state
+    private fun tilePage(): Int {
+        var page = -1
+        onLauncher { page = it.findViewById<androidx.viewpager2.widget.ViewPager2>(R.id.tilePager).currentItem }
+        return page
     }
 
     private fun minimalNames(): List<String> =
@@ -1544,7 +1517,6 @@ class FeatureTour {
         val HOMES = listOf("workspacePager", "minimalHome", "tileHome")
         const val WIDENED = 1.5f
         const val SLOW_STEPS = 60
-        const val SHORT_MS = 3000L
         const val DALTONIZER_ENABLED = "accessibility_display_daltonizer_enabled"
         const val DALTONIZER = "accessibility_display_daltonizer"
         const val GRAYSCALE_FILTER = "0"
