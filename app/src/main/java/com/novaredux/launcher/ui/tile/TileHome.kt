@@ -92,6 +92,7 @@ class TileHome(
         setOnClickListener { binding.tilePager.setCurrentItem(1, true) }
     }
     private val start = ScrollView(context).apply {
+        id = R.id.tileStart
         isFillViewport = true
         isVerticalScrollBarEnabled = false
         clipToPadding = false

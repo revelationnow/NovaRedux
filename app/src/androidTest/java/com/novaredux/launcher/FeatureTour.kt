@@ -907,14 +907,20 @@ class FeatureTour {
         val swiped = device.wait(Until.hasObject(By.res(appId, "tileAppsList")), WAIT_MS)
         device.executeShellCommand("setprop log.tag.NovaTouch INFO")
         if (!swiped) {
-            var pager = ""
-            onLauncher {
-                val view = it.findViewById<androidx.viewpager2.widget.ViewPager2>(R.id.tilePager)
-                pager = "page ${view.currentItem}, state ${view.scrollState}, input ${view.isUserInputEnabled}"
+            Log.i(TAG, "tile swipe missed: ${tileState()}\n" + device.executeShellCommand("logcat -d -s NovaTouch:D"))
+            // Again, slower, then below the tiles: which, if any, turns.
+            device.swipe(width * 4 / 5, height / 2, width / 5, height / 2, SLOW_STEPS)
+            val slow = device.wait(Until.hasObject(By.res(appId, "tileAppsList")), SHORT_MS)
+            Log.i(TAG, "tile swipe slow: $slow ${tileState()}")
+            if (!slow) {
+                device.swipe(width * 4 / 5, height * 9 / 10, width / 5, height * 9 / 10, SLOW_STEPS)
+                val low = device.wait(Until.hasObject(By.res(appId, "tileAppsList")), SHORT_MS)
+                Log.i(TAG, "tile swipe low: $low ${tileState()}")
             }
-            Log.i(TAG, "tile swipe missed: $pager\n" + device.executeShellCommand("logcat -d -s NovaTouch:D"))
-            device.findObject(By.res(appId, "tileAllApps"))?.click() ?: error("no All apps link")
-            check(device.wait(Until.hasObject(By.res(appId, "tileAppsList")), WAIT_MS)) { "All apps showed no list" }
+            if (!device.hasObject(By.res(appId, "tileAppsList"))) {
+                device.findObject(By.res(appId, "tileAllApps"))?.click() ?: error("no All apps link")
+                check(device.wait(Until.hasObject(By.res(appId, "tileAppsList")), WAIT_MS)) { "All apps showed no list" }
+            }
         }
         settle()
         val names = minimalNames()
@@ -923,6 +929,19 @@ class FeatureTour {
         check(swiped) { "a swipe left showed no app list (All apps did)" }
         return "a tile per home item; ${app.label} $medium px wide, $widened once Wide; " +
             "${names.size} apps a swipe left, from ${names.first()}"
+    }
+
+    private fun tileState(): String {
+        var state = ""
+        onLauncher {
+            val pager = it.findViewById<androidx.viewpager2.widget.ViewPager2>(R.id.tilePager)
+            val start = it.findViewById<android.widget.ScrollView>(R.id.tileStart)
+            val list = pager.getChildAt(0) as? androidx.recyclerview.widget.RecyclerView
+            state = "page ${pager.currentItem}, state ${pager.scrollState}, input ${pager.isUserInputEnabled}, " +
+                "pager children ${list?.childCount}, start ${start?.scrollY}/${start?.canScrollVertically(1)} " +
+                "${start?.height}x${start?.getChildAt(0)?.height}"
+        }
+        return state
     }
 
     private fun minimalNames(): List<String> =
@@ -1517,6 +1536,8 @@ class FeatureTour {
         const val MIN_NAMES = 3
         val HOMES = listOf("workspacePager", "minimalHome", "tileHome")
         const val WIDENED = 1.5f
+        const val SLOW_STEPS = 60
+        const val SHORT_MS = 3000L
         const val DALTONIZER_ENABLED = "accessibility_display_daltonizer_enabled"
         const val DALTONIZER = "accessibility_display_daltonizer"
         const val GRAYSCALE_FILTER = "0"
