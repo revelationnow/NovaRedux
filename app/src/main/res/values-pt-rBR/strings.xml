@@ -1313,16 +1313,16 @@
     <string name="mode_calm_grey_color_summary">Execute uma vez em um computador com depuração USB, ou no celular com Shizuku ou LADB:\n%1$s</string>
     <string name="mode_system_color">Mudar as cores no sistema todo (adb)</string>
     <string name="mode_system_color_summary">Para usuários avançados. Tela cinza coloca a correção de cor do Android em escala de cinza, e o modo daltônico no filtro dele, para o celular inteiro acompanhar; depois volta a ser como era. Precisa de uma permissão dada uma vez por adb.</string>
-    <!-- Elderly mode (modes/elderly, #38). -->
-    <string name="mode_held_by_elderly">Definido pelo modo para idosos, em Modos</string>
-    <string name="mode_elderly">Modo para idosos</string>
-    <string name="mode_elderly_summary">Ícones e nomes maiores, um fundo liso para mais contraste e uma tela inicial que fica no lugar</string>
-    <string name="mode_elderly_dark">Branco no preto</string>
-    <string name="mode_elderly_dark_summary">Nomes claros no preto em vez de escuros no branco</string>
-    <string name="mode_elderly_wallpaper">Manter o plano de fundo</string>
-    <string name="mode_elderly_wallpaper_summary">Mostra o plano de fundo atrás da tela inicial, com sombra sob os nomes</string>
-    <string name="mode_elderly_lock">Travar a tela inicial</string>
-    <string name="mode_elderly_lock_summary">Ícones e widgets não podem ser movidos nem removidos sem querer. Desative para reorganizá-los.</string>
+    <!-- Easy mode (modes/easy, #38). -->
+    <string name="mode_held_by_easy">Definido pelo modo fácil, em Modos</string>
+    <string name="mode_easy">Modo fácil</string>
+    <string name="mode_easy_summary">Ícones e nomes maiores, um fundo liso para mais contraste e uma tela inicial que fica no lugar</string>
+    <string name="mode_easy_dark">Branco no preto</string>
+    <string name="mode_easy_dark_summary">Nomes claros no preto em vez de escuros no branco</string>
+    <string name="mode_easy_wallpaper">Manter o plano de fundo</string>
+    <string name="mode_easy_wallpaper_summary">Mostra o plano de fundo atrás da tela inicial, com sombra sob os nomes</string>
+    <string name="mode_easy_lock">Travar a tela inicial</string>
+    <string name="mode_easy_lock_summary">Ícones e widgets não podem ser movidos nem removidos sem querer. Desative para reorganizá-los.</string>
     <!-- Color blind mode (modes/colorblind, #39). -->
     <string name="mode_color_blind">Modo daltônico</string>
     <string name="mode_color_blind_summary">Leva as cores que você não distingue para outras que distingue, nas telas do NovaRedux</string>

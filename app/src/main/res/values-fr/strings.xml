@@ -1313,16 +1313,16 @@
     <string name="mode_calm_grey_color_summary">Lancez-la une fois depuis un ordinateur avec le débogage USB, ou sur le téléphone avec Shizuku ou LADB :\n%1$s</string>
     <string name="mode_system_color">Changer les couleurs de tout le système (adb)</string>
     <string name="mode_system_color_summary">Pour les utilisateurs avancés. Écran en gris met la correction des couleurs d\'Android en nuances de gris, et le mode daltonien sur son filtre, pour que tout le téléphone suive ; elle revient comme avant ensuite. Nécessite une autorisation accordée une fois par adb.</string>
-    <!-- Elderly mode (modes/elderly, #38). -->
-    <string name="mode_held_by_elderly">Défini par le mode senior, dans Modes</string>
-    <string name="mode_elderly">Mode senior</string>
-    <string name="mode_elderly_summary">Icônes et noms plus grands, un fond uni pour plus de contraste et un écran d\'accueil qui reste en place</string>
-    <string name="mode_elderly_dark">Blanc sur noir</string>
-    <string name="mode_elderly_dark_summary">Noms clairs sur noir au lieu de foncés sur blanc</string>
-    <string name="mode_elderly_wallpaper">Garder le fond d\'écran</string>
-    <string name="mode_elderly_wallpaper_summary">Affiche le fond d\'écran derrière l\'écran d\'accueil, avec une ombre sous les noms</string>
-    <string name="mode_elderly_lock">Verrouiller l\'écran d\'accueil</string>
-    <string name="mode_elderly_lock_summary">Les icônes et widgets ne peuvent pas être déplacés ni retirés par accident. Désactivez-le pour les réorganiser.</string>
+    <!-- Easy mode (modes/easy, #38). -->
+    <string name="mode_held_by_easy">Défini par le mode facile, dans Modes</string>
+    <string name="mode_easy">Mode facile</string>
+    <string name="mode_easy_summary">Icônes et noms plus grands, un fond uni pour plus de contraste et un écran d\'accueil qui reste en place</string>
+    <string name="mode_easy_dark">Blanc sur noir</string>
+    <string name="mode_easy_dark_summary">Noms clairs sur noir au lieu de foncés sur blanc</string>
+    <string name="mode_easy_wallpaper">Garder le fond d\'écran</string>
+    <string name="mode_easy_wallpaper_summary">Affiche le fond d\'écran derrière l\'écran d\'accueil, avec une ombre sous les noms</string>
+    <string name="mode_easy_lock">Verrouiller l\'écran d\'accueil</string>
+    <string name="mode_easy_lock_summary">Les icônes et widgets ne peuvent pas être déplacés ni retirés par accident. Désactivez-le pour les réorganiser.</string>
     <!-- Color blind mode (modes/colorblind, #39). -->
     <string name="mode_color_blind">Mode daltonien</string>
     <string name="mode_color_blind_summary">Déplace les couleurs que vous ne distinguez pas vers d\'autres que vous distinguez, sur les écrans de NovaRedux</string>

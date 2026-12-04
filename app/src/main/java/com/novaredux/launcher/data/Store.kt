@@ -17,7 +17,7 @@ val Context.novaReduxStore by preferencesDataStore(
         StoreRecovery.onCorrupt(failure, StoreFiles.SETTINGS)
         emptyPreferences()
     },
-    produceMigrations = { listOf(SmartFoldersKept, RenamedGroupIcons) }
+    produceMigrations = { listOf(SmartFoldersKept, RenamedGroupIcons, EasyModeKeys) }
 )
 
 object StoreKeys {

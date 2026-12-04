@@ -1336,16 +1336,16 @@
     <string name="mode_calm_grey_color_summary">Выполните её один раз с компьютера с отладкой по USB или на телефоне через Shizuku или LADB:\n%1$s</string>
     <string name="mode_system_color">Менять цвета во всей системе (adb)</string>
     <string name="mode_system_color_summary">Для опытных пользователей. Серый экран включает в коррекции цвета Android оттенки серого, а режим для дальтоников — свой фильтр, чтобы весь телефон следовал за ними; потом всё возвращается как было. Нужно разрешение, выданное один раз через adb.</string>
-    <!-- Elderly mode (modes/elderly, #38). -->
-    <string name="mode_held_by_elderly">Задано режимом для пожилых (раздел «Режимы»)</string>
-    <string name="mode_elderly">Режим для пожилых</string>
-    <string name="mode_elderly_summary">Крупные значки и подписи, однотонный фон для контраста и главный экран, который остаётся на месте</string>
-    <string name="mode_elderly_dark">Белым по чёрному</string>
-    <string name="mode_elderly_dark_summary">Светлые подписи на чёрном вместо тёмных на белом</string>
-    <string name="mode_elderly_wallpaper">Оставить обои</string>
-    <string name="mode_elderly_wallpaper_summary">Показывает обои за главным экраном, с тенью под подписями</string>
-    <string name="mode_elderly_lock">Заблокировать главный экран</string>
-    <string name="mode_elderly_lock_summary">Значки и виджеты нельзя случайно сдвинуть или удалить. Выключите, чтобы переставить их.</string>
+    <!-- Easy mode (modes/easy, #38). -->
+    <string name="mode_held_by_easy">Задано простым режимом (раздел «Режимы»)</string>
+    <string name="mode_easy">Простой режим</string>
+    <string name="mode_easy_summary">Крупные значки и подписи, однотонный фон для контраста и главный экран, который остаётся на месте</string>
+    <string name="mode_easy_dark">Белым по чёрному</string>
+    <string name="mode_easy_dark_summary">Светлые подписи на чёрном вместо тёмных на белом</string>
+    <string name="mode_easy_wallpaper">Оставить обои</string>
+    <string name="mode_easy_wallpaper_summary">Показывает обои за главным экраном, с тенью под подписями</string>
+    <string name="mode_easy_lock">Заблокировать главный экран</string>
+    <string name="mode_easy_lock_summary">Значки и виджеты нельзя случайно сдвинуть или удалить. Выключите, чтобы переставить их.</string>
     <!-- Color blind mode (modes/colorblind, #39). -->
     <string name="mode_color_blind">Режим для дальтоников</string>
     <string name="mode_color_blind_summary">Сдвигает цвета, которые вы не различаете, к тем, что различаете, на экранах NovaRedux</string>

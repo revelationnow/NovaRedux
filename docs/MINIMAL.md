@@ -20,5 +20,5 @@ While it is on, the dock, the home screen's search bar, the page dots and the fe
 
 ## With other modes
 
-- Elderly mode and E-ink mode's plain screens show behind the list, with names in their colour.
+- Easy mode and E-ink mode's plain screens show behind the list, with names in their colour.
 - Calm mode's chosen apps and pause before apps apply to the list as they do to the drawer.

@@ -159,7 +159,7 @@ class FeatureTour {
             "calm-chosen" to ::calmChosenApps,
             "calm-greyscale" to ::calmGreyscale,
             "calm-color" to ::calmColorCorrection,
-            "elderly" to ::elderly,
+            "easy" to ::easy,
             "color-blind" to ::colorBlind,
             "minimal" to ::minimal,
             "tiles" to ::tiles,
@@ -776,18 +776,18 @@ class FeatureTour {
         }
     }
 
-    // Elderly mode (#38): home's icons and labels bigger, on a plain white
+    // Easy mode (#38): home's icons and labels bigger, on a plain white
     // screen with black labels; the drawer four across. Measured on an icon
     // and its label as the mode goes on, photographed for the rest.
-    private fun elderly(): String {
+    private fun easy(): String {
         val app = app(*SETTINGS)
         layout(listOf(appItem(app, 0, ROW), appItem(app(*CLOCKS), 1, ROW)))
         showHome()
         val icon = partSize(app.label, "icon")
         val label = partSize(app.label, "label")
         check(icon > 0 && label > 0) { "${app.label} isn't on the home screen" }
-        shot("elderly-before")
-        setPrefs { it[booleanPreferencesKey(Pref.modeElderly.key.name)] = true }
+        shot("easy-before")
+        setPrefs { it[booleanPreferencesKey(Pref.modeEasy.key.name)] = true }
         check(waitFor { partSize(app.label, "icon") >= icon * GROWN }) {
             "${app.label}'s icon didn't grow: $icon px, now ${partSize(app.label, "icon")}"
         }
@@ -799,9 +799,9 @@ class FeatureTour {
             bigger > 0 && taller > 0
         }
         check(taller >= label * GROWN) { "${app.label}'s label didn't grow: $label px tall, now $taller" }
-        shot("elderly-home")
+        shot("easy-home")
         check(openDrawer()) { "the drawer didn't open" }
-        shot("elderly-drawer")
+        shot("easy-drawer")
         return "${app.label}'s icon $icon px wide, $bigger with the mode; its label $label px tall, $taller; " +
             "plain screen and drawer photographed"
     }

@@ -29,7 +29,7 @@ internal object ModesSection {
         SettingsSection(
             R.string.settings_section_modes,
             calm(context, viewModel, showStored) + grey(context, viewModel) + chosen(context, viewModel) +
-                pause(context, viewModel) + eink(viewModel) + ElderlyModeRows.rows(viewModel) +
+                pause(context, viewModel) + eink(viewModel) + EasyModeRows.rows(viewModel) +
                 ColorBlindModeRows.rows(context, viewModel, pickChoice) + MinimalModeRows.rows(viewModel) +
                 TileModeRows.rows(viewModel) + advanced(context, viewModel)
         )

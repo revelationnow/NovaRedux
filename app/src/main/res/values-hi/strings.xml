@@ -1290,16 +1290,16 @@
     <string name="mode_calm_grey_color_summary">इसे USB डीबगिंग वाले कंप्यूटर से, या फ़ोन पर Shizuku या LADB से एक बार चलाएं:\n%1$s</string>
     <string name="mode_system_color">पूरे सिस्टम के रंग बदलें (adb)</string>
     <string name="mode_system_color_summary">अनुभवी उपयोगकर्ताओं के लिए. धूसर स्क्रीन Android के रंग सुधार को ग्रेस्केल पर, और रंग-अंधता मोड उसे अपने फ़िल्टर पर कर देता है, ताकि पूरा फ़ोन भी वैसा ही दिखे; बाद में यह पहले जैसा हो जाता है. इसके लिए adb से एक बार दी गई अनुमति चाहिए.</string>
-    <!-- Elderly mode (modes/elderly, #38). -->
-    <string name="mode_held_by_elderly">‘मोड’ में बुज़ुर्ग मोड ने सेट किया है</string>
-    <string name="mode_elderly">बुज़ुर्ग मोड</string>
-    <string name="mode_elderly_summary">बड़े आइकन और नाम, ज़्यादा कंट्रास्ट के लिए सादा बैकग्राउंड, और अपनी जगह बनी रहने वाली होम स्क्रीन</string>
-    <string name="mode_elderly_dark">काले पर सफ़ेद</string>
-    <string name="mode_elderly_dark_summary">सफ़ेद पर गहरे नामों की जगह काले पर हल्के नाम</string>
-    <string name="mode_elderly_wallpaper">वॉलपेपर रखें</string>
-    <string name="mode_elderly_wallpaper_summary">होम स्क्रीन के पीछे वॉलपेपर दिखाता है, नामों के नीचे छाया के साथ</string>
-    <string name="mode_elderly_lock">होम स्क्रीन लॉक करें</string>
-    <string name="mode_elderly_lock_summary">आइकन और विजेट गलती से हिलाए या हटाए नहीं जा सकते. इन्हें फिर से जमाने के लिए इसे बंद करें.</string>
+    <!-- Easy mode (modes/easy, #38). -->
+    <string name="mode_held_by_easy">‘मोड’ में आसान मोड ने सेट किया है</string>
+    <string name="mode_easy">आसान मोड</string>
+    <string name="mode_easy_summary">बड़े आइकन और नाम, ज़्यादा कंट्रास्ट के लिए सादा बैकग्राउंड, और अपनी जगह बनी रहने वाली होम स्क्रीन</string>
+    <string name="mode_easy_dark">काले पर सफ़ेद</string>
+    <string name="mode_easy_dark_summary">सफ़ेद पर गहरे नामों की जगह काले पर हल्के नाम</string>
+    <string name="mode_easy_wallpaper">वॉलपेपर रखें</string>
+    <string name="mode_easy_wallpaper_summary">होम स्क्रीन के पीछे वॉलपेपर दिखाता है, नामों के नीचे छाया के साथ</string>
+    <string name="mode_easy_lock">होम स्क्रीन लॉक करें</string>
+    <string name="mode_easy_lock_summary">आइकन और विजेट गलती से हिलाए या हटाए नहीं जा सकते. इन्हें फिर से जमाने के लिए इसे बंद करें.</string>
     <!-- Color blind mode (modes/colorblind, #39). -->
     <string name="mode_color_blind">रंग-अंधता मोड</string>
     <string name="mode_color_blind_summary">NovaRedux की स्क्रीन पर, जिन रंगों में आप फ़र्क नहीं कर पाते उन्हें ऐसे रंगों की ओर ले जाता है जिनमें आप फ़र्क कर पाते हैं</string>

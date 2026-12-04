@@ -13,13 +13,13 @@ data class MorePrefs(
     // Android's own color correction, so the whole phone follows, once
     // WRITE_SECURE_SETTINGS has been granted over adb.
     val modeSystemColor: Boolean = false,
-    // Elderly mode (#38): bigger, clearer and steadier; white on black
+    // Easy mode (#38): bigger, clearer and steadier; white on black
     // instead of black on white; the wallpaper kept (labels shadowed)
     // instead of a plain screen; the home screen locked unless turned off.
-    val modeElderly: Boolean = false,
-    val modeElderlyDark: Boolean = false,
-    val modeElderlyWallpaper: Boolean = false,
-    val modeElderlyLock: Boolean = true,
+    val modeEasy: Boolean = false,
+    val modeEasyDark: Boolean = false,
+    val modeEasyWallpaper: Boolean = false,
+    val modeEasyLock: Boolean = true,
     // Color blind mode (#39) and its filter, as Android's color correction
     // numbers them: 12 red-green (deuteranomaly), 11 green-red
     // (protanomaly), 13 blue-yellow (tritanomaly).

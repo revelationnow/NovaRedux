@@ -1,6 +1,6 @@
-# Elderly mode
+# Easy mode
 
-Elderly mode (#38) makes NovaRedux easier to see and to use: bigger icons and labels, a plain background for contrast, and a home screen that stays put. Turn it on in **Settings › Modes › Elderly mode**. Like the other modes, it lays its values over your own settings and never changes them, so turning it off brings everything back as it was.
+Easy mode (#38) makes NovaRedux easier to see and to use: bigger icons and labels, a plain background for contrast, and a home screen that stays put. Turn it on in **Settings › Modes › Easy mode**. Like the other modes, it lays its values over your own settings and never changes them, so turning it off brings everything back as it was.
 
 ## What it changes
 
@@ -10,7 +10,7 @@ Elderly mode (#38) makes NovaRedux easier to see and to use: bigger icons and la
   - **Keep the wallpaper** keeps your wallpaper and the theme, and gives labels a shadow instead.
 - **Steadier**: **Lock the home screen** (on unless you turn it off) keeps icons and widgets from being moved or removed by accident. Turn it off to rearrange them, then on again.
 
-The home screen's grid isn't changed, so nothing on it moves or goes missing. Rows in Settings that the mode holds show "Set by Elderly mode" and can't be changed while it is on.
+The home screen's grid isn't changed, so nothing on it moves or goes missing. Rows in Settings that the mode holds show "Set by Easy mode" and can't be changed while it is on.
 
 ## With other modes
 

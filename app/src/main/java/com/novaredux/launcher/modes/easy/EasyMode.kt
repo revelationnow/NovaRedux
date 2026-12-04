@@ -1,4 +1,4 @@
-package com.novaredux.launcher.modes.elderly
+package com.novaredux.launcher.modes.easy
 
 import com.novaredux.launcher.R
 import com.novaredux.launcher.data.LauncherPrefs
@@ -11,18 +11,18 @@ import com.novaredux.launcher.ui.NavBarButtons
 import com.novaredux.launcher.ui.StatusBarIcons
 import com.novaredux.launcher.ui.theme.ThemeMode
 
-// Elderly mode (#38): NovaRedux easier to see and to use. Icons a third
+// Easy mode (#38): NovaRedux easier to see and to use. Icons a third
 // bigger everywhere, labels at their largest and allowed two lines, the
 // biggest badges, page dots that stay, a drawer four across; a plain screen
 // with black labels on white (or the reverse) for contrast, unless the
 // wallpaper is kept, when labels get shadows; and the home screen locked
 // against moves by accident, unless that option is off. The home grid stays
 // as it is, so nothing on the home screen moves or goes missing.
-object ElderlyMode : Mode {
+object EasyMode : Mode {
 
-    override fun on(prefs: LauncherPrefs): Boolean = prefs.more.modeElderly
+    override fun on(prefs: LauncherPrefs): Boolean = prefs.more.modeEasy
 
-    override val reason: Int = R.string.mode_held_by_elderly
+    override val reason: Int = R.string.mode_held_by_easy
 
     override val holds: List<Hold> = listOf(
         Hold(R.string.icon_size) { it.copy(iconScale = bigger(it.iconScale)) },
@@ -32,7 +32,7 @@ object ElderlyMode : Mode {
         // The largest size everywhere, the dock's, drawer's and folders' own
         // sizes set aside, and two lines where a name needs them.
         Hold(R.string.label_size, R.string.label_single_line, R.string.label_shadow) {
-            val shadow = it.more.modeElderlyWallpaper
+            val shadow = it.more.modeEasyWallpaper
             it.copy(
                 labelSize = LABEL_SIZE,
                 labelSingleLine = false,
@@ -51,11 +51,11 @@ object ElderlyMode : Mode {
             it.copy(drawerColumns = columns)
         },
         Hold(R.string.drawer_bg_opacity) { it.copy(drawerBgOpacity = 1f) },
-        Hold(R.string.desktop_locked, applies = { it.more.modeElderlyLock }) { it.copy(desktopLocked = true) },
+        Hold(R.string.desktop_locked, applies = { it.more.modeEasyLock }) { it.copy(desktopLocked = true) },
         // The plain screen's colours: the theme to match, labels and dots in
         // the look's colour, and the bars' icons dark over white.
         Hold(R.string.theme_mode, applies = ::plain) {
-            it.copy(themeMode = if (it.more.modeElderlyDark) ThemeMode.DARK else ThemeMode.LIGHT)
+            it.copy(themeMode = if (it.more.modeEasyDark) ThemeMode.DARK else ThemeMode.LIGHT)
         },
         Hold(R.string.label_color, applies = ::plain) { it.copy(labelColor = "") },
         Hold(R.string.page_indicator_color, applies = ::plain) { it.copy(pageIndicatorColor = "") },
@@ -69,11 +69,11 @@ object ElderlyMode : Mode {
 
     override fun look(prefs: LauncherPrefs): WindowLook? {
         if (!plain(prefs)) return null
-        val dark = prefs.more.modeElderlyDark
+        val dark = prefs.more.modeEasyDark
         return WindowLook(background = if (dark) BLACK else WHITE, onHome = if (dark) WHITE else BLACK)
     }
 
-    private fun plain(prefs: LauncherPrefs): Boolean = !prefs.more.modeElderlyWallpaper
+    private fun plain(prefs: LauncherPrefs): Boolean = !prefs.more.modeEasyWallpaper
 
     // A third bigger, and at least that, within the icon size's range.
     fun bigger(scale: Float): Float = (scale * ICONS).coerceIn(ICONS, ICONS_MAX)
