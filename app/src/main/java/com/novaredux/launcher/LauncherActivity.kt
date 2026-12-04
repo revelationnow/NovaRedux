@@ -663,29 +663,7 @@ class LauncherActivity :
         // Without this, back falls through to the system's task-root handling,
         // which re-delivers a home intent - a full onNewIntent reset just to
         // close the drawer. A launcher always consumes back itself.
-        onBackPressedDispatcher.addCallback(this) {
-            when {
-                // A long-press menu first: it is not focusable, so back
-                // reaches here, and closing the drawer under it left the
-                // menu floating over the home screen.
-                drag.activeItemPopup?.isShowing == true -> drag.activeItemPopup?.dismiss()
-                // A widget's resize frame next: it sits on the page, under
-                // whatever else is open.
-                widgets.activeResizeFrame != null -> widgets.dismissResizeFrame()
-                ::editMode.isInitialized && editMode.isOpen -> editMode.exit()
-                desktopPreviews.isShowing -> desktopPreviews.dismiss()
-                ::search.isInitialized && search.isOpen -> search.hide()
-                // Feed before drawer: the pane overlays the workspace, so back
-                // must close it before it can ever reach the (hidden) drawer.
-                ::feed.isInitialized && feed.isOpen -> feed.close()
-                // A query typed in the drawer goes first: the full list
-                // comes back, and the next Back closes the drawer.
-                ::drawer.isInitialized && drawer.isExpanded -> if (!drawer.clearQuery()) drawer.hide()
-                // Tile mode's app list (#41): back to Start.
-                ::tiles.isInitialized && tiles.isShowing -> tiles.showStart()
-                else -> Unit
-            }
-        }
+        onBackPressedDispatcher.addCallback(this) { onBack() }
 
         setupWorkspace()
         setupDrawer()
@@ -1598,6 +1576,31 @@ class LauncherActivity :
             null
         }
         com.novaredux.launcher.ui.WallpaperOffsets.send(this, token, offset, step)
+    }
+
+    // Back closes what is open, the topmost first.
+    private fun onBack() {
+        when {
+            // A long-press menu first: it is not focusable, so back reaches
+            // here, and closing the drawer under it left the menu floating
+            // over the home screen.
+            drag.activeItemPopup?.isShowing == true -> drag.activeItemPopup?.dismiss()
+            // A widget's resize frame next: it sits on the page, under
+            // whatever else is open.
+            widgets.activeResizeFrame != null -> widgets.dismissResizeFrame()
+            ::editMode.isInitialized && editMode.isOpen -> editMode.exit()
+            desktopPreviews.isShowing -> desktopPreviews.dismiss()
+            ::search.isInitialized && search.isOpen -> search.hide()
+            // Feed before drawer: the pane overlays the workspace, so back
+            // must close it before it can ever reach the (hidden) drawer.
+            ::feed.isInitialized && feed.isOpen -> feed.close()
+            // A query typed in the drawer goes first: the full list comes
+            // back, and the next Back closes the drawer.
+            ::drawer.isInitialized && drawer.isExpanded -> if (!drawer.clearQuery()) drawer.hide()
+            // Tile mode's app list (#41): back to Start.
+            ::tiles.isInitialized && tiles.isShowing -> tiles.showStart()
+            else -> Unit
+        }
     }
 
     // While one of these shows, its views take every touch, as any app's

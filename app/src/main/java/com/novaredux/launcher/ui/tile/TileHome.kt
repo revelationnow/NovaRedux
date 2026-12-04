@@ -1,7 +1,5 @@
 package com.novaredux.launcher.ui.tile
 
-import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -16,8 +14,6 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.content.ContextCompat
-import androidx.core.graphics.createBitmap
-import androidx.core.graphics.get
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isInvisible
@@ -110,7 +106,7 @@ class TileHome(
         viewModel.appCatalog(), { icon, _ -> icon }, host::launch, host::appMenu
     )
     private val collator = Collator.getInstance().apply { strength = Collator.PRIMARY }
-    private val appColors = mutableMapOf<String, Int>()
+    private val colors = TileColors()
     private var shown: Any? = null
     private var shownApps: List<LaunchableApp>? = null
 
@@ -125,7 +121,13 @@ class TileHome(
         // Both pages laid out from the start, so the list is ready as the
         // swipe begins.
         binding.tilePager.offscreenPageLimit = 1
-        trace()
+        // With the touch trace on (TouchTrace), how Start turns to the list.
+        binding.tilePager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageScrollStateChanged(state: Int) =
+                TouchTrace.log { "tiles: pager state $state on page ${binding.tilePager.currentItem}" }
+
+            override fun onPageSelected(position: Int) = TouchTrace.log { "tiles: page $position" }
+        })
         ViewCompat.setOnApplyWindowInsetsListener(binding.tileHome) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             view.updatePadding(left = bars.left, top = bars.top, right = bars.right)
@@ -133,16 +135,6 @@ class TileHome(
             apps.tileAppsList.updatePadding(bottom = bars.bottom)
             insets
         }
-    }
-
-    // With the touch trace on (TouchTrace), how Start turns to the list.
-    private fun trace() {
-        binding.tilePager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-            override fun onPageScrollStateChanged(state: Int) =
-                TouchTrace.log { "tiles: pager state $state on page ${binding.tilePager.currentItem}" }
-
-            override fun onPageSelected(position: Int) = TouchTrace.log { "tiles: page $position" }
-        })
     }
 
     // Back on the app list: Start again, at its top.
@@ -204,7 +196,7 @@ class TileHome(
         val icon = ImageView(context)
         fun paint(drawable: Drawable?) {
             icon.setImageDrawable(drawable)
-            val color = if (look.ownColors && drawable != null) appColor(item.id, drawable) else look.accent
+            val color = if (look.ownColors && drawable != null) colors.of(item.id, drawable) else look.accent
             frame.background = GradientDrawable().apply {
                 setColor(color)
                 cornerRadius = CORNER_DP * density
@@ -286,36 +278,6 @@ class TileHome(
         }.show()
     }
 
-    // The icon's own colour: its pixels averaged, darkened if need be so
-    // white reads on it.
-    private fun appColor(key: String, icon: Drawable): Int = appColors.getOrPut(key) {
-        val bitmap = createBitmap(SAMPLE, SAMPLE, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        icon.copyBounds().let { bounds ->
-            icon.setBounds(0, 0, SAMPLE, SAMPLE)
-            icon.draw(canvas)
-            icon.bounds = bounds
-        }
-        var red = 0L
-        var green = 0L
-        var blue = 0L
-        var count = 0
-        for (x in 0 until SAMPLE) for (y in 0 until SAMPLE) {
-            val pixel = bitmap[x, y]
-            if (Color.alpha(pixel) < OPAQUE) continue
-            red += Color.red(pixel)
-            green += Color.green(pixel)
-            blue += Color.blue(pixel)
-            count++
-        }
-        bitmap.recycle()
-        if (count == 0) return@getOrPut Color.DKGRAY
-        val hsv = FloatArray(HSV)
-        Color.RGBToHSV((red / count).toInt(), (green / count).toInt(), (blue / count).toInt(), hsv)
-        hsv[VALUE] = hsv[VALUE].coerceAtMost(MAX_VALUE)
-        Color.HSVToColor(hsv)
-    }
-
     // Start and the app list, the two pages.
     private class Pages(private val pages: List<View>) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         override fun getItemCount() = pages.size
@@ -343,11 +305,6 @@ class TileHome(
         const val NEWS_SP = 14f
         const val NEWS_LINES = 3
         const val MORE = 99
-        const val SAMPLE = 16
-        const val OPAQUE = 200
-        const val MAX_VALUE = 0.7f
-        const val HSV = 3
-        const val VALUE = 2
         const val ALL_APPS_SP = 16f
         const val TOUCH_DP = 48
         const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
