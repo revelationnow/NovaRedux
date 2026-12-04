@@ -2318,7 +2318,7 @@ object SettingsCatalogue {
             }
         ),
         // Modes (#26): E-ink mode, and its options.
-        ModesSection.section(context, viewModel) { actions.showStoredSwitches() }
+        ModesSection.section(context, viewModel, actions.pickChoice) { actions.showStoredSwitches() }
     )
     }
 

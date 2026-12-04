@@ -1312,7 +1312,7 @@
     <string name="mode_calm_grey_color">Copiar el comando adb</string>
     <string name="mode_calm_grey_color_summary">Ejecútalo una vez desde una computadora con depuración USB, o en el teléfono con Shizuku o LADB:\n%1$s</string>
     <string name="mode_system_color">Cambiar colores en todo el sistema (adb)</string>
-    <string name="mode_system_color_summary">Para usuarios avanzados. Pantalla en gris pone la corrección de color de Android en escala de grises, así todo el teléfono se ve gris, y después la devuelve a como estaba. Necesita un permiso que se da una vez por adb.</string>
+    <string name="mode_system_color_summary">Para usuarios avanzados. Pantalla en gris pone la corrección de color de Android en escala de grises, y el modo daltónico en su filtro, para que todo el teléfono lo siga; después vuelve a como estaba. Necesita un permiso que se da una vez por adb.</string>
     <!-- Elderly mode (modes/elderly, #38). -->
     <string name="mode_held_by_elderly">Lo fija el modo para mayores, en Modos</string>
     <string name="mode_elderly">Modo para mayores</string>
@@ -1323,4 +1323,11 @@
     <string name="mode_elderly_wallpaper_summary">Muestra el fondo de pantalla detrás de la pantalla de inicio, con sombra bajo los nombres</string>
     <string name="mode_elderly_lock">Bloquear la pantalla de inicio</string>
     <string name="mode_elderly_lock_summary">Los iconos y widgets no se mueven ni se quitan por accidente. Desactívalo para reorganizarlos.</string>
+    <!-- Color blind mode (modes/colorblind, #39). -->
+    <string name="mode_color_blind">Modo daltónico</string>
+    <string name="mode_color_blind_summary">Acerca los colores que no distingues a otros que sí, en las pantallas de NovaRedux</string>
+    <string name="mode_color_blind_filter">Filtro de color</string>
+    <string name="mode_color_blind_deutan">Rojo-verde (deuteranomalía)</string>
+    <string name="mode_color_blind_protan">Verde-rojo (protanomalía)</string>
+    <string name="mode_color_blind_tritan">Azul-amarillo (tritanomalía)</string>
 </resources>

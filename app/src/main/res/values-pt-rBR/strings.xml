@@ -1312,7 +1312,7 @@
     <string name="mode_calm_grey_color">Copiar o comando adb</string>
     <string name="mode_calm_grey_color_summary">Execute uma vez em um computador com depuração USB, ou no celular com Shizuku ou LADB:\n%1$s</string>
     <string name="mode_system_color">Mudar as cores no sistema todo (adb)</string>
-    <string name="mode_system_color_summary">Para usuários avançados. Tela cinza coloca a correção de cor do Android em escala de cinza, para o celular inteiro ficar cinza, e depois a volta a como era. Precisa de uma permissão dada uma vez por adb.</string>
+    <string name="mode_system_color_summary">Para usuários avançados. Tela cinza coloca a correção de cor do Android em escala de cinza, e o modo daltônico no filtro dele, para o celular inteiro acompanhar; depois volta a ser como era. Precisa de uma permissão dada uma vez por adb.</string>
     <!-- Elderly mode (modes/elderly, #38). -->
     <string name="mode_held_by_elderly">Definido pelo modo para idosos, em Modos</string>
     <string name="mode_elderly">Modo para idosos</string>
@@ -1323,4 +1323,11 @@
     <string name="mode_elderly_wallpaper_summary">Mostra o plano de fundo atrás da tela inicial, com sombra sob os nomes</string>
     <string name="mode_elderly_lock">Travar a tela inicial</string>
     <string name="mode_elderly_lock_summary">Ícones e widgets não podem ser movidos nem removidos sem querer. Desative para reorganizá-los.</string>
+    <!-- Color blind mode (modes/colorblind, #39). -->
+    <string name="mode_color_blind">Modo daltônico</string>
+    <string name="mode_color_blind_summary">Leva as cores que você não distingue para outras que distingue, nas telas do NovaRedux</string>
+    <string name="mode_color_blind_filter">Filtro de cor</string>
+    <string name="mode_color_blind_deutan">Vermelho-verde (deuteranomalia)</string>
+    <string name="mode_color_blind_protan">Verde-vermelho (protanomalia)</string>
+    <string name="mode_color_blind_tritan">Azul-amarelo (tritanomalia)</string>
 </resources>

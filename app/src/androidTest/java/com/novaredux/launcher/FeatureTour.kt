@@ -159,6 +159,7 @@ class FeatureTour {
             "calm-greyscale" to ::calmGreyscale,
             "calm-color" to ::calmColorCorrection,
             "elderly" to ::elderly,
+            "color-blind" to ::colorBlind,
             "eink" to ::einkCalmNames,
             "eink-off" to ::einkOff,
             "eink-drawer" to ::einkDrawer,
@@ -797,6 +798,55 @@ class FeatureTour {
             "plain screen and drawer photographed"
     }
 
+    // Color blind mode (#39): NovaRedux's windows filtered; with Advanced's
+    // switch and the permission, Android's color correction set to the
+    // mode's filter too, Grey screen's Grayscale winning while both are on,
+    // and color correction back off after.
+    private fun colorBlind(): String {
+        val before = secure(DALTONIZER_ENABLED) to secure(DALTONIZER)
+        device.executeShellCommand("settings put secure $DALTONIZER_ENABLED 0")
+        device.executeShellCommand("pm grant $appId $WRITE_SECURE_SETTINGS")
+        try {
+            setPrefs {
+                it[booleanPreferencesKey(Pref.modeColorBlind.key.name)] = true
+                it[intPreferencesKey(Pref.modeColorBlindFilter.key.name)] = TRITANOMALY.toInt()
+            }
+            showHome()
+            var filtered = false
+            onLauncher { filtered = it.window.decorView.getTag(R.id.tag_mode_filter) == true }
+            check(filtered) { "home has no filter" }
+            shot("color-blind")
+            SystemClock.sleep(SETTLE_MS)
+            check(secure(DALTONIZER_ENABLED) == "0") { "color correction changed without Advanced's switch" }
+            setPrefs { it[booleanPreferencesKey(Pref.modeSystemColor.key.name)] = true }
+            check(waitFor { secure(DALTONIZER_ENABLED) == "1" && secure(DALTONIZER) == TRITANOMALY }) {
+                "color correction isn't the mode's filter: ${secure(DALTONIZER_ENABLED)}/${secure(DALTONIZER)}"
+            }
+            setPrefs {
+                it[booleanPreferencesKey(Pref.modeCalm.key.name)] = true
+                it[booleanPreferencesKey(Pref.modeCalmGrey.key.name)] = true
+            }
+            check(waitFor { secure(DALTONIZER) == GRAYSCALE_FILTER }) { "Grey screen didn't win" }
+            setPrefs {
+                it[booleanPreferencesKey(Pref.modeCalm.key.name)] = false
+                it[booleanPreferencesKey(Pref.modeColorBlind.key.name)] = false
+            }
+            check(waitFor { secure(DALTONIZER_ENABLED) == "0" }) { "color correction didn't go back off" }
+            return "home filtered; with Advanced's switch, color correction Blue-yellow, Grayscale with Grey " +
+                "screen on as well, off again after"
+        } finally {
+            setPrefs {
+                it[booleanPreferencesKey(Pref.modeColorBlind.key.name)] = false
+                it[booleanPreferencesKey(Pref.modeSystemColor.key.name)] = false
+                it[booleanPreferencesKey(Pref.modeCalm.key.name)] = false
+            }
+            SystemClock.sleep(SETTLE_MS)
+            putSecure(DALTONIZER_ENABLED, before.first)
+            putSecure(DALTONIZER, before.second)
+            device.executeShellCommand("pm revoke $appId $WRITE_SECURE_SETTINGS")
+        }
+    }
+
     // An icon's or label's size on the home screen (width for the icon,
     // height for the label), or 0 if it isn't there.
     private fun partSize(label: String, part: String): Int {
@@ -1377,6 +1427,7 @@ class FeatureTour {
         const val GRAYSCALE_FILTER = "0"
         const val PROTANOMALY = "11"
         const val DEUTERANOMALY = "12"
+        const val TRITANOMALY = "13"
         // Condition.STATE_TRUE and STATE_FALSE, as the rule states read.
         const val STATE_ON = 1
         const val STATE_OFF = 0

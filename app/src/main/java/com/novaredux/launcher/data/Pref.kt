@@ -123,6 +123,9 @@ class ChoicePref<E : Enum<E>> internal constructor(
 // LauncherPreferences.set all follow from the two. The key strings are the
 // stored format: renaming one orphans what users have saved under it.
 object Pref {
+    // Android's color correction filters (modes/ColorCorrection).
+    private const val COLOR_FILTER_FIRST = 11
+    private const val COLOR_FILTER_LAST = 13
     private const val ICON_SCALE_MIN = 0.7f
     private const val ICON_SCALE_MAX = 2f
     private const val BADGE_SCALE_MIN = 0.6f
@@ -417,6 +420,8 @@ object Pref {
     val modeElderlyDark = bool("mode_elderly_dark")
     val modeElderlyWallpaper = bool("mode_elderly_wallpaper")
     val modeElderlyLock = bool("mode_elderly_lock")
+    val modeColorBlind = bool("mode_color_blind")
+    val modeColorBlindFilter = int("mode_color_blind_filter", COLOR_FILTER_FIRST..COLOR_FILTER_LAST)
 
     private val byField: Map<String, PrefSpec<*>> = specs.associateBy { it.field }
 

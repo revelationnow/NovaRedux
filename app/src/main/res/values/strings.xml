@@ -1379,7 +1379,7 @@
     <string name="mode_calm_grey_color">Copy the adb command</string>
     <string name="mode_calm_grey_color_summary">Run it once from a computer with USB debugging, or on the phone with Shizuku or LADB:\n%1$s</string>
     <string name="mode_system_color">Change colors system-wide (adb)</string>
-    <string name="mode_system_color_summary">For power users. Grey screen sets Android\'s own Color correction to Grayscale, so the whole phone goes grey, and puts it back after. Needs a permission given once over adb.</string>
+    <string name="mode_system_color_summary">For power users. Grey screen sets Android\'s own Color correction to Grayscale, and Color blind mode to its filter, so the whole phone follows; it goes back as it was after. Needs a permission given once over adb.</string>
     <!-- Elderly mode (modes/elderly, #38). -->
     <string name="mode_held_by_elderly">Set by Elderly mode, in Modes</string>
     <string name="mode_elderly">Elderly mode</string>
@@ -1390,4 +1390,11 @@
     <string name="mode_elderly_wallpaper_summary">Shows the wallpaper behind the home screen, with shadows under the labels</string>
     <string name="mode_elderly_lock">Lock the home screen</string>
     <string name="mode_elderly_lock_summary">Icons and widgets can\'t be moved or removed by accident. Turn it off to rearrange them.</string>
+    <!-- Color blind mode (modes/colorblind, #39). -->
+    <string name="mode_color_blind">Color blind mode</string>
+    <string name="mode_color_blind_summary">Shifts the colors you can\'t tell apart toward ones you can, on NovaRedux\'s screens</string>
+    <string name="mode_color_blind_filter">Color filter</string>
+    <string name="mode_color_blind_deutan">Red-green (deuteranomaly)</string>
+    <string name="mode_color_blind_protan">Green-red (protanomaly)</string>
+    <string name="mode_color_blind_tritan">Blue-yellow (tritanomaly)</string>
 </resources>

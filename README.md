@@ -38,11 +38,11 @@ Legend: ✅ done · 🟡 partial · ❌ missing · ❔ needs a check on a device
 | Status | Features |
 | --- | --- |
 | ✅ Done | 178 |
-| 🟡 Partial | 6 |
+| 🟡 Partial | 7 |
 | ❌ Missing | 0 |
 | ❔ Needs a check on a device | 0 |
 | ⛔ Won't do | 2 |
-| **Total** | **186** |
+| **Total** | **187** |
 
 <details>
 <summary><b>Home screen</b> · 23 features · ✅ 23</summary>
@@ -302,7 +302,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing · ❔ needs a check on a device
 </details>
 
 <details>
-<summary><b>Beyond Nova</b> · 26 features · ✅ 23 · 🟡 3</summary>
+<summary><b>Beyond Nova</b> · 27 features · ✅ 23 · 🟡 4</summary>
 
 | Status | Feature | Since | Prime | Priority | What Nova did | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -332,6 +332,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing · ❔ needs a check on a device
 | 🟡 | E-ink mode |  |  | P2 | The plain look of inkOS and the e-paper launchers | #26, #27. In Settings, Modes, off by default; the first run offers it once on a device from an e-paper maker (Onyx Boox, Mudita, Bigme, Meebook, Boyue). While it is on it holds the settings that smear or dither on e-paper (animations, scroll and page effects, see-through surfaces, blur and shadows, the wallpaper's motion) and gives them back when it goes off (ModeLayer, EinkMode). The drawer in pages, or its own scrolling style with Scrolling drawer. Black on white, or White on black, through a grey high-contrast filter (ModeWindows), with themed icons, and the labels, page indicator, clock, buttons and glance widget in black or white; Keep the wallpaper keeps it behind them. A Toggle E-ink mode action for gestures and the home screen. A Refresh screen action flashes black then white to clear ghosting, and can run by itself on coming home from an app or after the drawer or a folder closes (EinkRefresh, #28); with Volume keys turn pages, the volume and page keys turn home's and the drawer's pages (EinkKeys). docs/EINK.md. Not yet tried on an e-paper device |
 | 🟡 | Calm mode |  |  | P2 | The quiet, text-first home of Olauncher and inkOS; Android's Focus and Bedtime modes | #29, #33, #34, #36, #37. In Settings, Modes, off by default: no badges or notification text on icons, no frequent or suggested apps in the drawer and search, no web suggestions, no feed, and a list drawer, held over the user's settings and given back when it goes off (CalmMode). Options: a grey screen (the whole phone with Android's own greyscale on Android 15+ with Do Not Disturb access, or, for power users, through color correction's Grayscale on any Android, Samsung's included, with Modes > Advanced's switch on and WRITE_SECURE_SETTINGS granted over adb), names without icons in the drawer (a column of names on each page with E-ink mode on), and only chosen apps: the rest hidden from home, the dock, folders, the drawer and search, NovaRedux's own Settings always kept. Schedules (days, a start and an end, several) turn it on by themselves; turned off in a scheduled stretch it stays off until the stretch ends. A Toggle Calm mode action and a Quick Settings tile. With E-ink mode on too, calm decides what shows and e-ink how it draws. A pause before apps marked as distracting, opened from NovaRedux: the app's name, today's opens and a countdown (3 to 30 s), then Open or Not now, and a few minutes' grace after (CalmPause, #30); their notifications held for Notification summary's hours, and a half-minute wait to turn it off, as options. docs/CALM.md. Daily limits are still to come (#30), and a calm home page (#32); not yet used for a week on a phone |
 | 🟡 | Elderly mode |  |  | P2 | Samsung's Easy mode and the big-icon senior launchers | #38. In Settings, Modes, off by default: icons on home, in the dock, drawer and folders a third bigger, labels at their largest (18 sp) and allowed two lines everywhere, the biggest outlined badges, page dots that stay, a drawer four across, a solid drawer; a plain white screen with black labels (or White on black), or the wallpaper kept with shadowed labels; the home screen locked unless that option is off (ElderlyMode). The home grid stays, so nothing moves or goes missing. Held over the user's settings and given back when it goes off. Checked on the API 35 emulator (FeatureTour elderly); not yet on a phone. Later: bigger text in Settings and menus. |
+| 🟡 | Color blind mode |  |  | P2 | Android's Color correction, for the launcher | #39. In Settings, Modes, off by default: a daltonization filter over everything NovaRedux draws, Red-green (deuteranomaly, the default), Green-red (protanomaly) or Blue-yellow (tritanomaly), the three Android's own Color correction has (ColorBlindMode, Daltonize). For power users, with Modes > Advanced's switch and WRITE_SECURE_SETTINGS granted over adb, Android's Color correction is set to the same filter while it is on and put back after (ColorCorrection). Grey (Calm mode's Grey screen, E-ink mode) goes over it. Checked on the API 35 emulator (FeatureTour color-blind); not yet on a phone. |
 
 </details>
 

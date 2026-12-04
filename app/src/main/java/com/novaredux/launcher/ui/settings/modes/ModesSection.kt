@@ -4,11 +4,12 @@ import android.content.Context
 import com.novaredux.launcher.R
 import com.novaredux.launcher.data.LauncherPrefs
 import com.novaredux.launcher.data.Pref
-import com.novaredux.launcher.modes.calm.CalmColourCorrection
+import com.novaredux.launcher.modes.ColorCorrection
 import com.novaredux.launcher.modes.calm.CalmGreyscale
 import com.novaredux.launcher.modes.calm.CalmMode
 import com.novaredux.launcher.modes.calm.CalmOffWait
 import com.novaredux.launcher.ui.LauncherViewModel
+import com.novaredux.launcher.ui.settings.Choice
 import com.novaredux.launcher.ui.settings.SettingItem
 import com.novaredux.launcher.ui.settings.SettingsSection
 
@@ -19,12 +20,17 @@ import com.novaredux.launcher.ui.settings.SettingsSection
 internal object ModesSection {
 
     // showStored: the switches show what is stored again.
-    fun section(context: Context, viewModel: LauncherViewModel, showStored: () -> Unit): SettingsSection =
+    fun section(
+        context: Context,
+        viewModel: LauncherViewModel,
+        pickChoice: (Choice) -> Unit,
+        showStored: () -> Unit
+    ): SettingsSection =
         SettingsSection(
             R.string.settings_section_modes,
             calm(context, viewModel, showStored) + grey(context, viewModel) + chosen(context, viewModel) +
                 pause(context, viewModel) + eink(viewModel) + ElderlyModeRows.rows(viewModel) +
-                advanced(context, viewModel)
+                ColorBlindModeRows.rows(context, viewModel, pickChoice) + advanced(context, viewModel)
         )
 
     // Calm mode (#29): its switch, on by hand or by its schedules, with its
@@ -92,10 +98,10 @@ internal object ModesSection {
         SettingItem.Row(
             R.string.mode_calm_grey_color,
             subtitle = {
-                context.getString(R.string.mode_calm_grey_color_summary, CalmColourCorrection.grantCommand(context))
+                context.getString(R.string.mode_calm_grey_color_summary, ColorCorrection.grantCommand(context))
             },
-            onClick = { CalmColourCorrection.copyGrantCommand(context) },
-            visibleIf = { it.more.modeSystemColor && !CalmColourCorrection.allowed(context) }
+            onClick = { ColorCorrection.copyGrantCommand(context) },
+            visibleIf = { it.more.modeSystemColor && !ColorCorrection.allowed(context) }
         ).nested()
     )
 

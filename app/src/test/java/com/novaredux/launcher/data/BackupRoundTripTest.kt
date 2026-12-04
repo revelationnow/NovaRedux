@@ -194,7 +194,9 @@ class BackupRoundTripTest {
             modeElderly = true,
             modeElderlyDark = true,
             modeElderlyWallpaper = true,
-            modeElderlyLock = false
+            modeElderlyLock = false,
+            modeColorBlind = true,
+            modeColorBlindFilter = 13
         ),
         modeCalm = true,
         modeCalmGrey = true,

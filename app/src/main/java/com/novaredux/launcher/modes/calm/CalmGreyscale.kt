@@ -18,6 +18,7 @@ import com.novaredux.launcher.Diagnostics
 import com.novaredux.launcher.R
 import com.novaredux.launcher.SettingsActivity
 import com.novaredux.launcher.data.LauncherPrefs
+import com.novaredux.launcher.modes.ColorCorrection
 import com.novaredux.launcher.runLogged
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
@@ -29,10 +30,11 @@ import kotlinx.coroutines.withContext
 
 // Calm mode's Grey screen for the whole phone, with Android's own greyscale
 // where the phone has it (#36, #37), in one of two ways (Way):
-//  - Color correction's Grayscale (CalmColourCorrection), for power users:
-//    with Modes > Advanced's switch on (modeSystemColor) and
-//    WRITE_SECURE_SETTINGS granted over adb. It works on every Android
-//    NovaRedux runs on, Samsung's included, so it comes first.
+//  - Color correction's Grayscale (modes/ColorCorrection, which applies
+//    it), for power users: with Modes > Advanced's switch on
+//    (modeSystemColor) and WRITE_SECURE_SETTINGS granted over adb. It works
+//    on every Android NovaRedux runs on, Samsung's included, so it comes
+//    first.
 //  - From Android 15, a mode of NovaRedux's own (an automatic zen rule)
 //    whose device effects grey the display, the greyscale Bedtime mode uses,
 //    once NovaRedux has Do Not Disturb access. It blocks no notification
@@ -73,7 +75,7 @@ object CalmGreyscale {
     }
 
     fun way(context: Context, prefs: LauncherPrefs): Way =
-        Way.of(prefs.more.modeSystemColor && CalmColourCorrection.allowed(context), modeAllowed(context))
+        Way.of(prefs.more.modeSystemColor && ColorCorrection.allowed(context), modeAllowed(context))
 
     // While Grey screen is in effect.
     fun wanted(prefs: LauncherPrefs): Boolean = prefs.modeCalmGrey && CalmMode.on(prefs)
@@ -87,8 +89,7 @@ object CalmGreyscale {
 
     // Follows the settings in effect, whose clock ticks at every activity's
     // resume: access allowed in Android's settings, or the command run, takes
-    // effect on coming back. Off the main thread: color correction keeps
-    // what it was in a file.
+    // effect on coming back.
     fun install(app: Application, prefs: Flow<LauncherPrefs>) {
         MainScope().launch {
             prefs.map { Want(wanted(it), it.modeCalmGrey, way(app, it)) }
@@ -101,18 +102,9 @@ object CalmGreyscale {
 
     private data class Want(val on: Boolean, val grey: Boolean, val way: Way)
 
-    // Each way follows Want while it is the one in use, and goes back to how
-    // it was while it isn't.
+    // The Android mode follows Want while it is the way in use, and goes
+    // while it isn't; color correction applies itself (ColorCorrection).
     private fun apply(context: Context, want: Want) {
-        if (CalmColourCorrection.allowed(context)) {
-            val store = CalmColourCorrection.store(context)
-            val kept = CalmColourCorrection.kept(context)
-            if (want.on && want.way == Way.COLOR_CORRECTION) {
-                CalmColourCorrection.turnOn(store, kept)
-            } else {
-                CalmColourCorrection.turnOff(store, kept)
-            }
-        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM && modeAllowed(context)) {
             val mine = want.way == Way.ANDROID_MODE
             applyMode(context, on = want.on && mine, keep = want.grey && mine)

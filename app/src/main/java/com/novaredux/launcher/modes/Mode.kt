@@ -48,5 +48,11 @@ enum class WindowFilter {
     GREY,
 
     // Ink: grey, with the contrast raised for e-paper.
-    INK
+    INK,
+
+    // Color blind mode's corrections (#39): red-green, green-red and
+    // blue-yellow.
+    DEUTAN,
+    PROTAN,
+    TRITAN
 }

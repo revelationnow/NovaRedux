@@ -13,6 +13,7 @@ import android.view.WindowManager
 import androidx.core.graphics.drawable.toDrawable
 import com.novaredux.launcher.R
 import com.novaredux.launcher.data.LauncherPrefs
+import com.novaredux.launcher.modes.colorblind.Daltonize
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -103,9 +104,15 @@ object ModeWindows {
 
     private class Saved(val background: Drawable?)
 
-    private fun matrix(filter: WindowFilter): ColorMatrix = ColorMatrix().apply {
-        setSaturation(0f)
-        if (filter == WindowFilter.INK) postConcat(contrast(INK_CONTRAST))
+    private fun matrix(filter: WindowFilter): ColorMatrix = when (filter) {
+        WindowFilter.GREY -> ColorMatrix().apply { setSaturation(0f) }
+        WindowFilter.INK -> ColorMatrix().apply {
+            setSaturation(0f)
+            postConcat(contrast(INK_CONTRAST))
+        }
+        WindowFilter.DEUTAN -> ColorMatrix(Daltonize.matrix(Daltonize.Kind.DEUTAN))
+        WindowFilter.PROTAN -> ColorMatrix(Daltonize.matrix(Daltonize.Kind.PROTAN))
+        WindowFilter.TRITAN -> ColorMatrix(Daltonize.matrix(Daltonize.Kind.TRITAN))
     }
 
     // Each channel spread out from the middle grey.

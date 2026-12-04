@@ -19,5 +19,10 @@ data class MorePrefs(
     val modeElderly: Boolean = false,
     val modeElderlyDark: Boolean = false,
     val modeElderlyWallpaper: Boolean = false,
-    val modeElderlyLock: Boolean = true
+    val modeElderlyLock: Boolean = true,
+    // Color blind mode (#39) and its filter, as Android's color correction
+    // numbers them: 12 red-green (deuteranomaly), 11 green-red
+    // (protanomaly), 13 blue-yellow (tritanomaly).
+    val modeColorBlind: Boolean = false,
+    val modeColorBlindFilter: Int = 12
 )

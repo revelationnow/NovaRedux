@@ -14,5 +14,6 @@ object Modes {
         ModeClock.install(app, preferences.storedFlow)
         EinkRefresh.install(app)
         CalmGreyscale.install(app, preferences.flow)
+        ColorCorrection.install(app, preferences.flow)
     }
 }
