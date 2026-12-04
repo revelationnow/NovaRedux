@@ -1,5 +1,6 @@
 package com.novaredux.launcher.ui.tile
 
+import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -8,6 +9,7 @@ import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -25,6 +27,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.viewpager2.widget.ViewPager2
 import com.novaredux.launcher.R
 import com.novaredux.launcher.data.ContainerType
 import com.novaredux.launcher.data.ItemType
@@ -37,6 +40,7 @@ import com.novaredux.launcher.modes.tile.TileGrid
 import com.novaredux.launcher.modes.tile.TileMode
 import com.novaredux.launcher.ui.LauncherUiState
 import com.novaredux.launcher.ui.LauncherViewModel
+import com.novaredux.launcher.ui.TouchTrace
 import com.novaredux.launcher.ui.minimal.MinimalAppsAdapter
 import com.novaredux.launcher.ui.theme.ThemeEngine
 import java.text.Collator
@@ -120,12 +124,29 @@ class TileHome(
         apps.tileAppsScroller.attach(apps.tileAppsList, apps.tileAppsBubble)
         apps.tileAppsScroller.sections = { adapter.sections() }
         binding.tilePager.adapter = Pages(listOf(start, apps.root))
+        trace()
         ViewCompat.setOnApplyWindowInsetsListener(binding.tileHome) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             view.updatePadding(left = bars.left, top = bars.top, right = bars.right)
             start.updatePadding(bottom = bars.bottom)
             apps.tileAppsList.updatePadding(bottom = bars.bottom)
             insets
+        }
+    }
+
+    // With the touch trace on (TouchTrace), how Start turns to the list.
+    // The listener only watches: it takes no touch, so needs no click.
+    @SuppressLint("ClickableViewAccessibility")
+    private fun trace() {
+        binding.tilePager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageScrollStateChanged(state: Int) =
+                TouchTrace.log { "tiles: pager state $state on page ${binding.tilePager.currentItem}" }
+
+            override fun onPageSelected(position: Int) = TouchTrace.log { "tiles: page $position" }
+        })
+        start.setOnTouchListener { _, event ->
+            TouchTrace.log { "tiles: start ${MotionEvent.actionToString(event.action)} ${event.x.toInt()}" }
+            false
         }
     }
 

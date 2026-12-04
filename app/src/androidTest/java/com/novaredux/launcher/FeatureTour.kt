@@ -915,7 +915,7 @@ class FeatureTour {
             // Again, as fast, then slower, then below the tiles: which turns.
             device.swipe(width * 4 / 5, height / 2, width / 5, height / 2, FLICK_STEPS)
             val again = device.wait(Until.hasObject(By.res(appId, "tileAppsList")), SHORT_MS)
-            Log.i(TAG, "tile swipe again: $again ${tileState()}")
+            Log.i(TAG, "tile swipe again: $again ${tileState()}\n" + device.executeShellCommand("logcat -d -s NovaTouch:D"))
             if (!again) device.swipe(width * 4 / 5, height / 2, width / 5, height / 2, SLOW_STEPS)
             val slow = device.wait(Until.hasObject(By.res(appId, "tileAppsList")), SHORT_MS)
             Log.i(TAG, "tile swipe slow: $slow ${tileState()}")
