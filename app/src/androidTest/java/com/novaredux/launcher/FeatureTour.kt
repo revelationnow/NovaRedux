@@ -53,6 +53,7 @@ import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import com.novaredux.launcher.data.ContainerType
 import com.novaredux.launcher.data.ItemType
+import com.novaredux.launcher.data.DrawerGroup
 import com.novaredux.launcher.data.LaunchableApp
 import com.novaredux.launcher.data.LauncherItem
 import com.novaredux.launcher.data.Pref
@@ -156,6 +157,7 @@ class FeatureTour {
             "summary" to ::notificationSummary,
             "screen-time" to ::screenTime,
             "calm" to ::calmMode,
+            "calm-tabs" to ::calmTabs,
             "calm-chosen" to ::calmChosenApps,
             "calm-greyscale" to ::calmGreyscale,
             "calm-color" to ::calmColorCorrection,
@@ -653,6 +655,33 @@ class FeatureTour {
         check(log.none { "FATAL EXCEPTION" in it }) { "it crashed: ${log.joinToString(" | ")}" }
         return "names only: ${names.size} names and no icons; flung, and $dragged dragged out. " +
             if (log.isEmpty()) "The log has no errors." else "The log: ${log.joinToString(" | ")}"
+    }
+
+    // Calm mode's list drawer under drawer tabs: photographed with names
+    // only and with icons, for the gap under the tab names and the list's
+    // look.
+    private fun calmTabs(): String {
+        val settings = app(*SETTINGS)
+        val clock = app(*CLOCKS)
+        fun key(app: LaunchableApp) = "${app.userSerial}/${app.packageName}/${app.className}"
+        setPrefs {
+            it[stringSetPreferencesKey(Pref.drawerGroups.key.name)] = setOf(
+                DrawerGroup("Work", setOf(key(settings)), order = 0).encode(),
+                DrawerGroup("Tools", setOf(key(clock)), order = 1).encode()
+            )
+            it[booleanPreferencesKey(Pref.modeCalm.key.name)] = true
+            it[booleanPreferencesKey(Pref.modeCalmNamesOnly.key.name)] = true
+        }
+        showHome()
+        check(openDrawer()) { "the drawer didn't open" }
+        val tabs = device.findObject(By.res(appId, "drawerTabs"))?.visibleBounds ?: error("no drawer tabs")
+        val list = device.findObject(By.res(appId, "drawerRecycler"))?.visibleBounds ?: error("no drawer list")
+        shot("calm-tabs-names")
+        device.pressBack()
+        setPrefs { it[booleanPreferencesKey(Pref.modeCalmNamesOnly.key.name)] = false }
+        check(openDrawer()) { "the drawer didn't open with icons" }
+        shot("calm-tabs-icons")
+        return "tabs ${tabs.top}..${tabs.bottom}, list from ${list.top}: a gap of ${list.top - tabs.bottom} px"
     }
 
     // Calm mode's chosen apps (#34): the rest leave home and the drawer while
