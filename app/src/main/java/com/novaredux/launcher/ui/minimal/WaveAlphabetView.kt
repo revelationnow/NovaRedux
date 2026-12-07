@@ -124,11 +124,11 @@ class WaveAlphabetView @JvmOverloads constructor(
     }
 
     // The finger's letter: a tick and the list at its first app, each time
-    // it changes.
+    // it changes. Past either end the wave stays on the end letter.
     private fun follow(y: Float) {
-        fingerY = y
+        fingerY = if (centers.isEmpty()) y else y.coerceIn(centers.first(), centers.last())
         invalidate()
-        val index = WaveMath.nearest(centers, y)
+        val index = WaveMath.nearest(centers, fingerY)
         if (index < 0 || index == current) return
         current = index
         performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)

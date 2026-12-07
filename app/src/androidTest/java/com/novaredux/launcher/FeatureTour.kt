@@ -984,7 +984,8 @@ class FeatureTour {
 
     // Minimal mode after Niagara (#40): the clock it starts with, and the
     // wave a finger raises on the letters, with the list at the letter
-    // under it, down to the last.
+    // under it: the first, one mid-strip, then down to the last (a short
+    // list stops at its end, so the last letters may share a place).
     private fun minimalWave(): String {
         setPrefs { it[booleanPreferencesKey(Pref.modeMinimal.key.name)] = true }
         showHome()
@@ -996,34 +997,47 @@ class FeatureTour {
         check(!device.hasObject(By.res(appId, "minimalAddWidget"))) { "the Add widget link shows under the clock" }
         shot("minimal-clock")
         val strip = device.findObject(By.res(appId, "minimalAlphabet"))?.visibleBounds ?: error("no letters")
-        val before = minimalNames()
-        val x = strip.right - STRIP_MIDDLE_DP * context.resources.displayMetrics.density
+        val density = context.resources.displayMetrics.density
+        val x = strip.right - STRIP_MIDDLE_DP * density
+        // Under the search button, above the first letter.
+        val head = strip.top + SEARCH_CLEAR_DP * density
         val middle = strip.exactCenterY()
         val foot = strip.bottom - 1f
         val down = SystemClock.uptimeMillis()
-        touch(down, down, MotionEvent.ACTION_DOWN, x, middle)
+        touch(down, down, MotionEvent.ACTION_DOWN, x, head)
         SystemClock.sleep(WAVE_MS)
+        val atHead = minimalNames()
+        var atTop = false
+        onLauncher { atTop = !it.findViewById<View>(R.id.minimalList).canScrollVertically(-1) }
+        slide(down, x, head, middle)
         val atMiddle = minimalNames()
         snap("minimal-wave")
-        // Down the letters at a finger's pace, to the last.
+        slide(down, x, middle, foot)
+        val atFoot = minimalNames()
+        snap("minimal-wave-foot")
+        touch(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, x, foot)
+        val first = atHead.firstOrNull() ?: error("no names under the first letter")
+        check(atTop) { "the first letter left the list short of its top, at $first" }
+        check(atMiddle.isNotEmpty() && atMiddle.first() != first) {
+            "a finger mid-strip didn't move the list: $first still first"
+        }
+        check(atFoot.isNotEmpty() && String.CASE_INSENSITIVE_ORDER.compare(atFoot.first(), atMiddle.first()) >= 0) {
+            "the list went back up: ${atMiddle.first()} then ${atFoot.firstOrNull()}"
+        }
+        shot("minimal-wave-settled")
+        return "clock $clock, $date; under a finger the list was at $first on the first letter, " +
+            "${atMiddle.first()} mid-strip and ${atFoot.first()} at its foot"
+    }
+
+    // A held finger moved from `from` to `to` at a finger's pace, then left
+    // there long enough for the wave and the list to catch up.
+    private fun slide(down: Long, x: Float, from: Float, to: Float) {
         for (step in 1..SLOW_STEPS) {
-            val y = middle + (foot - middle) * step / SLOW_STEPS
+            val y = from + (to - from) * step / SLOW_STEPS
             touch(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_MOVE, x, y)
             SystemClock.sleep(TAP_MS)
         }
         SystemClock.sleep(WAVE_MS)
-        val atFoot = minimalNames()
-        snap("minimal-wave-foot")
-        touch(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, x, foot)
-        check(atMiddle.isNotEmpty() && atMiddle.first() != before.first()) {
-            "a finger on the letters didn't move the list: ${before.firstOrNull()} still first"
-        }
-        check(atFoot.isNotEmpty() && String.CASE_INSENSITIVE_ORDER.compare(atFoot.first(), atMiddle.first()) > 0) {
-            "the list didn't follow the finger down: ${atMiddle.first()} then ${atFoot.firstOrNull()}"
-        }
-        shot("minimal-wave-settled")
-        return "clock $clock, $date; list from ${before.first()}, at ${atMiddle.first()} under a finger " +
-            "mid-strip and ${atFoot.first()} at its foot"
     }
 
     // Minimal mode's search button over the letters (#40) opens the search,
@@ -1654,6 +1668,7 @@ class FeatureTour {
         // The wave alphabet's touch band's middle, in from the edge
         // (WaveAlphabetView's BAND_DP / 2), and long enough for its wave.
         const val STRIP_MIDDLE_DP = 24
+        const val SEARCH_CLEAR_DP = 52
         const val WAVE_MS = 400L
         // Calm mode's list: room under the tabs, and names a list's size.
         const val TAB_GAP_LEAST_DP = 8
