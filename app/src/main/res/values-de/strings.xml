@@ -1310,11 +1310,16 @@
     <!-- Minimal mode (modes/minimal, ui/minimal, #40). -->
     <string name="mode_held_by_minimal">Vom Minimalmodus festgelegt, unter „Modi“</string>
     <string name="mode_minimal">Minimalmodus</string>
-    <string name="mode_minimal_summary">Der Startbildschirm ist eine Liste aller Apps von A bis Z unter ein paar Widgets, ohne App-Drawer</string>
+    <string name="mode_minimal_summary">Der Startbildschirm ist eine Liste aller Apps von A bis Z unter einer Uhr und ein paar Widgets, ohne App-Drawer</string>
     <string name="mode_minimal_icons">App-Symbole</string>
     <string name="mode_minimal_icons_summary">Zeigt das Symbol jeder App neben ihrem Namen</string>
+    <string name="mode_minimal_clock">Uhr</string>
+    <string name="mode_minimal_clock_summary">Uhrzeit und Datum über der Liste. Tippe auf die Uhrzeit für deine Wecker, auf das Datum für deinen Kalender</string>
     <string name="minimal_add_widget">Widget hinzufügen</string>
     <string name="minimal_remove_widget">Widget entfernen</string>
+    <string name="minimal_show_clock">Uhr anzeigen</string>
+    <string name="minimal_hide_clock">Uhr ausblenden</string>
+    <string name="minimal_search">Apps suchen</string>
     <!-- Tile mode (modes/tile, ui/tile, #41). -->
     <string name="mode_held_by_tile">Vom Kachelmodus festgelegt, unter „Modi“</string>
     <string name="mode_tile">Kachelmodus</string>

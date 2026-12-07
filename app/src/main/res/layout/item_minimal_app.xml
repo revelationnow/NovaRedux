@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- One app in Minimal mode's list (#40): its icon, unless turned off, and
-     its name, large. -->
+     its name, large, clear of the letters down the edge. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -9,7 +9,7 @@
     android:minHeight="52dp"
     android:orientation="horizontal"
     android:paddingStart="24dp"
-    android:paddingEnd="44dp">
+    android:paddingEnd="56dp">
 
     <ImageView
         android:id="@+id/minimalAppIcon"

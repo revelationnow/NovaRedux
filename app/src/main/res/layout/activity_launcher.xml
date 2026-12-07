@@ -103,14 +103,48 @@
          behind its sheet). DrawerController drives its alpha from the
          open progress and keeps it GONE while the drawer is closed; clickable
          so a tap during the slide can't reach the workspace through it. -->
-    <!-- Minimal mode's home (#40): its widgets, then every app A-Z, over the
-         home pages it hides (ui/minimal/MinimalHome). -->
+    <!-- Minimal mode's home (#40): its clock and widgets, then every app A-Z,
+         over the home pages it hides (ui/minimal/MinimalHome). -->
     <LinearLayout
         android:id="@+id/minimalHome"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
         android:visibility="gone">
+
+        <!-- The clock, unless turned off: the time over the date, lined up
+             with the names (ui/minimal/MinimalClock). -->
+        <LinearLayout
+            android:id="@+id/minimalClock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/space_md"
+            android:paddingTop="@dimen/space_ml"
+            android:paddingBottom="@dimen/space_md">
+
+            <TextClock
+                android:id="@+id/minimalTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:fontFamily="sans-serif-light"
+                android:format12Hour="h:mm"
+                android:format24Hour="H:mm"
+                android:includeFontPadding="false"
+                android:paddingHorizontal="@dimen/space_sm"
+                android:textSize="60sp" />
+
+            <TextClock
+                android:id="@+id/minimalDate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:minHeight="32dp"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="@dimen/space_sm"
+                android:textSize="16sp" />
+        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/minimalWidgets"
@@ -141,27 +175,25 @@
                 android:clipToPadding="false"
                 android:scrollbars="none" />
 
-            <com.novaredux.launcher.ui.FastScrollerView
-                android:id="@+id/minimalFastScroller"
-                android:layout_width="32dp"
+            <!-- The letters down the edge, after Niagara's wave alphabet:
+                 wide enough for the wave a finger raises to bulge out over
+                 the list, and starting under the search button. -->
+            <com.novaredux.launcher.ui.minimal.WaveAlphabetView
+                android:id="@+id/minimalAlphabet"
+                android:layout_width="128dp"
                 android:layout_height="match_parent"
                 android:layout_gravity="end"
-                android:paddingVertical="@dimen/space_ms" />
+                android:paddingTop="56dp"
+                android:paddingBottom="@dimen/space_md" />
 
-            <TextView
-                android:id="@+id/minimalFastScrollBubble"
-                android:layout_width="75dp"
-                android:layout_height="62dp"
+            <ImageView
+                android:id="@+id/minimalSearch"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_gravity="top|end"
-                android:layout_marginEnd="@dimen/space_ml"
-                android:background="@drawable/bg_fast_scroll_bubble"
-                android:elevation="3dp"
-                android:gravity="center"
-                android:importantForAccessibility="no"
-                android:includeFontPadding="false"
-                android:paddingHorizontal="@dimen/space_ms"
-                android:textSize="@dimen/text_display"
-                android:visibility="invisible" />
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/minimal_search"
+                android:scaleType="center" />
         </FrameLayout>
     </LinearLayout>
 

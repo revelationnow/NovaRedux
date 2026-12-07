@@ -424,6 +424,7 @@ object Pref {
     val modeColorBlindFilter = int("mode_color_blind_filter", COLOR_FILTER_FIRST..COLOR_FILTER_LAST)
     val modeMinimal = bool("mode_minimal")
     val modeMinimalIcons = bool("mode_minimal_icons")
+    val modeMinimalClock = bool("mode_minimal_clock")
     val modeMinimalWidgets = text("mode_minimal_widgets")
     val modeTile = bool("mode_tile")
     val modeTileAppColors = bool("mode_tile_app_colors")

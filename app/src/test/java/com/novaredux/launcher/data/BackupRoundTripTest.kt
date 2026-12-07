@@ -199,6 +199,7 @@ class BackupRoundTripTest {
             modeColorBlindFilter = 13,
             modeMinimal = true,
             modeMinimalIcons = false,
+            modeMinimalClock = false,
             modeMinimalWidgets = "7:com.example/.Clock",
             modeTile = true,
             modeTileAppColors = true,

@@ -8,11 +8,17 @@ import com.novaredux.launcher.ui.IndicatorStyle
 import com.novaredux.launcher.ui.SearchBarConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// Minimal mode (#40): what the list takes the place of is held away, and
-// its widgets are kept as a short list.
+// Minimal mode (#40): what the list takes the place of is held away, its
+// clock is there from the start, and its widgets are kept as a short list.
 class MinimalModeTest {
+
+    @Test
+    fun `it starts with its clock, as Niagara does`() {
+        assertTrue(MorePrefs().modeMinimalClock)
+    }
 
     @Test
     fun `the dock, home bar, page dots and feed go while it is on`() {

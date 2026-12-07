@@ -620,7 +620,10 @@ class DrawerController(
                 tabs.layoutParams = lp
             }
         }
-        return Pair(if (shown && !below) 0 else endPad, if (shown && below) 0 else endPad)
+        // A small gap between the tab names and the list, so the first row
+        // doesn't start under the tab's underline.
+        val gap = context.dp(TAB_GAP_DP)
+        return Pair(if (shown && !below) gap else endPad, if (shown && below) gap else endPad)
     }
 
     // The recents row scrolls away with the app list rather than sitting
@@ -3020,6 +3023,7 @@ class DrawerController(
         row.appIcon.visibility = View.GONE
         row.appLabel.text = context.getString(R.string.app_label)
         LabelStyler.apply(row.appLabel, prefs, onWallpaper = false, context = LabelContext.DRAWER, inGrid = false)
+        ListRows.shape(row, names = true)
         val width = View.MeasureSpec.makeMeasureSpec(gridWidthPx().coerceAtLeast(1), View.MeasureSpec.EXACTLY)
         row.root.measure(width, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
         return row.root.measuredHeight.coerceAtLeast(1)
@@ -3057,6 +3061,8 @@ class DrawerController(
         const val MIN_NAME_ROWS = 3
         // The page dots' spacing (PageIndicatorView's DOTS).
         const val PAGE_DOT_PITCH_DP = 12
+        // Between the tab names and the list.
+        const val TAB_GAP_DP = 12
         const val TILE_MIN_HEIGHT_DP = 98
         // The icon box item_drawer_app_row declares.
         const val ROW_ICON_DP = 40

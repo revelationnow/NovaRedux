@@ -642,7 +642,9 @@ class AppDrawerAdapter(
                 )
             }
             binding.appIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            binding.appIcon.visibility = if (namesOnly(labelPrefs)) View.GONE else View.VISIBLE
+            val names = namesOnly(labelPrefs)
+            binding.appIcon.visibility = if (names) View.GONE else View.VISIBLE
+            ListRows.shape(binding, names)
             sizeIcon(binding.root, binding.appIcon, baseIconPx, keepInsideTile = false)
             bindIcon(binding.appIcon, app)
             binding.root.setOnClickListener { onClick(it, app) }

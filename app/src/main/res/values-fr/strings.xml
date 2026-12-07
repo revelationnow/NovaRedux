@@ -1333,11 +1333,16 @@
     <!-- Minimal mode (modes/minimal, ui/minimal, #40). -->
     <string name="mode_held_by_minimal">Défini par le mode minimal, dans Modes</string>
     <string name="mode_minimal">Mode minimal</string>
-    <string name="mode_minimal_summary">L\'écran d\'accueil est une liste de toutes les applications, de A à Z, sous quelques widgets, sans tiroir d\'applications</string>
+    <string name="mode_minimal_summary">L\'écran d\'accueil est une liste de toutes les applications, de A à Z, sous une horloge et quelques widgets, sans tiroir d\'applications</string>
     <string name="mode_minimal_icons">Icônes des applications</string>
     <string name="mode_minimal_icons_summary">Affiche l\'icône de chaque application à côté de son nom</string>
+    <string name="mode_minimal_clock">Horloge</string>
+    <string name="mode_minimal_clock_summary">L\'heure et la date au-dessus de la liste. Touchez l\'heure pour vos alarmes, la date pour votre agenda</string>
     <string name="minimal_add_widget">Ajouter un widget</string>
     <string name="minimal_remove_widget">Retirer le widget</string>
+    <string name="minimal_show_clock">Afficher l\'horloge</string>
+    <string name="minimal_hide_clock">Masquer l\'horloge</string>
+    <string name="minimal_search">Rechercher des applications</string>
     <!-- Tile mode (modes/tile, ui/tile, #41). -->
     <string name="mode_held_by_tile">Défini par le mode vignettes, dans Modes</string>
     <string name="mode_tile">Mode vignettes</string>

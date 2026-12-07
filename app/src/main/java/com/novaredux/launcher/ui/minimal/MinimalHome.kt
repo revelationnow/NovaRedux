@@ -16,6 +16,7 @@ import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.novaredux.launcher.R
 import com.novaredux.launcher.data.LaunchableApp
+import com.novaredux.launcher.data.Pref
 import com.novaredux.launcher.databinding.ActivityLauncherBinding
 import com.novaredux.launcher.modes.ModeLayer
 import com.novaredux.launcher.modes.minimal.MinimalMode
@@ -25,13 +26,15 @@ import com.novaredux.launcher.ui.LauncherUiState
 import com.novaredux.launcher.ui.LauncherViewModel
 import java.text.Collator
 
-// Minimal mode's home (#40), after Niagara Launcher: its widgets at the
-// top, then every app the drawer would show, A-Z by name, with a letter
-// strip on the edge. It goes over the home pages, which it hides and
-// leaves as they are. A tap opens an app, a touch and hold its menu (the
-// drawer's, without the drag to home); a touch and hold on a widget offers
-// another or its removal. The activity hands every touch on the home screen
-// to it while it shows: no home gestures, so a swipe scrolls the list.
+// Minimal mode's home (#40), after Niagara Launcher: a clock (unless turned
+// off) and its widgets at the top, then every app the drawer would show,
+// A-Z by name, with the wave alphabet down the edge and a search button
+// over it. It goes over the home pages, which it hides and leaves as they
+// are. A tap opens an app, a touch and hold its menu (the drawer's, without
+// the drag to home); a touch and hold on the clock or a widget offers
+// another widget, the clock hidden or back, or the widget's removal. The
+// activity hands every touch on the home screen to it while it shows: no
+// home gestures, so a swipe scrolls the list.
 class MinimalHome(
     private val binding: ActivityLauncherBinding,
     private val viewModel: LauncherViewModel,
@@ -52,25 +55,38 @@ class MinimalHome(
         fun addWidget()
 
         fun removeWidget(id: Int)
+
+        // NovaRedux's search, from the button over the letters.
+        fun search()
     }
 
     private val adapter = MinimalAppsAdapter(viewModel.appCatalog(), decorateIcon, host::launch, host::appMenu)
     private val collator = Collator.getInstance().apply { strength = Collator.PRIMARY }
+    private val clock = MinimalClock(binding.minimalTime, binding.minimalDate) { anchor -> clockMenu(anchor) }
+    private val searchGlyph = binding.root.resources.let {
+        val size = (GLYPH_DP * it.displayMetrics.density).toInt()
+        GlyphDrawable(it.getString(R.string.glyph_search), GLYPH_VIEWPORT, size)
+    }
     private var shownApps: List<LaunchableApp>? = null
     private var shownWidgets: String? = null
+    private var widgetsShown = 0
 
     val isShowing: Boolean get() = binding.minimalHome.isVisible
 
     init {
         binding.minimalList.layoutManager = LinearLayoutManager(binding.root.context)
         binding.minimalList.adapter = adapter
-        binding.minimalFastScroller.attach(binding.minimalList, binding.minimalFastScrollBubble)
-        binding.minimalFastScroller.sections = { adapter.sections() }
+        binding.minimalAlphabet.attach(binding.minimalList)
+        binding.minimalAlphabet.sections = { adapter.sections() }
+        binding.minimalSearch.setImageDrawable(searchGlyph)
+        binding.minimalSearch.setOnClickListener { host.search() }
         binding.minimalAddWidget.setOnClickListener { host.addWidget() }
+        val alphabetBottom = binding.minimalAlphabet.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(binding.minimalHome) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             view.updatePadding(left = bars.left, top = bars.top, right = bars.right)
             binding.minimalList.updatePadding(bottom = bars.bottom)
+            binding.minimalAlphabet.updatePadding(bottom = alphabetBottom + bars.bottom)
             insets
         }
     }
@@ -86,22 +102,30 @@ class MinimalHome(
         // colour on its plain screen, else white with a shadow.
         val onHome = ModeLayer.look(prefs)?.onHome
         val color = onHome ?: Color.WHITE
-        adapter.style(prefs.more.modeMinimalIcons, color, shadow = onHome == null)
+        val shadow = onHome == null
+        adapter.style(prefs.more.modeMinimalIcons, color, shadow)
         binding.minimalAddWidget.setTextColor(color)
-        val track = Color.argb(TRACK_ALPHA, Color.red(color), Color.green(color), Color.blue(color))
-        binding.minimalFastScroller.setColors(color, track, Color.BLACK)
+        binding.minimalAlphabet.style(color, shadow)
+        searchGlyph.style(color, shadow)
+        clock.style(color, shadow)
         val apps = viewModel.visibleApps().sortedWith { a, b -> collator.compare(a.label, b.label) }
         if (apps != shownApps) {
             shownApps = apps
-            adapter.submitList(apps)
+            // The letters once the list has taken the new run.
+            adapter.submitList(apps) { binding.minimalAlphabet.refresh() }
         }
         if (prefs.more.modeMinimalWidgets != shownWidgets) {
             shownWidgets = prefs.more.modeMinimalWidgets
-            showWidgets(MinimalWidgets.parse(prefs.more.modeMinimalWidgets))
+            widgetsShown = showWidgets(MinimalWidgets.parse(prefs.more.modeMinimalWidgets))
         }
+        binding.minimalClock.isVisible = prefs.more.modeMinimalClock
+        // The link to a first widget while nothing is up there: the clock
+        // and each widget offer another when held.
+        binding.minimalAddWidget.isVisible = widgetsShown == 0 && !prefs.more.modeMinimalClock
     }
 
-    private fun showWidgets(entries: List<MinimalWidgets.Entry>) {
+    // How many of the widgets could be shown: one whose app is gone isn't.
+    private fun showWidgets(entries: List<MinimalWidgets.Entry>): Int {
         val area = binding.minimalWidgets
         area.removeAllViews()
         var shown = 0
@@ -113,7 +137,7 @@ class MinimalHome(
             area.addView(frame, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, WRAP))
             shown++
         }
-        binding.minimalAddWidget.isVisible = shown == 0
+        return shown
     }
 
     // The widget's own least height, within a quarter of the screen.
@@ -125,23 +149,56 @@ class MinimalHome(
         return wanted.coerceIn(least, most.coerceAtLeast(least))
     }
 
-    private fun widgetMenu(anchor: View, id: Int, count: Int) {
+    // A widget's: another, unless there are as many as fit; its removal;
+    // and the clock back, while it is hidden.
+    private fun widgetMenu(anchor: View, id: Int, count: Int) = showMenu(
+        anchor, id,
+        buildList {
+            if (count < MinimalWidgets.MOST) add(ADD)
+            add(REMOVE)
+            if (!viewModel.state.value.prefs.more.modeMinimalClock) add(SHOW_CLOCK)
+        }
+    )
+
+    // The clock's: a widget under it, unless there are as many as fit; and
+    // the clock hidden (back from a widget's menu, or Settings).
+    private fun clockMenu(anchor: View) {
+        val count = MinimalWidgets.parse(viewModel.state.value.prefs.more.modeMinimalWidgets).size
+        showMenu(anchor, NO_WIDGET, if (count < MinimalWidgets.MOST) listOf(ADD, HIDE_CLOCK) else listOf(HIDE_CLOCK))
+    }
+
+    private fun showMenu(anchor: View, widget: Int, choices: List<Int>) {
         PopupMenu(anchor.context, anchor).apply {
-            if (count < MinimalWidgets.MOST) menu.add(0, ADD, 0, R.string.minimal_add_widget)
-            menu.add(0, REMOVE, 1, R.string.minimal_remove_widget)
+            choices.forEachIndexed { order, choice -> menu.add(0, choice, order, titleOf(choice)) }
             setOnMenuItemClickListener { item ->
-                if (item.itemId == ADD) host.addWidget() else host.removeWidget(id)
+                when (item.itemId) {
+                    ADD -> host.addWidget()
+                    REMOVE -> host.removeWidget(widget)
+                    else -> viewModel.set(Pref.modeMinimalClock, item.itemId == SHOW_CLOCK)
+                }
                 true
             }
         }.show()
     }
 
+    private fun titleOf(choice: Int): Int = when (choice) {
+        ADD -> R.string.minimal_add_widget
+        REMOVE -> R.string.minimal_remove_widget
+        SHOW_CLOCK -> R.string.minimal_show_clock
+        else -> R.string.minimal_hide_clock
+    }
+
     private companion object {
         const val ADD = 1
         const val REMOVE = 2
+        const val SHOW_CLOCK = 3
+        const val HIDE_CLOCK = 4
+        const val NO_WIDGET = -1
         const val MIN_HEIGHT_DP = 72
         const val MAX_SHARE = 4
-        const val TRACK_ALPHA = 0x40
         const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
+        // The search icon's (ic_search's) square, and its size.
+        const val GLYPH_VIEWPORT = 24f
+        const val GLYPH_DP = 24
     }
 }

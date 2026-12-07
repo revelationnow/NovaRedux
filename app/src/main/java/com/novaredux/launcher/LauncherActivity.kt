@@ -1655,6 +1655,8 @@ class LauncherActivity :
                     viewModel.set(Pref.modeMinimalWidgets, MinimalWidgets.removed(raw, id))
                     widgets.freeMinimalWidget(id)
                 }
+
+                override fun search() = this@LauncherActivity.search.open()
             }
         )
     }

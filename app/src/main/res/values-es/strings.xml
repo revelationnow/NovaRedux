@@ -1333,11 +1333,16 @@
     <!-- Minimal mode (modes/minimal, ui/minimal, #40). -->
     <string name="mode_held_by_minimal">Lo fija el modo mínimo, en Modos</string>
     <string name="mode_minimal">Modo mínimo</string>
-    <string name="mode_minimal_summary">La pantalla de inicio es una lista de todas las aplicaciones, de la A a la Z, bajo unos pocos widgets, sin cajón de aplicaciones</string>
+    <string name="mode_minimal_summary">La pantalla de inicio es una lista de todas las aplicaciones, de la A a la Z, bajo un reloj y unos pocos widgets, sin cajón de aplicaciones</string>
     <string name="mode_minimal_icons">Iconos de aplicaciones</string>
     <string name="mode_minimal_icons_summary">Muestra el icono de cada aplicación junto a su nombre</string>
+    <string name="mode_minimal_clock">Reloj</string>
+    <string name="mode_minimal_clock_summary">La hora y la fecha sobre la lista. Toca la hora para tus alarmas y la fecha para tu calendario</string>
     <string name="minimal_add_widget">Añadir widget</string>
     <string name="minimal_remove_widget">Quitar widget</string>
+    <string name="minimal_show_clock">Mostrar reloj</string>
+    <string name="minimal_hide_clock">Ocultar reloj</string>
+    <string name="minimal_search">Buscar aplicaciones</string>
     <!-- Tile mode (modes/tile, ui/tile, #41). -->
     <string name="mode_held_by_tile">Lo fija el modo mosaico, en Modos</string>
     <string name="mode_tile">Modo mosaico</string>

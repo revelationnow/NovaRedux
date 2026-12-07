@@ -164,6 +164,8 @@ class FeatureTour {
             "easy" to ::easy,
             "color-blind" to ::colorBlind,
             "minimal" to ::minimal,
+            "minimal-wave" to ::minimalWave,
+            "minimal-search" to ::minimalSearch,
             "tiles" to ::tiles,
             "eink" to ::einkCalmNames,
             "eink-off" to ::einkOff,
@@ -657,9 +659,9 @@ class FeatureTour {
             if (log.isEmpty()) "The log has no errors." else "The log: ${log.joinToString(" | ")}"
     }
 
-    // Calm mode's list drawer under drawer tabs: photographed with names
-    // only and with icons, for the gap under the tab names and the list's
-    // look.
+    // Calm mode's list drawer under drawer tabs: room between the tab names
+    // and the first row, and names at a list's size, with names alone and
+    // beside icons; photographed both ways.
     private fun calmTabs(): String {
         val settings = app(*SETTINGS)
         val clock = app(*CLOCKS)
@@ -675,13 +677,35 @@ class FeatureTour {
         showHome()
         check(openDrawer()) { "the drawer didn't open" }
         val tabs = device.findObject(By.res(appId, "drawerTabs"))?.visibleBounds ?: error("no drawer tabs")
-        val list = device.findObject(By.res(appId, "drawerRecycler"))?.visibleBounds ?: error("no drawer list")
+        val row = device.findObject(By.res(appId, "drawerRecycler"))?.findObject(By.res(appId, "appLabel"))
+            ?.parent?.visibleBounds ?: error("no row in the drawer list")
+        val density = context.resources.displayMetrics.density
+        val gap = (row.top - tabs.bottom) / density
+        val names = firstNameSp()
         shot("calm-tabs-names")
+        check(gap >= TAB_GAP_LEAST_DP) { "the first row starts ${gap}dp under the tabs" }
+        check(names >= NAME_LEAST_SP) { "names alone at ${names}sp" }
         device.pressBack()
         setPrefs { it[booleanPreferencesKey(Pref.modeCalmNamesOnly.key.name)] = false }
         check(openDrawer()) { "the drawer didn't open with icons" }
+        val withIcons = firstNameSp()
         shot("calm-tabs-icons")
-        return "tabs ${tabs.top}..${tabs.bottom}, list from ${list.top}: a gap of ${list.top - tabs.bottom} px"
+        check(withIcons >= NAME_LEAST_SP) { "names beside icons at ${withIcons}sp" }
+        return "the first row ${gap}dp under the tabs; names ${names}sp alone, ${withIcons}sp beside icons"
+    }
+
+    // The drawer list's first name's size, in sp.
+    private fun firstNameSp(): Float {
+        var sp = 0f
+        onLauncher { launcher ->
+            val list = launcher.findViewById<ViewGroup>(R.id.drawerRecycler)
+            val label = (0 until list.childCount).firstNotNullOfOrNull {
+                list.getChildAt(it).findViewById<android.widget.TextView>(R.id.appLabel)
+            }
+            val scale = launcher.resources.displayMetrics.density * launcher.resources.configuration.fontScale
+            sp = (label?.textSize ?: 0f) / scale
+        }
+        return sp
     }
 
     // Calm mode's chosen apps (#34): the rest leave home and the drawer while
@@ -956,6 +980,82 @@ class FeatureTour {
         var page = -1
         onLauncher { page = it.findViewById<androidx.viewpager2.widget.ViewPager2>(R.id.tilePager).currentItem }
         return page
+    }
+
+    // Minimal mode after Niagara (#40): the clock it starts with, and the
+    // wave a finger raises on the letters, with the list at the letter
+    // under it, down to the last.
+    private fun minimalWave(): String {
+        setPrefs { it[booleanPreferencesKey(Pref.modeMinimal.key.name)] = true }
+        showHome()
+        val time = device.wait(Until.findObject(By.res(appId, "minimalTime")), WAIT_MS) ?: error("no clock on home")
+        val clock = time.text.orEmpty()
+        check(Regex("\\d{1,2}:\\d{2}").matches(clock)) { "the clock shows '$clock'" }
+        val date = device.findObject(By.res(appId, "minimalDate"))?.text.orEmpty()
+        check(date.isNotBlank()) { "no date under the clock" }
+        check(!device.hasObject(By.res(appId, "minimalAddWidget"))) { "the Add widget link shows under the clock" }
+        shot("minimal-clock")
+        val strip = device.findObject(By.res(appId, "minimalAlphabet"))?.visibleBounds ?: error("no letters")
+        val before = minimalNames()
+        val x = strip.right - STRIP_MIDDLE_DP * context.resources.displayMetrics.density
+        val middle = strip.exactCenterY()
+        val foot = strip.bottom - 1f
+        val down = SystemClock.uptimeMillis()
+        touch(down, down, MotionEvent.ACTION_DOWN, x, middle)
+        SystemClock.sleep(WAVE_MS)
+        val atMiddle = minimalNames()
+        snap("minimal-wave")
+        // Down the letters at a finger's pace, to the last.
+        for (step in 1..SLOW_STEPS) {
+            val y = middle + (foot - middle) * step / SLOW_STEPS
+            touch(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_MOVE, x, y)
+            SystemClock.sleep(TAP_MS)
+        }
+        SystemClock.sleep(WAVE_MS)
+        val atFoot = minimalNames()
+        snap("minimal-wave-foot")
+        touch(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, x, foot)
+        check(atMiddle.isNotEmpty() && atMiddle.first() != before.first()) {
+            "a finger on the letters didn't move the list: ${before.firstOrNull()} still first"
+        }
+        check(atFoot.isNotEmpty() && String.CASE_INSENSITIVE_ORDER.compare(atFoot.first(), atMiddle.first()) > 0) {
+            "the list didn't follow the finger down: ${atMiddle.first()} then ${atFoot.firstOrNull()}"
+        }
+        shot("minimal-wave-settled")
+        return "clock $clock, $date; list from ${before.first()}, at ${atMiddle.first()} under a finger " +
+            "mid-strip and ${atFoot.first()} at its foot"
+    }
+
+    // Minimal mode's search button over the letters (#40) opens the search,
+    // and the clock's menu hides it, leaving the Add widget link.
+    private fun minimalSearch(): String {
+        setPrefs { it[booleanPreferencesKey(Pref.modeMinimal.key.name)] = true }
+        showHome()
+        val button = device.wait(Until.findObject(By.desc(context.getString(R.string.minimal_search))), WAIT_MS)
+            ?: error("no search button")
+        button.click()
+        check(device.wait(Until.hasObject(By.res(appId, "searchInput").focused(true)), WAIT_MS)) {
+            "the search button opened no search"
+        }
+        retype("cal")
+        SystemClock.sleep(QUERY_MS)
+        shot("minimal-search")
+        device.pressBack()
+        if (device.hasObject(By.res(appId, "searchInput"))) device.pressBack()
+        check(device.wait(Until.gone(By.res(appId, "searchInput")), WAIT_MS)) { "the search didn't close" }
+        val time = device.wait(Until.findObject(By.res(appId, "minimalTime")), WAIT_MS) ?: error("no clock")
+        time.longClick()
+        val hide = device.wait(Until.findObject(By.text(context.getString(R.string.minimal_hide_clock))), WAIT_MS)
+            ?: error("a hold on the clock offered no Hide clock")
+        shot("minimal-clock-menu")
+        hide.click()
+        check(device.wait(Until.gone(By.res(appId, "minimalTime")), WAIT_MS)) { "the clock stayed" }
+        check(device.wait(Until.hasObject(By.res(appId, "minimalAddWidget")), WAIT_MS)) {
+            "no Add widget link once the clock went"
+        }
+        shot("minimal-no-clock")
+        return "search opened from the button and took a query; the clock hid from its menu, " +
+            "and the Add widget link came"
     }
 
     private fun minimalNames(): List<String> =
@@ -1551,6 +1651,13 @@ class FeatureTour {
         val HOMES = listOf("workspacePager", "minimalHome", "tileHome")
         const val WIDENED = 1.5f
         const val SLOW_STEPS = 60
+        // The wave alphabet's touch band's middle, in from the edge
+        // (WaveAlphabetView's BAND_DP / 2), and long enough for its wave.
+        const val STRIP_MIDDLE_DP = 24
+        const val WAVE_MS = 400L
+        // Calm mode's list: room under the tabs, and names a list's size.
+        const val TAB_GAP_LEAST_DP = 8
+        const val NAME_LEAST_SP = 16
         const val DALTONIZER_ENABLED = "accessibility_display_daltonizer_enabled"
         const val DALTONIZER = "accessibility_display_daltonizer"
         const val GRAYSCALE_FILTER = "0"

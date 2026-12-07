@@ -88,7 +88,10 @@ object LabelStyler {
             onWallpaper -> onWallpaper(view.context, prefs)
             else -> view.context.getColor(R.color.textPrimary)
         }
-        val size = (override.size ?: prefs.labelSize).coerceIn(9, 18)
+        // A list row has the room a tile under an icon hasn't: its name a few
+        // sizes up (12 sp, the default, reads as 16).
+        val chosen = (override.size ?: prefs.labelSize).coerceIn(9, 18)
+        val size = if (inGrid) chosen else chosen + LIST_STEP_SP
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, size.toFloat())
         view.setTextColor(parseColor(prefs.labelColor, fallback))
         view.typeface = typefaceFor(
@@ -152,4 +155,6 @@ object LabelStyler {
 
     fun parseColor(raw: String, fallback: Int = Color.WHITE): Int =
         if (raw.isEmpty()) fallback else runCatching { Color.parseColor(raw) }.getOrDefault(fallback)
+
+    private const val LIST_STEP_SP = 4
 }

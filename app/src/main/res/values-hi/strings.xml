@@ -1310,11 +1310,16 @@
     <!-- Minimal mode (modes/minimal, ui/minimal, #40). -->
     <string name="mode_held_by_minimal">‘मोड’ में मिनिमल मोड ने सेट किया है</string>
     <string name="mode_minimal">मिनिमल मोड</string>
-    <string name="mode_minimal_summary">होम स्क्रीन कुछ विजेट के नीचे सभी ऐप की A से Z तक की सूची है, कोई ऐप ड्रॉअर नहीं</string>
+    <string name="mode_minimal_summary">होम स्क्रीन एक घड़ी और कुछ विजेट के नीचे सभी ऐप की A से Z तक की सूची है, कोई ऐप ड्रॉअर नहीं</string>
     <string name="mode_minimal_icons">ऐप आइकन</string>
     <string name="mode_minimal_icons_summary">हर ऐप का आइकन उसके नाम के पास दिखाता है</string>
+    <string name="mode_minimal_clock">घड़ी</string>
+    <string name="mode_minimal_clock_summary">सूची के ऊपर समय और तारीख। अलार्म के लिए समय पर, कैलेंडर के लिए तारीख पर टैप करें</string>
     <string name="minimal_add_widget">विजेट जोड़ें</string>
     <string name="minimal_remove_widget">विजेट हटाएं</string>
+    <string name="minimal_show_clock">घड़ी दिखाएं</string>
+    <string name="minimal_hide_clock">घड़ी छिपाएं</string>
+    <string name="minimal_search">ऐप खोजें</string>
     <!-- Tile mode (modes/tile, ui/tile, #41). -->
     <string name="mode_held_by_tile">‘मोड’ में टाइल मोड ने सेट किया है</string>
     <string name="mode_tile">टाइल मोड</string>

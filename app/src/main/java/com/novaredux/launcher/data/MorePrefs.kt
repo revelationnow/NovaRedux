@@ -26,10 +26,11 @@ data class MorePrefs(
     val modeColorBlind: Boolean = false,
     val modeColorBlindFilter: Int = 12,
     // Minimal mode (#40): home a list of every app A-Z, with their icons
-    // unless turned off, under its own widgets (modes/minimal/MinimalWidgets,
-    // "id:provider" entries).
+    // unless turned off, under its clock, unless turned off, and its own
+    // widgets (modes/minimal/MinimalWidgets, "id:provider" entries).
     val modeMinimal: Boolean = false,
     val modeMinimalIcons: Boolean = true,
+    val modeMinimalClock: Boolean = true,
     val modeMinimalWidgets: String = "",
     // Tile mode (#41): home as Windows Phone's Start; each tile in its app's
     // own colour instead of the accent; wide tiles showing their newest

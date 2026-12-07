@@ -40,7 +40,7 @@ internal class MinimalAppsAdapter(
         notifyItemRangeChanged(0, itemCount)
     }
 
-    // Each letter's first app, for the fast scroller.
+    // Each letter's first app, for the letters down the edge.
     fun sections(): List<FastScrollMath.Section> =
         FastScrollMath.sections(currentList.mapIndexed { index, app -> index to LabelSections.of(app.label) })
 
@@ -54,11 +54,7 @@ internal class MinimalAppsAdapter(
             val name = binding.minimalAppName
             name.text = app.label
             name.setTextColor(textColor)
-            if (shadow) {
-                name.setShadowLayer(SHADOW_RADIUS, 0f, SHADOW_DY, SHADOW)
-            } else {
-                name.setShadowLayer(0f, 0f, 0f, 0)
-            }
+            MinimalShadow.apply(name, shadow)
             binding.minimalAppIcon.isVisible = icons
             if (icons) bindIcon(binding.minimalAppIcon, app)
             binding.root.contentDescription = app.label
@@ -94,8 +90,5 @@ internal class MinimalAppsAdapter(
 
     private companion object {
         fun keyOf(app: LaunchableApp) = "${app.userSerial}/${app.packageName}/${app.className}"
-        const val SHADOW_RADIUS = 4f
-        const val SHADOW_DY = 1f
-        const val SHADOW = 0x99000000.toInt()
     }
 }

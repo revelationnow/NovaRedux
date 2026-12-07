@@ -6,8 +6,9 @@ import com.novaredux.launcher.data.Pref
 import com.novaredux.launcher.ui.LauncherViewModel
 import com.novaredux.launcher.ui.settings.SettingItem
 
-// Minimal mode's rows on the Modes page (#40): its switch, and whether the
-// list shows icons while it is on. Its widgets are added on the home screen.
+// Minimal mode's rows on the Modes page (#40): its switch, whether the list
+// shows icons, and whether the clock shows over it. Its widgets are added on
+// the home screen.
 internal object MinimalModeRows {
 
     fun rows(viewModel: LauncherViewModel) = listOf(
@@ -22,6 +23,12 @@ internal object MinimalModeRows {
             get = { it.more.modeMinimalIcons },
             set = { viewModel.set(Pref.modeMinimalIcons, it) },
             subtitle = R.string.mode_minimal_icons_summary
+        ).hiddenWhen(off).nested(),
+        SettingItem.Toggle(
+            R.string.mode_minimal_clock,
+            get = { it.more.modeMinimalClock },
+            set = { viewModel.set(Pref.modeMinimalClock, it) },
+            subtitle = R.string.mode_minimal_clock_summary
         ).hiddenWhen(off).nested()
     )
 
