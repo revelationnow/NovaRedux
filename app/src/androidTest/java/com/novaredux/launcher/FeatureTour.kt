@@ -333,12 +333,20 @@ class FeatureTour {
     // is a bottom sheet in the same CoordinatorLayout, so its state and
     // place are read after each, as well as what else is up.
     private fun stackSwipe(): String {
-        val (_, box) = plainStack()
+        val (glanceId, box) = plainStack()
         val x = box.centerX().toFloat()
         val y = box.centerY().toFloat()
         val step = device.displayHeight / SWIPE_SHARE / QUICK_STEPS.toFloat()
         val seen = mutableListOf<String>()
-        for ((name, sign) in listOf("up" to -1, "down" to 1)) {
+        val swipes = listOf("up" to -1, "down" to 1, "list-up" to -1, "list-down" to 1)
+        for ((name, sign) in swipes) {
+            // Then the same on a list, as a list widget's content.
+            if (name == "list-up") {
+                onLauncher { launcher ->
+                    widgetHost(launcher.window.decorView, glanceId)?.updateAppWidget(listViews())
+                }
+                device.wait(Until.findObject(By.text("Row 1")), WAIT_MS) ?: error("the list didn't show in the stack")
+            }
             val down = SystemClock.uptimeMillis()
             touch(down, down, MotionEvent.ACTION_DOWN, x, y)
             for (i in 1..QUICK_STEPS) {
@@ -350,7 +358,9 @@ class FeatureTour {
             val sheet = editSheet()
             val up = overHome()
             shot("stack-swipe-$name")
-            seen += "$name: edit sheet $sheet; " + (if (up.isEmpty()) "nothing else up" else "$up up, " + closedBy())
+            val row = if (name.startsWith("list")) ", list at row ${firstListRow(glanceId)}" else ""
+            val also = if (up.isEmpty()) "nothing else up" else "$up up, " + closedBy()
+            seen += "$name: edit sheet $sheet$row; $also"
             if (sheet != "hidden") {
                 device.pressBack()
                 SystemClock.sleep(SETTLE_MS)
