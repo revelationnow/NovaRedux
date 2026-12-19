@@ -148,6 +148,8 @@ class FeatureTour {
             "font" to ::labelFont,
             "stack" to ::widgetStack,
             "stack-scroll" to ::stackScroll,
+            "stack-swipe" to ::stackSwipe,
+            "stack-add" to ::stackAdd,
             "panel" to ::widgetPanel,
             "blur" to ::blur,
             "recents" to ::recentsRow,
@@ -323,6 +325,134 @@ class FeatureTour {
         check(seen.none { "picker" in it || "edit mode" in it }) { result }
         check(seen.none { "didn't close" in it }) { result }
         return result
+    }
+
+    // #10: an up and a down swipe on a stack at a real finger's speed (each
+    // move well past the slop, so no long press). Anoop saw a list of
+    // widgets slide up from the bottom and stay: edit mode's widget sheet
+    // is a bottom sheet in the same CoordinatorLayout, so its state and
+    // place are read after each, as well as what else is up.
+    private fun stackSwipe(): String {
+        val (_, box) = plainStack()
+        val x = box.centerX().toFloat()
+        val y = box.centerY().toFloat()
+        val step = device.displayHeight / SWIPE_SHARE / QUICK_STEPS.toFloat()
+        val seen = mutableListOf<String>()
+        for ((name, sign) in listOf("up" to -1, "down" to 1)) {
+            val down = SystemClock.uptimeMillis()
+            touch(down, down, MotionEvent.ACTION_DOWN, x, y)
+            for (i in 1..QUICK_STEPS) {
+                touch(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_MOVE, x, y + sign * step * i)
+                if (i == QUICK_STEPS / 2) snap("stack-swipe-$name-mid")
+            }
+            touch(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, x, y + sign * step * QUICK_STEPS)
+            SystemClock.sleep(SETTLE_MS)
+            val sheet = editSheet()
+            val up = overHome()
+            shot("stack-swipe-$name")
+            seen += "$name: edit sheet $sheet; " + (if (up.isEmpty()) "nothing else up" else "$up up, " + closedBy())
+            if (sheet != "hidden") {
+                device.pressBack()
+                SystemClock.sleep(SETTLE_MS)
+                seen += "after Back the edit sheet ${editSheet()}"
+                closeEditSheet()
+            }
+        }
+        val result = seen.joinToString("; ")
+        check(seen.none { "picker" in it || "edit mode" in it || "sheet shown" in it }) { result }
+        return result
+    }
+
+    // #10: Add a widget to this stack, from the stack's menu, opens the
+    // picker; it closes with Back, with a tap above it, and with a drag
+    // down.
+    private fun stackAdd(): String {
+        plainStack()
+        val closed = listOf("Back", "a tap above it", "a drag down").mapIndexed { i, way ->
+            device.wait(Until.findObject(By.text(glanceDate())), WAIT_MS)?.longClick()
+                ?: error("the stack's glance widget isn't showing")
+            val add = device.wait(Until.findObject(By.text(context.getString(R.string.stack_add_widget))), WAIT_MS)
+                ?: error("the stack's menu has no ${context.getString(R.string.stack_add_widget)}")
+            add.click()
+            check(device.wait(Until.hasObject(By.res(appId, "widgetPickerRecycler")), WAIT_MS)) {
+                "Add a widget to this stack opened no picker"
+            }
+            SystemClock.sleep(SETTLE_MS)
+            if (i == 0) shot("stack-add-picker")
+            when (i) {
+                0 -> device.pressBack()
+                1 -> device.click(device.displayWidth / 2, device.displayHeight / TOP_TAP_SHARE)
+                else -> {
+                    val top = device.findObject(By.res(appId, "widgetSearch"))?.visibleBounds?.top
+                        ?: (device.displayHeight / 2)
+                    val x = device.displayWidth / 2
+                    device.swipe(x, top, x, device.displayHeight - 1, FLICK_STEPS)
+                }
+            }
+            val gone = device.wait(Until.gone(By.res(appId, "widgetPickerRecycler")), WAIT_MS)
+            if (!gone) {
+                shot("stack-add-stuck")
+                repeat(MAX_BACKS) { device.pressBack() }
+            }
+            "$way " + if (gone) "closed it" else "left it up"
+        }
+        val result = "the picker from the stack's menu: " + closed.joinToString(", ")
+        check(closed.all { it.endsWith("closed it") }) { result }
+        return result
+    }
+
+    // A two-widget stack on page 0 (another app's widget and the glance
+    // widget, showing): its glance widget's id and the stack's bounds.
+    private fun plainStack(): Pair<Int, android.graphics.Rect> {
+        allowWidgets()
+        val other = otherWidget() ?: error("no widget but NovaRedux's own to stack")
+        val first = bind(other.provider)
+        val second = bind(glance)
+        val stack = LauncherItem(
+            id = "tour-stack", itemType = ItemType.WIDGET, container = ContainerType.WORKSPACE,
+            page = 0, cellX = 0, cellY = 0, spanX = cols, spanY = 2,
+            appWidgetId = first, widgetProvider = other.provider.flattenToString(),
+            label = other.loadLabel(context.packageManager),
+            stack = listOf(StackedWidget(second, glance.flattenToString(), serial, "At a glance")),
+            stackShown = 1
+        )
+        layout(listOf(stack, appItem(app(*SETTINGS), 0, ROW)))
+        showHome()
+        device.wait(Until.findObject(By.text(glanceDate())), WAIT_MS) ?: error("the stack's glance widget didn't show")
+        var box = android.graphics.Rect()
+        onLauncher { launcher ->
+            val host = widgetHost(launcher.window.decorView, second) ?: error("no host view for the glance widget")
+            val stackView = host.parent as View
+            val at = IntArray(2)
+            stackView.getLocationOnScreen(at)
+            box = android.graphics.Rect(at[0], at[1], at[0] + stackView.width, at[1] + stackView.height)
+        }
+        return second to box
+    }
+
+    // Edit mode's widget sheet: "hidden", or its state and how far up it is.
+    private fun editSheet(): String {
+        var said = "hidden"
+        onLauncher { launcher ->
+            val sheet = launcher.findViewById<View>(R.id.editWidgetSheet)
+            val behavior = com.google.android.material.bottomsheet.BottomSheetBehavior.from(sheet)
+            val parentHeight = (sheet.parent as View).height
+            val showing = sheet.isShown && sheet.top < parentHeight
+            if (showing || behavior.state != com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN) {
+                said = "shown (state ${behavior.state}, top ${sheet.top} of $parentHeight)"
+            }
+        }
+        return said
+    }
+
+    // The sheet put away by hand, so the next swipe starts as the first.
+    private fun closeEditSheet() {
+        onLauncher { launcher ->
+            val sheet = launcher.findViewById<View>(R.id.editWidgetSheet)
+            com.google.android.material.bottomsheet.BottomSheetBehavior.from(sheet).state =
+                com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN
+        }
+        SystemClock.sleep(SETTLE_MS)
     }
 
     // The bound widget's host view in the launcher's views.
@@ -1799,6 +1929,11 @@ class FeatureTour {
         const val FRAME_MS = 16L
         const val HELD_MS = 700L
         const val MAX_BACKS = 4
+        // A real finger's swipe: a sixth of the screen in six moves, and a
+        // tap above a sheet at a tenth of the height.
+        const val SWIPE_SHARE = 6
+        const val QUICK_STEPS = 6
+        const val TOP_TAP_SHARE = 10
         const val SEARCH_CLEAR_DP = 52
         const val WAVE_MS = 400L
         // Calm mode's list: room under the tabs, and names a list's size.
