@@ -130,6 +130,12 @@ class HomeEditController(
         binding.editWidgetSearch.setOnFocusChangeListener { _, focused ->
             if (focused && isOpen) behavior.state = BottomSheetBehavior.STATE_EXPANDED
         }
+        // A recreated activity gets the sheet's last state back from the
+        // saved state, after this: up from an edit mode that's no longer
+        // open, it goes down.
+        binding.editWidgetSheet.post {
+            if (!isOpen && behavior.state in SHOWN_STATES) behavior.state = BottomSheetBehavior.STATE_HIDDEN
+        }
         behavior.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
             override fun onStateChanged(bottomSheet: View, newState: Int) {
                 // Swiping the sheet away leaves edit mode as a whole.
