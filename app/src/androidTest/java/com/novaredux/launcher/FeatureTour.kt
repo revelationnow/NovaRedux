@@ -1998,8 +1998,10 @@ class FeatureTour {
         const val SWIPE_SHARE = 6
         const val QUICK_STEPS = 6
         const val TOP_TAP_SHARE = 10
-        // How far into the sheet a finger takes it: its handle's band.
-        const val SHEET_GRIP_PX = 24
+        // How far into the sheet a finger takes it: its title row, below
+        // the handle (a drag down from the handle of an open sheet starts
+        // under the status bar's edge, where the shade takes it).
+        const val SHEET_GRIP_PX = 130
         const val SEARCH_CLEAR_DP = 52
         const val WAVE_MS = 400L
         // Calm mode's list: room under the tabs, and names a list's size.

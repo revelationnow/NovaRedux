@@ -21,14 +21,15 @@ import kotlin.math.abs
 // the page; an upright one is left to the widget's own scrolling and to the
 // home gestures. The stack goes round: past the last comes the first.
 //
-// It claims a sideways move once it passes the touch slop, and not before:
-// the page pager waits for the paging slop, twice that, so it hasn't taken
-// the move yet. It used to ask its parents not to intercept from the press
-// on and let them again on an upright move; that request made the
-// CoordinatorLayout reset its behaviors' touch state, and let back in
-// mid-stream, edit mode's widget sheet read the upright move as a drag of
-// its own and came up from the bottom under a scroll on a list widget in a
-// stack, with edit mode not open to take it down again.
+// Its parents are kept out from the press to the lift, the page pager
+// included, which would otherwise take a quick sideways move before the
+// stack's slop is read: one event's move can pass both slops at once. They
+// aren't let back in on an upright move, as they once were: the first
+// request makes the CoordinatorLayout reset its behaviors' touch state, and
+// let back in mid-stream, edit mode's widget sheet read the upright move as
+// a drag of its own and came up from the bottom, with edit mode not open to
+// take it down again. No parent needs an upright move from here: the home
+// swipes and the drawer pull are the activity's, ahead of the views.
 class WidgetStackView(context: Context) : FrameLayout(context) {
 
     // A swipe or TalkBack brought another widget up.
@@ -80,14 +81,14 @@ class WidgetStackView(context: Context) : FrameLayout(context) {
                 downX = ev.x
                 downY = ev.y
                 swiping = false
+                // Sideways is the stack's; upright, the widget's own.
+                parent?.requestDisallowInterceptTouchEvent(true)
             }
             MotionEvent.ACTION_MOVE -> {
                 val dx = abs(ev.x - downX)
                 val dy = abs(ev.y - downY)
                 if (!swiping && dx > slop && dx > dy) {
                     swiping = true
-                    // The rest of the swipe is the stack's.
-                    parent?.requestDisallowInterceptTouchEvent(true)
                     velocity = VelocityTracker.obtain().also { it.addMovement(ev) }
                 }
             }
