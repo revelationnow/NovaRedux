@@ -331,8 +331,12 @@ class FeatureTour {
     // move well past the slop, so no long press). Anoop saw a list of
     // widgets slide up from the bottom and stay: edit mode's widget sheet
     // is a bottom sheet in the same CoordinatorLayout, so its state and
-    // place are read after each, as well as what else is up.
+    // place are read after each, as well as what else is up. First with
+    // the home swipes bound to nothing, so the views get the whole stream
+    // as they do under a widget's scrolling content; then on a list.
     private fun stackSwipe(): String {
+        val unbound = setOf("SWIPE_UP:NONE", "SWIPE_DOWN:NONE")
+        setPrefs { it[stringSetPreferencesKey(Pref.gestureBindings.key.name)] = unbound }
         val (glanceId, box) = plainStack()
         val x = box.centerX().toFloat()
         val y = box.centerY().toFloat()
@@ -340,8 +344,11 @@ class FeatureTour {
         val seen = mutableListOf<String>()
         val swipes = listOf("up" to -1, "down" to 1, "list-up" to -1, "list-down" to 1)
         for ((name, sign) in swipes) {
-            // Then the same on a list, as a list widget's content.
+            // Then the same on a list, as a list widget's content, with the
+            // home swipes back as they come.
             if (name == "list-up") {
+                setPrefs { it.remove(stringSetPreferencesKey(Pref.gestureBindings.key.name)) }
+                showHome()
                 onLauncher { launcher ->
                     widgetHost(launcher.window.decorView, glanceId)?.updateAppWidget(listViews())
                 }
@@ -355,6 +362,8 @@ class FeatureTour {
             }
             touch(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, x, y + sign * step * QUICK_STEPS)
             SystemClock.sleep(SETTLE_MS)
+            // A swipe down that the shade took is put back.
+            device.executeShellCommand("cmd statusbar collapse")
             val sheet = editSheet()
             val up = overHome()
             shot("stack-swipe-$name")
