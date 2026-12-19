@@ -147,6 +147,7 @@ class FeatureTour {
             "calendar" to ::calendarSearch,
             "font" to ::labelFont,
             "stack" to ::widgetStack,
+            "stack-scroll" to ::stackScroll,
             "panel" to ::widgetPanel,
             "blur" to ::blur,
             "recents" to ::recentsRow,
@@ -271,6 +272,128 @@ class FeatureTour {
         check(device.hasObject(By.desc(marker.label))) { "the swipe changed the page instead of turning the stack" }
         shot("stack-turned")
         return "the glance widget showed \"$date\" on a stack with ${stack.label}; a swipe turned it"
+    }
+
+    // #10: scrolling on a stack, at a finger's pace. The showing widget's
+    // views are swapped for a long list (a list widget's stand-in), then:
+    // a drag up and back down on it, a press held a moment before a drag,
+    // a sideways drag, and a drag up on the other, unscrolling widget. Each
+    // is photographed with what it left up (the widget picker, edit mode,
+    // the stack's menu, the drawer) and how many Backs that took to close.
+    private fun stackScroll(): String {
+        allowWidgets()
+        val other = otherWidget() ?: error("no widget but NovaRedux's own to stack")
+        val first = bind(other.provider)
+        val second = bind(glance)
+        val stack = LauncherItem(
+            id = "tour-stack", itemType = ItemType.WIDGET, container = ContainerType.WORKSPACE,
+            page = 0, cellX = 0, cellY = 0, spanX = cols, spanY = 2,
+            appWidgetId = first, widgetProvider = other.provider.flattenToString(),
+            label = other.loadLabel(context.packageManager),
+            stack = listOf(StackedWidget(second, glance.flattenToString(), serial, "At a glance")),
+            stackShown = 1
+        )
+        layout(listOf(stack, appItem(app(*SETTINGS), 0, ROW)))
+        showHome()
+        device.wait(Until.findObject(By.text(glanceDate())), WAIT_MS) ?: error("the stack's glance widget didn't show")
+        onLauncher { launcher ->
+            val host = widgetHost(launcher.window.decorView, second) ?: error("no host view for the glance widget")
+            host.updateAppWidget(listViews())
+        }
+        val list = device.wait(Until.findObject(By.text("Row 1")), WAIT_MS)?.parent?.visibleBounds
+            ?: error("the list didn't show in the stack")
+        val x = list.centerX()
+        val reach = list.height() * 2 / 5
+        val seen = mutableListOf<String>()
+        fun tried(name: String, from: android.graphics.Point, to: android.graphics.Point, holdMs: Long = TAP_MS) {
+            fingerDrag(from, to, holdMs)
+            SystemClock.sleep(SETTLE_MS)
+            val up = overHome()
+            shot("stack-scroll-$name")
+            val row = firstListRow(second)
+            seen += "$name: " + (if (up.isEmpty()) "nothing up" else "$up up, " + closedBy()) + ", list at row $row"
+        }
+        val middle = android.graphics.Point(x, list.centerY())
+        tried("up", middle, android.graphics.Point(x, list.centerY() - reach))
+        tried("down", middle, android.graphics.Point(x, list.centerY() + reach))
+        tried("held", middle, android.graphics.Point(x, list.centerY() - reach), HELD_MS)
+        tried("sideways", middle, android.graphics.Point(list.left + list.width() / 8, list.centerY()))
+        tried("other-up", middle, android.graphics.Point(x, list.centerY() - reach))
+        val result = seen.joinToString("; ")
+        check(seen.none { "picker" in it || "edit mode" in it }) { result }
+        check(seen.none { "didn't close" in it }) { result }
+        return result
+    }
+
+    // The bound widget's host view in the launcher's views.
+    private fun widgetHost(view: View, widgetId: Int): android.appwidget.AppWidgetHostView? {
+        if (view is android.appwidget.AppWidgetHostView && view.appWidgetId == widgetId) return view
+        if (view !is ViewGroup) return null
+        for (i in 0 until view.childCount) widgetHost(view.getChildAt(i), widgetId)?.let { return it }
+        return null
+    }
+
+    // A long list in the framework's own layouts, which any host can show.
+    private fun listViews(): android.widget.RemoteViews {
+        val items = android.widget.RemoteViews.RemoteCollectionItems.Builder().setViewTypeCount(1)
+        for (row in 1..LIST_ROWS) {
+            val view = android.widget.RemoteViews("android", android.R.layout.simple_list_item_1)
+            view.setTextViewText(android.R.id.text1, "Row $row")
+            items.addItem(row.toLong(), view)
+        }
+        return android.widget.RemoteViews("android", android.R.layout.list_content).apply {
+            setRemoteAdapter(android.R.id.list, items.build())
+        }
+    }
+
+    // The list's first row on screen (1 at the top), 0 with no list showing.
+    private fun firstListRow(widgetId: Int): Int {
+        var row = 0
+        onLauncher { launcher ->
+            val host = widgetHost(launcher.window.decorView, widgetId)
+            val list = host?.findViewById<android.widget.ListView>(android.R.id.list)
+            if (list != null && list.isShown) row = list.firstVisiblePosition + 1
+        }
+        return row
+    }
+
+    // What a gesture left up over home, if anything.
+    private fun overHome(): String {
+        var editing = false
+        onLauncher { editing = it.editModeOpen }
+        return when {
+            device.hasObject(By.res(appId, "widgetPickerRecycler")) -> "the widget picker"
+            editing -> "edit mode"
+            device.hasObject(By.text(context.getString(R.string.stack_add_widget))) -> "the stack's menu"
+            device.hasObject(By.res(appId, "drawerSheet")) -> "the drawer"
+            else -> ""
+        }
+    }
+
+    // Backs until nothing is up: how many it took.
+    private fun closedBy(): String {
+        for (press in 1..MAX_BACKS) {
+            device.pressBack()
+            SystemClock.sleep(SETTLE_MS)
+            if (overHome().isEmpty()) return if (press == 1) "closed by Back" else "closed by $press Backs"
+        }
+        shot("stack-scroll-stuck")
+        return "didn't close after $MAX_BACKS Backs"
+    }
+
+    // A finger's drag: down, held `holdMs`, moved to `to` at a finger's pace
+    // and lifted there.
+    private fun fingerDrag(from: android.graphics.Point, to: android.graphics.Point, holdMs: Long) {
+        val down = SystemClock.uptimeMillis()
+        touch(down, down, MotionEvent.ACTION_DOWN, from.x.toFloat(), from.y.toFloat())
+        SystemClock.sleep(holdMs)
+        for (step in 1..DRAG_STEPS) {
+            val x = from.x + (to.x - from.x) * step / DRAG_STEPS.toFloat()
+            val y = from.y + (to.y - from.y) * step / DRAG_STEPS.toFloat()
+            touch(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_MOVE, x, y)
+            SystemClock.sleep(FRAME_MS)
+        }
+        touch(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, to.x.toFloat(), to.y.toFloat())
     }
 
     // #14: a swipe up on an icon opens a widget in a panel by it.
@@ -1668,6 +1791,14 @@ class FeatureTour {
         // The wave alphabet's touch band's middle, in from the edge
         // (WaveAlphabetView's BAND_DP / 2), and long enough for its wave.
         const val STRIP_MIDDLE_DP = 24
+        // A scroll on a stack: the stand-in list's rows; a drag's steps and
+        // their spacing (a finger's pace), a press held past a long press
+        // before its drag, and how many Backs may close what one left up.
+        const val LIST_ROWS = 40
+        const val DRAG_STEPS = 30
+        const val FRAME_MS = 16L
+        const val HELD_MS = 700L
+        const val MAX_BACKS = 4
         const val SEARCH_CLEAR_DP = 52
         const val WAVE_MS = 400L
         // Calm mode's list: room under the tabs, and names a list's size.
