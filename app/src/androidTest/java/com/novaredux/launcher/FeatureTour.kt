@@ -387,9 +387,9 @@ class FeatureTour {
         val down = SystemClock.uptimeMillis()
         touch(down, down, MotionEvent.ACTION_DOWN, from.x.toFloat(), from.y.toFloat())
         SystemClock.sleep(holdMs)
-        for (step in 1..DRAG_STEPS) {
-            val x = from.x + (to.x - from.x) * step / DRAG_STEPS.toFloat()
-            val y = from.y + (to.y - from.y) * step / DRAG_STEPS.toFloat()
+        for (step in 1..FINGER_STEPS) {
+            val x = from.x + (to.x - from.x) * step / FINGER_STEPS.toFloat()
+            val y = from.y + (to.y - from.y) * step / FINGER_STEPS.toFloat()
             touch(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_MOVE, x, y)
             SystemClock.sleep(FRAME_MS)
         }
@@ -1795,7 +1795,7 @@ class FeatureTour {
         // their spacing (a finger's pace), a press held past a long press
         // before its drag, and how many Backs may close what one left up.
         const val LIST_ROWS = 40
-        const val DRAG_STEPS = 30
+        const val FINGER_STEPS = 30
         const val FRAME_MS = 16L
         const val HELD_MS = 700L
         const val MAX_BACKS = 4
