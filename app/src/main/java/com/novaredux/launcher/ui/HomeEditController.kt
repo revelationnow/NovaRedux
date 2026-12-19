@@ -65,12 +65,18 @@ class HomeEditController(
     // Inflated on first use; the overlay carries the marker and the chips.
     private var overlay: ViewEditModeBinding? = null
 
+    // Draggable only while edit mode is open (enter, exit): hidden, the
+    // sheet still sits in the CoordinatorLayout under the home screen, and a
+    // behavior whose touch state was reset mid-stream once read a scroll on
+    // a widget as a drag of the sheet, which came up with edit mode closed
+    // and nothing to take it down (#10).
     private val behavior: BottomSheetBehavior<*> =
         BottomSheetBehavior.from(binding.editWidgetSheet).apply {
             isHideable = true
             skipCollapsed = false
             peekHeight = 0
             state = BottomSheetBehavior.STATE_HIDDEN
+            isDraggable = false
         }
 
     private val adapter = WidgetPickerAdapter(
@@ -128,6 +134,8 @@ class HomeEditController(
             override fun onStateChanged(bottomSheet: View, newState: Int) {
                 // Swiping the sheet away leaves edit mode as a whole.
                 if (newState == BottomSheetBehavior.STATE_HIDDEN && isOpen) exit()
+                // Up with edit mode closed, it goes straight back down.
+                if (!isOpen && newState in SHOWN_STATES) behavior.state = BottomSheetBehavior.STATE_HIDDEN
                 // Back at its peek, the field is out of sight under the
                 // keyboard: the keyboard goes.
                 if (newState == BottomSheetBehavior.STATE_COLLAPSED && binding.editWidgetSearch.hasFocus()) {
@@ -178,6 +186,7 @@ class HomeEditController(
     fun enter() {
         if (isOpen) return
         isOpen = true
+        behavior.isDraggable = true
         val ov = overlay ?: ViewEditModeBinding.bind(binding.editModeStub.inflate()).also { inflated ->
             overlay = inflated
             inflated.editHomeMarker.setOnClickListener {
@@ -293,6 +302,7 @@ class HomeEditController(
     fun exit() {
         if (!isOpen) return
         isOpen = false
+        behavior.isDraggable = false
         host.cancelPageDrag()
         // The search field would keep the window's focus on the home screen,
         // and the keyboard would come back with it on every return home.
@@ -361,6 +371,12 @@ class HomeEditController(
 
 
     private companion object {
+        // The sheet's resting states other than hidden.
+        val SHOWN_STATES = setOf(
+            BottomSheetBehavior.STATE_COLLAPSED,
+            BottomSheetBehavior.STATE_HALF_EXPANDED,
+            BottomSheetBehavior.STATE_EXPANDED
+        )
         const val MIN_SCALE = 0.5f
         const val MAX_SCALE = 0.84f
         const val PEEK_FRACTION = 0.22f

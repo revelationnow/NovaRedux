@@ -150,6 +150,7 @@ class FeatureTour {
             "stack-scroll" to ::stackScroll,
             "stack-swipe" to ::stackSwipe,
             "stack-add" to ::stackAdd,
+            "edit-sheet" to ::editSheetDrags,
             "panel" to ::widgetPanel,
             "blur" to ::blur,
             "recents" to ::recentsRow,
@@ -462,6 +463,50 @@ class FeatureTour {
             }
         }
         return said
+    }
+
+    // Edit mode's widget sheet still drags while edit mode is open, the only
+    // time it may now (#10): a long press on empty space opens edit mode
+    // with the sheet at its peek, a drag up opens it, and a drag down puts
+    // it away and leaves edit mode.
+    private fun editSheetDrags(): String {
+        layout(listOf(appItem(app(*SETTINGS), 0, ROW)))
+        showHome()
+        val x = device.displayWidth / 2f
+        val press = SystemClock.uptimeMillis()
+        touch(press, press, MotionEvent.ACTION_DOWN, x, device.displayHeight / 4f)
+        SystemClock.sleep(HELD_MS)
+        touch(press, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, x, device.displayHeight / 4f)
+        SystemClock.sleep(SETTLE_MS)
+        var editing = false
+        onLauncher { editing = it.editModeOpen }
+        check(editing) { "a long press on empty space didn't open edit mode" }
+        val peek = editSheet()
+        shot("edit-sheet-peek")
+        fingerDrag(sheetTop(), android.graphics.Point(x.toInt(), device.displayHeight / TOP_TAP_SHARE), FRAME_MS)
+        SystemClock.sleep(SETTLE_MS)
+        val opened = editSheet()
+        shot("edit-sheet-open")
+        fingerDrag(sheetTop(), android.graphics.Point(x.toInt(), device.displayHeight - 1), FRAME_MS)
+        SystemClock.sleep(SETTLE_MS)
+        onLauncher { editing = it.editModeOpen }
+        val closed = editSheet()
+        val result = "edit mode's sheet at its peek: $peek; dragged up: $opened; dragged down: $closed, " +
+            if (editing) "edit mode still open" else "edit mode left"
+        check(peek.contains("state 4") && opened.contains("state 3") && closed == "hidden" && !editing) { result }
+        return result
+    }
+
+    // Where a finger takes edit mode's widget sheet by its top edge.
+    private fun sheetTop(): android.graphics.Point {
+        var top = 0
+        onLauncher { launcher ->
+            val sheet = launcher.findViewById<View>(R.id.editWidgetSheet)
+            val at = IntArray(2)
+            sheet.getLocationOnScreen(at)
+            top = at[1]
+        }
+        return android.graphics.Point(device.displayWidth / 2, top + SHEET_GRIP_PX)
     }
 
     // The sheet put away by hand, so the next swipe starts as the first.
@@ -1953,6 +1998,8 @@ class FeatureTour {
         const val SWIPE_SHARE = 6
         const val QUICK_STEPS = 6
         const val TOP_TAP_SHARE = 10
+        // How far into the sheet a finger takes it: its handle's band.
+        const val SHEET_GRIP_PX = 24
         const val SEARCH_CLEAR_DP = 52
         const val WAVE_MS = 400L
         // Calm mode's list: room under the tabs, and names a list's size.

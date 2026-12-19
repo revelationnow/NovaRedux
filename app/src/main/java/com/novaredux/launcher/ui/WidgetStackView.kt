@@ -20,6 +20,15 @@ import kotlin.math.abs
 // and which is up. A sideways move on it is the stack's, so it doesn't turn
 // the page; an upright one is left to the widget's own scrolling and to the
 // home gestures. The stack goes round: past the last comes the first.
+//
+// It claims a sideways move once it passes the touch slop, and not before:
+// the page pager waits for the paging slop, twice that, so it hasn't taken
+// the move yet. It used to ask its parents not to intercept from the press
+// on and let them again on an upright move; that request made the
+// CoordinatorLayout reset its behaviors' touch state, and let back in
+// mid-stream, edit mode's widget sheet read the upright move as a drag of
+// its own and came up from the bottom under a scroll on a list widget in a
+// stack, with edit mode not open to take it down again.
 class WidgetStackView(context: Context) : FrameLayout(context) {
 
     // A swipe or TalkBack brought another widget up.
@@ -71,15 +80,14 @@ class WidgetStackView(context: Context) : FrameLayout(context) {
                 downX = ev.x
                 downY = ev.y
                 swiping = false
-                // Sideways is the stack's until the move says otherwise.
-                parent?.requestDisallowInterceptTouchEvent(true)
             }
             MotionEvent.ACTION_MOVE -> {
                 val dx = abs(ev.x - downX)
                 val dy = abs(ev.y - downY)
-                if (!swiping && dy > slop && dy > dx) parent?.requestDisallowInterceptTouchEvent(false)
                 if (!swiping && dx > slop && dx > dy) {
                     swiping = true
+                    // The rest of the swipe is the stack's.
+                    parent?.requestDisallowInterceptTouchEvent(true)
                     velocity = VelocityTracker.obtain().also { it.addMovement(ev) }
                 }
             }
