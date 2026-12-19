@@ -467,8 +467,8 @@ class FeatureTour {
 
     // Edit mode's widget sheet still drags while edit mode is open, the only
     // time it may now (#10): a long press on empty space opens edit mode
-    // with the sheet at its peek, a drag up opens it, and a drag down puts
-    // it away and leaves edit mode.
+    // with the sheet at its peek, a drag up opens it, a drag down takes it
+    // back to its peek, and another puts it away and leaves edit mode.
     private fun editSheetDrags(): String {
         layout(listOf(appItem(app(*SETTINGS), 0, ROW)))
         showHome()
@@ -489,11 +489,15 @@ class FeatureTour {
         shot("edit-sheet-open")
         fingerDrag(sheetTop(), android.graphics.Point(x.toInt(), device.displayHeight - 1), FRAME_MS)
         SystemClock.sleep(SETTLE_MS)
+        val lowered = editSheet()
+        fingerDrag(sheetTop(), android.graphics.Point(x.toInt(), device.displayHeight - 1), FRAME_MS)
+        SystemClock.sleep(SETTLE_MS)
         onLauncher { editing = it.editModeOpen }
         val closed = editSheet()
-        val result = "edit mode's sheet at its peek: $peek; dragged up: $opened; dragged down: $closed, " +
-            if (editing) "edit mode still open" else "edit mode left"
-        check(peek.contains("state 4") && opened.contains("state 3") && closed == "hidden" && !editing) { result }
+        val result = "edit mode's sheet at its peek: $peek; dragged up: $opened; dragged down: $lowered; " +
+            "and again: $closed, " + if (editing) "edit mode still open" else "edit mode left"
+        val ok = peek.contains("state 4") && opened.contains("state 3") && lowered.contains("state 4")
+        check(ok && closed == "hidden" && !editing) { result }
         return result
     }
 
