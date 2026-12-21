@@ -76,9 +76,9 @@ jobs:
         run: |
           case "$TAG" in
             connect-v*) module=connect; title="NovaRedux Connect"; file=NovaRedux-Connect; version="${TAG#connect-}"
-                        notes_dir=connect/fastlane/metadata/android/en-US/changelogs ;;
+                        notes_dir=connect/fastlane/metadata/android/en-US/changelogs; latest=false ;;
             v*)         module=app; title=NovaRedux; file=NovaRedux; version="$TAG"
-                        notes_dir=fastlane/metadata/android/en-US/changelogs ;;
+                        notes_dir=fastlane/metadata/android/en-US/changelogs; latest=true ;;
             *) echo "::error::$TAG is neither vX.Y.Z nor connect-vX.Y.Z."; exit 1 ;;
           esac
           declared=$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' "$module/build.gradle.kts")
@@ -96,6 +96,9 @@ jobs:
             echo "TITLE=$title $version"
             echo "APK_NAME=$file-$version.apk"
             echo "NOTES=$notes_dir/$code.txt"
+            # The repository's Latest release is always the launcher's, for
+            # people and for Obtainium (docs/OBTAINIUM.md); Connect's aren't.
+            echo "LATEST=$latest"
           } >> "$GITHUB_ENV"
 
       # The keystore lands in local/, which .gitignore keeps out of the repo,
@@ -172,7 +175,8 @@ jobs:
             printf '\n\nSigning certificate SHA-256: `%s`\n' "$CERT_SHA256"
             printf 'How to check this APK: [SECURITY.md](https://github.com/%s/blob/%s/SECURITY.md#checking-an-apk)\n' "$GITHUB_REPOSITORY" "$TAG"
           } > "$RUNNER_TEMP/notes.md"
-          gh release create "$TAG" "out/$APK_NAME" out/SHA256SUMS --verify-tag --title "$TITLE" --notes-file "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" "out/$APK_NAME" out/SHA256SUMS --verify-tag --title "$TITLE" \
+            --notes-file "$RUNNER_TEMP/notes.md" --latest="$LATEST"
 
       - name: Remove the key
         if: always()

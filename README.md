@@ -25,6 +25,10 @@ NovaRedux keeps what made Nova great and leaves out everything that came after t
 
 NovaRedux is built on upstream Supernova v0.2.8 (commit `5b63c43`), with Supernova's fixes through v0.2.9 ported, and adds the Nova features in the tracker below. There are no NovaRedux releases yet: the first, v0.3.0, is ready to tag ([docs/RELEASING.md](docs/RELEASING.md)). Meanwhile, [Supernova is on F-Droid](https://f-droid.org/packages/com.supernova.launcher/).
 
+Releases install and update through [Obtainium](https://github.com/ImranR98/Obtainium) once they're out; the badge opens it with NovaRedux's settings filled in, and [docs/OBTAINIUM.md](docs/OBTAINIUM.md) has NovaRedux Connect and how to add either by hand.
+
+[<img src="docs/images/badge_obtainium.png" alt="Get it on Obtainium" height="60">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.revelationnow.novaredux%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Frevelationnow%2FNovaRedux%22%2C%22author%22%3A%22revelationnow%22%2C%22name%22%3A%22NovaRedux%22%2C%22additionalSettings%22%3A%22%7B%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5ENovaRedux%20v%5C%22%7D%22%7D)
+
 ## Nova parity tracker
 
 Every Nova feature through 7.0.58 and the pre-sale 8.0 beta, grouped the way Nova Settings grouped them. **Since** is the Nova version that added the feature, where a changelog or store listing says so; `1.x` means it was already in the 2012 listings. **Prime** marks features that needed Nova Launcher Prime.

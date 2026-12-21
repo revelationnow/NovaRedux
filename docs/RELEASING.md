@@ -68,13 +68,17 @@ keyPassword=...
 
 The workflow checks that the tag matches `versionName` and that the notes
 exist, then builds, signs, checks the signature and publishes
-`NovaRedux-v0.3.0.apk` with a `SHA256SUMS` file.
+`NovaRedux-v0.3.0.apk` with a `SHA256SUMS` file, titled `NovaRedux v0.3.0` and
+marked the repository's Latest release. Obtainium finds it by that title
+([OBTAINIUM.md](OBTAINIUM.md)), so keep the title's form.
 
 ## Each release of NovaRedux Connect
 
 The same, in `connect/build.gradle.kts` and
 `connect/fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`, with a
-tag of the form `connect-v0.1.0`. Its APK is `NovaRedux-Connect-v0.1.0.apk`.
+tag of the form `connect-v0.1.0`. Its APK is `NovaRedux-Connect-v0.1.0.apk`,
+in a release titled `NovaRedux Connect v0.1.0` that isn't marked Latest, so
+the launcher's stays the repository's Latest release.
 NovaRedux's prompt to install Connect opens the Releases page.
 
 ## Debug builds for testing
