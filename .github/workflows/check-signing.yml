@@ -1,0 +1,67 @@
+# Checks the four signing secrets the Release workflow uses
+# (docs/RELEASING.md), and builds and publishes nothing: the keystore
+# decodes, opens with its password and holds a key under the alias, and that
+# key signs with its own password, as the release build will. It prints the
+# certificate's details and SHA-256, which every release's notes give too,
+# and F-Droid's form of it. Run it from the Actions tab once the secrets are
+# in, and again after changing any of them.
+name: Check signing secrets
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      # The JDK the release build signs with.
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Open the keystore and sign with its key
+        env:
+          KEYSTORE: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          missing=""
+          [ -n "$KEYSTORE" ] || missing="$missing SIGNING_KEYSTORE_BASE64"
+          [ -n "$STORE_PASSWORD" ] || missing="$missing SIGNING_STORE_PASSWORD"
+          [ -n "$KEY_ALIAS" ] || missing="$missing SIGNING_KEY_ALIAS"
+          [ -n "$KEY_PASSWORD" ] || missing="$missing SIGNING_KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::These secrets aren't set:$missing"
+            exit 1
+          fi
+          work="$RUNNER_TEMP/signing"
+          mkdir -p "$work"
+          trap 'rm -rf "$work"' EXIT
+          if ! printf '%s' "$KEYSTORE" | base64 -d > "$work/release.jks" 2>/dev/null; then
+            echo "::error::SIGNING_KEYSTORE_BASE64 isn't base64: paste the whole output of the base64 command, as one line"
+            exit 1
+          fi
+          if ! "$JAVA_HOME/bin/keytool" -list -v -keystore "$work/release.jks" -storepass:env STORE_PASSWORD \
+              -alias "$KEY_ALIAS" > "$work/list.txt" 2>&1; then
+            sed 's/^/  /' "$work/list.txt"
+            echo "::error::The keystore didn't open with SIGNING_STORE_PASSWORD, or has no key under SIGNING_KEY_ALIAS"
+            exit 1
+          fi
+          grep -E '^(Alias name|Entry type|Owner|Valid from|Signature algorithm name|Subject Public Key Algorithm):|SHA256:' "$work/list.txt"
+          printf 'signing check\n' > "$work/check.txt"
+          (cd "$work" && "$JAVA_HOME/bin/jar" cf check.jar check.txt)
+          if ! "$JAVA_HOME/bin/jarsigner" -keystore "$work/release.jks" -storepass:env STORE_PASSWORD \
+              -keypass:env KEY_PASSWORD "$work/check.jar" "$KEY_ALIAS" > "$work/sign.txt" 2>&1; then
+            sed 's/^/  /' "$work/sign.txt"
+            echo "::error::The key didn't open with SIGNING_KEY_PASSWORD (for a keystore keytool made, that's the keystore's own password)"
+            exit 1
+          fi
+          digest="$(sed -n 's/^.*SHA256: *//p' "$work/list.txt" | head -n 1)"
+          echo "Signing certificate SHA-256: $digest"
+          echo "As F-Droid's AllowedAPKSigningKeys wants it: $(printf '%s' "$digest" | tr -d ':' | tr 'A-F' 'a-f')"
+          echo "The four signing secrets work."

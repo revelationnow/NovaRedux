@@ -12,34 +12,75 @@ key the installed app was signed with, so the key is made once and kept.
 
 ## Once: the signing key
 
-1. Make a keystore, and keep it and its passwords somewhere safe outside the
-   repository (a password manager). Losing it means no more updates for
-   anyone who installed a release.
+You need a JDK's `keytool` (any JDK 17 or later) and a computer you trust.
+Android Studio carries one:
+`C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe` on Windows,
+`/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/keytool` on
+macOS. The keystore and its password never go anywhere but your own safe
+places and the repository's secrets: not into the repository, an issue, a
+chat or an email.
+
+1. Make the keystore:
 
    ```sh
-   keytool -genkeypair -v -keystore novaredux-release.jks -alias novaredux \
-       -keyalg RSA -keysize 4096 -validity 36500
+   keytool -genkeypair -v -storetype PKCS12 -keystore novaredux-release.jks \
+       -alias novaredux -keyalg RSA -keysize 4096 -validity 36500 \
+       -dname "CN=NovaRedux"
    ```
 
-   Passwords without a backslash keep `keystore.properties` simple.
+   On Windows, put it on one line, without the backslashes. It asks for a
+   new password twice. That one password opens the keystore and the key in
+   it: a PKCS12 keystore, keytool's kind, has no second one. Use a long one
+   without a backslash, which keeps `keystore.properties` simple. `-dname` is the name in the certificate, which anyone can read
+   from every APK, so it names the project rather than you; without it,
+   keytool asks for your name, organisation and town.
 
-2. Add four repository secrets, under Settings > Secrets and variables >
+2. Keep a copy of `novaredux-release.jks` and its password somewhere safe
+   outside the repository (a password manager takes both), and a second copy
+   offline. Losing either means no more updates for anyone who installed a
+   release: Android only installs an update signed with the same key.
+
+3. Add four repository secrets, under Settings > Secrets and variables >
    Actions > New repository secret:
 
    | Secret | Value |
    |---|---|
-   | `SIGNING_KEYSTORE_BASE64` | `base64 -w0 novaredux-release.jks` (macOS: `base64 -i novaredux-release.jks`) |
-   | `SIGNING_STORE_PASSWORD` | the keystore's password |
+   | `SIGNING_KEYSTORE_BASE64` | the keystore as one line of base64 (below) |
+   | `SIGNING_STORE_PASSWORD` | the password |
    | `SIGNING_KEY_ALIAS` | `novaredux`, or the alias you chose |
-   | `SIGNING_KEY_PASSWORD` | the key's password |
+   | `SIGNING_KEY_PASSWORD` | the password again |
 
-3. Note the key's SHA-256 certificate fingerprint, for F-Droid:
+   The base64, copied to the clipboard:
+
+   - Linux: `base64 -w0 novaredux-release.jks | xclip -selection clipboard`
+     (or `> keystore.b64` and copy it from there)
+   - macOS: `base64 -i novaredux-release.jks | pbcopy`
+   - Windows (PowerShell):
+     `[Convert]::ToBase64String([IO.File]::ReadAllBytes("novaredux-release.jks")) | Set-Clipboard`
+
+   With the GitHub CLI instead, which keeps the values out of the clipboard:
+
+   ```sh
+   # macOS: base64 -i novaredux-release.jks | gh secret set ...
+   base64 -w0 novaredux-release.jks | gh secret set SIGNING_KEYSTORE_BASE64 -R revelationnow/NovaRedux
+   gh secret set SIGNING_STORE_PASSWORD -R revelationnow/NovaRedux   # asks for it
+   gh secret set SIGNING_KEY_ALIAS -R revelationnow/NovaRedux -b novaredux
+   gh secret set SIGNING_KEY_PASSWORD -R revelationnow/NovaRedux     # the same password
+   ```
+
+   Delete any `keystore.b64` file afterwards.
+
+4. Check them: Actions > Check signing secrets > Run workflow. It opens the
+   keystore with the secrets, signs a test file with the key as the release
+   build will, and prints the certificate's SHA-256, also in F-Droid's form
+   (lowercase hex without colons). It builds and publishes nothing. The same
+   fingerprint, from your own copy:
 
    ```sh
    keytool -list -v -keystore novaredux-release.jks -alias novaredux | grep SHA256
    ```
 
-   F-Droid wants it as lowercase hex without colons.
+   The fingerprint isn't secret: every release's notes give it.
 
 To build signed APKs on your own computer, put the keystore and a
 `keystore.properties` in `local/` (git ignores it):
