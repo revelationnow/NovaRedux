@@ -80,7 +80,9 @@ chat or an email.
    keytool -list -v -keystore novaredux-release.jks -alias novaredux | grep SHA256
    ```
 
-   The fingerprint isn't secret: every release's notes give it.
+   The fingerprint isn't secret: every release's notes give it. NovaRedux's
+   is in SECURITY.md, and the Release and Check signing secrets workflows
+   hold it too (`PROJECT_CERT_SHA256`), so they stop on any other key.
 
 To build signed APKs on your own computer, put the keystore and a
 `keystore.properties` in `local/` (git ignores it):
@@ -95,23 +97,29 @@ keyPassword=...
 ## Each release of NovaRedux
 
 1. In `app/build.gradle.kts`, raise `versionCode` by one and set
-   `versionName` (`v0.3.0`).
+   `versionName` (`v1.0.0`).
 2. Write the release notes in
    `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`: what
    changed, for the people installing it, in under 500 characters. The app
    shows them under Settings > About > What's new, and F-Droid shows them too.
-3. Commit, then tag and push:
+3. Commit, then tag and push, from a clone that holds no Supernova tags.
+   Supernova has version tags of its own (v0.3.0 to v0.3.6), and
+   `gh repo clone` fetches them with upstream's history; then `git tag`
+   finds the name taken, and the push sends Supernova's tag here. A plain
+   `git clone` holds only NovaRedux's, and in a clone with Supernova as a
+   remote, `git config remote.upstream.tagOpt --no-tags` keeps its tags out
+   of later fetches. With `&&`, a failed `git tag` stops the push:
 
    ```sh
-   git tag v0.3.0
-   git push origin v0.3.0
+   git tag -a v1.0.0 -m "NovaRedux v1.0.0" && git push origin refs/tags/v1.0.0
    ```
 
 The workflow checks that the tag matches `versionName` and that the notes
-exist, then builds, signs, checks the signature and publishes
-`NovaRedux-v0.3.0.apk` with a `SHA256SUMS` file, titled `NovaRedux v0.3.0` and
-marked the repository's Latest release. Obtainium finds it by that title
-([OBTAINIUM.md](OBTAINIUM.md)), so keep the title's form.
+exist, then builds, signs, checks that the APK carries the project's key and
+no other, and publishes `NovaRedux-v1.0.0.apk` with a `SHA256SUMS` file,
+titled `NovaRedux v1.0.0` and marked the repository's Latest release.
+Obtainium finds it by that title ([OBTAINIUM.md](OBTAINIUM.md)), so keep the
+title's form.
 
 ## Each release of NovaRedux Connect
 

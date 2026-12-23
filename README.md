@@ -23,7 +23,7 @@ NovaRedux keeps what made Nova great and leaves out everything that came after t
 
 ## Status
 
-NovaRedux is built on upstream Supernova v0.2.8 (commit `5b63c43`), with Supernova's fixes through v0.2.9 ported, and adds the Nova features in the tracker below. There are no NovaRedux releases yet: the first, v0.3.0, is ready to tag ([docs/RELEASING.md](docs/RELEASING.md)). Meanwhile, [Supernova is on F-Droid](https://f-droid.org/packages/com.supernova.launcher/).
+NovaRedux is built on upstream Supernova v0.2.8 (commit `5b63c43`), with Supernova's fixes through v0.2.9 ported, and adds the Nova features in the tracker below. Its first release, v1.0.0, is on the [Releases page](https://github.com/revelationnow/NovaRedux/releases) and installs through [Obtainium](docs/OBTAINIUM.md). It isn't on F-Droid yet; [upstream Supernova is](https://f-droid.org/packages/com.supernova.launcher/).
 
 Releases install and update through [Obtainium](https://github.com/ImranR98/Obtainium) once they're out; the badge opens it with NovaRedux's settings filled in, and [docs/OBTAINIUM.md](docs/OBTAINIUM.md) has NovaRedux Connect and how to add either by hand.
 

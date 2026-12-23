@@ -1,8 +1,8 @@
 # Draft of NovaRedux's F-Droid metadata, for a merge request to fdroiddata
 # (https://gitlab.com/fdroid/fdroiddata) as metadata/io.github.revelationnow.novaredux.yml.
-# Before opening it (docs/RELEASING.md): put the release key's SHA-256
-# certificate fingerprint in AllowedAPKSigningKeys, and the first release's
-# version in Builds and Current*. F-Droid builds the tag from source and
+# AllowedAPKSigningKeys holds the release key's SHA-256 certificate
+# fingerprint (SECURITY.md), and Builds and Current* the first release,
+# v1.0.0. F-Droid builds the tag from source and
 # publishes the APK from the GitHub release (Binaries) when the two match:
 # a reproducible build, signed with the project's own key.
 Categories:
@@ -19,16 +19,16 @@ Repo: https://github.com/revelationnow/NovaRedux.git
 Binaries: https://github.com/revelationnow/NovaRedux/releases/download/%v/NovaRedux-%v.apk
 
 Builds:
-  - versionName: v0.3.0
+  - versionName: v1.0.0
     versionCode: 29
-    commit: v0.3.0
+    commit: v1.0.0
     subdir: app
     gradle:
       - yes
 
-AllowedAPKSigningKeys: REPLACE_WITH_THE_RELEASE_KEY_SHA256
+AllowedAPKSigningKeys: 7f31c8abcf02c508501f0f0d1e116923c16d51773a743b447514ff72bc1d3fe4
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
-CurrentVersion: v0.3.0
+CurrentVersion: v1.0.0
 CurrentVersionCode: 29

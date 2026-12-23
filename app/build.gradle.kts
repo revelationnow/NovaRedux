@@ -33,7 +33,7 @@ android {
         minSdk = 28
         targetSdk = 36
         versionCode = 29
-        versionName = "v0.3.0"
+        versionName = "v1.0.0"
         // For app/src/androidTest (SmokeTest): read its warning before
         // running it on a phone in use.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

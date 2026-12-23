@@ -1,7 +1,7 @@
 # Builds a signed release APK for a version tag and publishes it as a GitHub
 # release, with the release notes its store listing carries (the fastlane
 # changelogs/<versionCode>.txt) and a SHA256SUMS file. Two kinds of tag:
-#   v0.3.0          NovaRedux, versionName v0.3.0 in app/build.gradle.kts
+#   v1.0.0          NovaRedux, versionName v1.0.0 in app/build.gradle.kts
 #   connect-v0.1.0  NovaRedux Connect, versionName v0.1.0 in connect/build.gradle.kts
 # F-Droid's reproducible builds compare their own build with these APKs
 # (docs/fdroid), and NovaRedux Connect's download link points at them.
@@ -22,7 +22,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "An existing tag to build and release: v0.3.0 or connect-v0.1.0"
+        description: "An existing tag to build and release: v1.0.0 or connect-v0.1.0"
         required: true
 
 permissions:
@@ -41,6 +41,9 @@ jobs:
     timeout-minutes: 45
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
+      # The project's signing certificate (SECURITY.md). Every release
+      # carries it: a phone won't install an update signed with another.
+      PROJECT_CERT_SHA256: 7f31c8abcf02c508501f0f0d1e116923c16d51773a743b447514ff72bc1d3fe4
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -126,19 +129,26 @@ jobs:
       - name: Build the release APK
         run: ./gradlew --stacktrace ":$MODULE:assembleRelease"
 
-      # The release notes give the signing certificate's SHA-256, so anyone
-      # can check an APK carries the project's key (SECURITY.md).
+      # The APK carries the project's key and no other, or installs won't
+      # update; the release notes give its SHA-256 so anyone can check
+      # (SECURITY.md). apksigner names a certificate per signing scheme
+      # ("V2 Signer: certificate SHA-256 digest: ...") or per signer
+      # ("Signer #1 certificate SHA-256 digest: ..."), by version.
       - name: Check the signature
         run: |
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)"
           "$apksigner" verify --print-certs "$MODULE/build/outputs/apk/release/$MODULE-release.apk" > "$RUNNER_TEMP/certs.txt"
           cat "$RUNNER_TEMP/certs.txt"
-          digest="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/certs.txt")"
-          if [ -z "$digest" ]; then
+          digests="$(sed -n 's/^.*certificate SHA-256 digest: \([0-9A-Fa-f]\{64\}\)$/\1/p' "$RUNNER_TEMP/certs.txt" | tr 'A-F' 'a-f' | sort -u)"
+          if [ -z "$digests" ]; then
             echo "::error::apksigner printed no signing certificate"
             exit 1
           fi
-          echo "CERT_SHA256=$digest" >> "$GITHUB_ENV"
+          if [ "$digests" != "$PROJECT_CERT_SHA256" ]; then
+            echo "::error::The APK is signed with $(echo $digests); a release carries only the project's key, $PROJECT_CERT_SHA256 (SECURITY.md)"
+            exit 1
+          fi
+          echo "CERT_SHA256=$digests" >> "$GITHUB_ENV"
 
       # NovaRedux has no internet access (Connect is the app that goes
       # online): its APK holds no such permission.

@@ -3,7 +3,8 @@
 # decodes, opens with its password and holds a key under the alias, and that
 # key signs with its own password, as the release build will. It prints the
 # certificate's details and SHA-256, which every release's notes give too,
-# and F-Droid's form of it. Run it from the Actions tab once the secrets are
+# and F-Droid's form of it, and fails for any key but the project's
+# (SECURITY.md). Run it from the Actions tab once the secrets are
 # in, and again after changing any of them.
 name: Check signing secrets
 
@@ -29,6 +30,8 @@ jobs:
           STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          # The project's signing certificate, as in release.yml and SECURITY.md.
+          PROJECT_CERT_SHA256: 7f31c8abcf02c508501f0f0d1e116923c16d51773a743b447514ff72bc1d3fe4
         run: |
           missing=""
           [ -n "$KEYSTORE" ] || missing="$missing SIGNING_KEYSTORE_BASE64"
@@ -62,6 +65,11 @@ jobs:
             exit 1
           fi
           digest="$(sed -n 's/^.*SHA256: *//p' "$work/list.txt" | head -n 1)"
+          plain="$(printf '%s' "$digest" | tr -d ':' | tr 'A-F' 'a-f')"
           echo "Signing certificate SHA-256: $digest"
-          echo "As F-Droid's AllowedAPKSigningKeys wants it: $(printf '%s' "$digest" | tr -d ':' | tr 'A-F' 'a-f')"
-          echo "The four signing secrets work."
+          echo "As F-Droid's AllowedAPKSigningKeys wants it: $plain"
+          if [ "$plain" != "$PROJECT_CERT_SHA256" ]; then
+            echo "::error::This isn't the project's key ($PROJECT_CERT_SHA256, SECURITY.md): an update signed with it won't install over a release"
+            exit 1
+          fi
+          echo "The four signing secrets work, with the project's key."

@@ -25,7 +25,7 @@ Three ways to check:
    [GitHub CLI](https://cli.github.com), signed in:
 
    ```
-   gh attestation verify NovaRedux-v0.3.0.apk --repo revelationnow/NovaRedux
+   gh attestation verify NovaRedux-v1.0.0.apk --repo revelationnow/NovaRedux
    ```
 
    It fails for an APK that wasn't built here, or was changed since.
@@ -33,14 +33,21 @@ Three ways to check:
 2. **Checksums.** Each release lists the APK's SHA-256 in `SHA256SUMS`:
    run `sha256sum -c SHA256SUMS` beside the downloaded APK.
 
-3. **Signing certificate.** Each release's notes give the SHA-256
-   fingerprint of the certificate it is signed with. Every release of
-   NovaRedux and NovaRedux Connect uses the same one, and Android won't
-   install an update signed with another.
-   `apksigner verify --print-certs NovaRedux-v0.3.0.apk` shows the one an
-   APK carries. Once NovaRedux is on F-Droid (`docs/fdroid`), F-Droid will
-   build each release from source itself and publish the project-signed
-   APK only when its build matches it byte for byte.
+3. **Signing certificate.** Every release of NovaRedux and NovaRedux
+   Connect is signed with the same certificate, and Android won't install
+   an update signed with another. Its SHA-256 fingerprint:
+
+   ```
+   7F:31:C8:AB:CF:02:C5:08:50:1F:0F:0D:1E:11:69:23:C1:6D:51:77:3A:74:3B:44:75:14:FF:72:BC:1D:3F:E4
+   ```
+
+   Each release's notes give it too, and the Release workflow publishes no
+   APK signed with another.
+   `apksigner verify --print-certs NovaRedux-v1.0.0.apk` shows the one an
+   APK carries, in lowercase without the colons. Once NovaRedux is on
+   F-Droid (`docs/fdroid`), F-Droid will build each release from source
+   itself and publish the project-signed APK only when its build matches it
+   byte for byte.
 
 ## What the build checks
 

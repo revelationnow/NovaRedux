@@ -30,7 +30,7 @@ add the app by hand.
 3. For Connect only: its tags start with `connect-`, so under **Version**, turn
    on **Advanced extraction (optional)** and set **Version regex** to
    `v[0-9.]+`. Obtainium then reads `v0.1.0` from `connect-v0.1.0`, which is
-   the version the installed app reports. NovaRedux's own tags (`v0.3.0`)
+   the version the installed app reports. NovaRedux's own tags (`v1.0.0`)
    match its version as they are.
 4. Tap **Add**, then **Install**.
 

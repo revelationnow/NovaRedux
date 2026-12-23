@@ -23,7 +23,7 @@ Builds:
     gradle:
       - yes
 
-AllowedAPKSigningKeys: REPLACE_WITH_THE_RELEASE_KEY_SHA256
+AllowedAPKSigningKeys: 7f31c8abcf02c508501f0f0d1e116923c16d51773a743b447514ff72bc1d3fe4
 
 AutoUpdateMode: Version connect-%v
 UpdateCheckMode: Tags ^connect-v[0-9.]+$
