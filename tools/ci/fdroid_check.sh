@@ -20,6 +20,9 @@ echo "::group::The build server"
 echo "Debian $(cat /etc/debian_version), JAVA_HOME $JAVA_HOME"
 ls /usr/lib/jvm
 echo "::endgroup::"
+echo "::group::F-Droid's categories"
+sed -n 's/^\([^ #].*\):.*$/\1/p' config/categories.yml
+echo "::endgroup::"
 
 fdroid readmeta
 cp "metadata/$app.yml" /tmp/draft.yml
@@ -28,12 +31,7 @@ if ! diff -u /tmp/draft.yml "metadata/$app.yml"; then
     echo "::error::docs/fdroid/$app.yml isn't in F-Droid's format: apply the difference above"
     exit 1
 fi
-if ! fdroid lint "$app"; then
-    echo "The categories F-Droid has:"
-    sed -n 's/^\([^ #].*\):.*$/  \1/p' config/categories.yml
-    echo "::error::fdroid lint found the problems above"
-    exit 1
-fi
+fdroid lint "$app"
 fdroid checkupdates --allow-dirty "$app"
 
 if fdroid build --verbose --test --on-server --no-tarball "$app"; then
@@ -45,7 +43,8 @@ fi
 built="$(find tmp unsigned -maxdepth 1 -name "${app}_*.apk" 2>/dev/null | head -n 1)"
 if [ -n "$built" ]; then
     version="$(sed -n 's/^  - versionName: //p' "metadata/$app.yml" | tail -n 1)"
-    url="$(sed -n 's/^Binaries: //p' "metadata/$app.yml" | sed "s/%v/$version/g")"
+    # A long link sits on the line after its key.
+    url="$(awk '/^Binaries:/ { if (NF == 1) getline; print $NF }' "metadata/$app.yml" | sed "s/%v/$version/g")"
     curl --fail --silent --show-error --location --output /tmp/release.apk "$url"
     echo "Files that differ between F-Droid's build and $url:"
     python3 - "$built" /tmp/release.apk <<'EOF'

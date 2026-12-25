@@ -1,10 +1,3 @@
-# Draft of NovaRedux's F-Droid metadata, for a merge request to fdroiddata
-# (https://gitlab.com/fdroid/fdroiddata) as metadata/io.github.revelationnow.novaredux.yml.
-# AllowedAPKSigningKeys holds the release key's SHA-256 certificate
-# fingerprint (SECURITY.md), and Builds and Current* the first release,
-# v1.0.0. F-Droid builds the tag from source and
-# publishes the APK from the GitHub release (Binaries) when the two match:
-# a reproducible build, signed with the project's own key.
 Categories:
   - Theming
 License: AGPL-3.0-or-later

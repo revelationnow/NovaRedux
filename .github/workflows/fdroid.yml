@@ -36,12 +36,11 @@ jobs:
         with:
           persist-credentials: false
 
-      # The draft goes in without its comments, as it does into fdroiddata.
       - name: Get F-Droid's app list and tools
         run: |
           git clone --quiet --depth 1 https://gitlab.com/fdroid/fdroiddata "$RUNNER_TEMP/fdroiddata"
           git clone --quiet --depth 1 https://gitlab.com/fdroid/fdroidserver "$RUNNER_TEMP/fdroidserver"
-          grep -v '^#' "docs/fdroid/$APP.yml" > "$RUNNER_TEMP/fdroiddata/metadata/$APP.yml"
+          cp "docs/fdroid/$APP.yml" "$RUNNER_TEMP/fdroiddata/metadata/"
 
       # The image's user, vagrant, has the ID 1000; the runner's differs.
       - name: Check and build in F-Droid's build server image

@@ -150,22 +150,48 @@ the key's certificate digest.
 
 ## F-Droid
 
-`docs/fdroid/` holds the two apps' metadata, as fdroiddata expects it. For
-the first listing:
+`docs/fdroid/` holds the two apps' metadata, as the files go into
+[fdroiddata](https://gitlab.com/fdroid/fdroiddata). F-Droid builds the tagged
+source itself, and when its APK matches the GitHub release's it publishes
+ours, signed with the project's key (`Binaries` and `AllowedAPKSigningKeys`).
 
-1. Make the first releases above, so there are tags and APKs to compare with.
-2. In each file, set `AllowedAPKSigningKeys` to the fingerprint from step 3
-   of the key setup, and `Builds` and `CurrentVersion`/`CurrentVersionCode` to
-   the released versions.
-3. Fork https://gitlab.com/fdroid/fdroiddata, add the two files under
-   `metadata/`, and open a merge request. F-Droid's reviewers run the build;
-   their notes on the request say if anything differs.
+For the first listing:
 
-After that, F-Droid's bot picks up each new tag (`UpdateCheckMode: Tags`) and
-adds the build itself.
+1. In each file, set `Builds` and `CurrentVersion`/`CurrentVersionCode` to the
+   newest release, and `commit` to the full hash its tag points to
+   (`git rev-parse v1.0.0^{commit}`).
+2. Run Actions > F-Droid check > Run workflow. It runs F-Droid's own checks
+   and its build of both apps, in F-Droid's build server image, and passes
+   when both APKs match the releases'.
+3. Fork fdroiddata on GitLab. Each app is a merge request of its own, the
+   launcher's first: on a branch named after the app ID, add the app's file
+   under `metadata/`, with the commit message
+   `New App: io.github.revelationnow.novaredux`. The fork's pipeline runs the
+   same checks; GitLab wants a new account's phone number or card before it
+   runs one.
+4. Open the merge request, and answer the reviewers there.
+
+F-Droid's [inclusion policy](https://f-droid.org/en/docs/Inclusion_Policy/)
+asks that an app has been actively developed for three months (NovaRedux began
+on 21 November 2026) or already has users, and that a fork improves on the app
+it comes from in more than name; Supernova is on F-Droid too. Apps name their
+own anti-features: Connect's file has NonFreeNet, as the search engines it
+asks are commercial services.
+
+Connect can't be listed yet. F-Droid reads store text from the `fastlane/`
+folder at the top of a repository, which is the launcher's, so Connect would
+show the launcher's name, description and screenshots. Text kept in each app's
+own module (`src/main/play/listings/`, Gradle Play Publisher's layout) goes to
+the right app, once no `fastlane/` folder is left at the top, from the release
+after that move.
+
+Once an app is listed, F-Droid's bot picks up each new tag
+(`UpdateCheckMode: Tags`) and adds the build itself.
 
 Reproducible builds depend on settings already in the build files: no
 dependency-info block in the APK, and DataStore's native library shipped as it
 comes. A change to the build that makes F-Droid's APK differ from ours shows as
 a failed verification there, and that release doesn't appear on F-Droid until
-it is fixed.
+it is fixed. Run F-Droid check after a release that changed Gradle, the
+Android Gradle plugin, the JDK or a native library: F-Droid builds on its own
+JDK (21 in December 2026), whatever `gradle-daemon-jvm.properties` asks for.
