@@ -21,7 +21,7 @@ Binaries: https://github.com/revelationnow/NovaRedux/releases/download/%v/NovaRe
 Builds:
   - versionName: v1.0.0
     versionCode: 29
-    commit: v1.0.0
+    commit: 1c5686d7f30d0ecc75bbe5ca960332b259147997
     subdir: app
     gradle:
       - yes

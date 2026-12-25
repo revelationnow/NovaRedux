@@ -5,7 +5,7 @@
 Categories:
   - Internet
 License: AGPL-3.0-or-later
-SourceCode: https://github.com/revelationnow/NovaRedux/tree/main/connect
+SourceCode: https://github.com/revelationnow/NovaRedux/tree/HEAD/connect
 IssueTracker: https://github.com/revelationnow/NovaRedux/issues
 Changelog: https://github.com/revelationnow/NovaRedux/releases
 
@@ -18,7 +18,7 @@ Binaries: https://github.com/revelationnow/NovaRedux/releases/download/connect-%
 Builds:
   - versionName: v0.1.0
     versionCode: 1
-    commit: connect-v0.1.0
+    commit: 1c5686d7f30d0ecc75bbe5ca960332b259147997
     subdir: connect
     gradle:
       - yes
