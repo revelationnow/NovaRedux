@@ -1372,6 +1372,8 @@
     <string name="minimal_favorites_none">Nenhum ainda: a tela inicial mostra todos os apps</string>
     <string name="minimal_favorite_add">Adicionar aos favoritos</string>
     <string name="minimal_favorite_remove">Remover dos favoritos</string>
+    <string name="minimal_recents">Apps recentes</string>
+    <string name="minimal_recents_note">Abaixo dos favoritos, os últimos apps que você abriu pelo NovaRedux</string>
     <string name="mode_minimal_icons">Ícones dos apps</string>
     <string name="mode_minimal_icons_summary">Mostra o ícone de cada app ao lado do nome</string>
     <string name="mode_minimal_clock">Relógio</string>

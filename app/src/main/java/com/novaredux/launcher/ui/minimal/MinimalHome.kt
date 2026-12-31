@@ -7,6 +7,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.novaredux.launcher.R
 import com.novaredux.launcher.data.LaunchableApp
@@ -21,14 +22,15 @@ import com.novaredux.launcher.ui.LauncherViewModel
 import java.text.Collator
 
 // Minimal mode's home (#40), after Niagara Launcher: a clock (unless turned
-// off) and its stack of widgets at the top, then the favorites, if there are
-// any, or every app the drawer would show, A-Z by name (MinimalLists), with
-// the wave alphabet down the edge and a search button over it. It goes over
-// the home pages, which it hides and leaves as they are. A tap opens an app,
-// a touch and hold its menu (the drawer's, without the drag to home); a touch
-// and hold on the clock or a widget opens a menu of its own
-// (MinimalWidgetArea). The activity hands every touch on the home screen to
-// it while it shows: no home gestures, so a swipe scrolls the list.
+// off) and its stack of widgets at the top, then the favorites and the
+// recent apps, if either is wanted, or every app the drawer would show, A-Z
+// by name (MinimalLists), with the wave alphabet down the edge and a search
+// button over it. It goes over the home pages, which it hides and leaves as
+// they are. A tap opens an app, a touch and hold its menu (the drawer's,
+// without the drag to home); a touch and hold on the clock or a widget opens
+// a menu of its own (MinimalWidgetArea). The activity hands every touch on
+// the home screen to it while it shows: no home gestures, so a swipe scrolls
+// the list.
 class MinimalHome(
     private val binding: ActivityLauncherBinding,
     private val viewModel: LauncherViewModel,
@@ -59,6 +61,8 @@ class MinimalHome(
 
     private val adapter = MinimalAppsAdapter(viewModel.appCatalog(), decorateIcon, host::launch, host::appMenu)
     private val favorites = MinimalAppsAdapter(viewModel.appCatalog(), decorateIcon, host::launch, host::appMenu)
+    private val recentHeader = MinimalHeaderAdapter(R.string.search_apps_recent)
+    private val recents = MinimalAppsAdapter(viewModel.appCatalog(), decorateIcon, host::launch, host::appMenu)
     private val lists = MinimalLists(binding) { host.customize() }
     private val collator = Collator.getInstance().apply { strength = Collator.PRIMARY }
     private val widgets = MinimalWidgetArea(binding.minimalWidgets, viewModel, host)
@@ -77,7 +81,7 @@ class MinimalHome(
         binding.minimalList.layoutManager = LinearLayoutManager(binding.root.context)
         binding.minimalList.adapter = adapter
         binding.minimalFavorites.layoutManager = LinearLayoutManager(binding.root.context)
-        binding.minimalFavorites.adapter = favorites
+        binding.minimalFavorites.adapter = ConcatAdapter(favorites, recentHeader, recents)
         binding.minimalAlphabet.attach(binding.minimalList)
         binding.minimalAlphabet.sections = { adapter.sections() }
         binding.minimalSearch.setImageDrawable(searchGlyph)
@@ -110,9 +114,7 @@ class MinimalHome(
             // The letters once the list has taken the new run.
             adapter.submitList(apps) { binding.minimalAlphabet.refresh() }
         }
-        val chosen = MinimalFavorites.among(prefs.more.modeMinimalFavorites, apps)
-        favorites.submitList(chosen)
-        lists.setFavorites(chosen.isNotEmpty())
+        showChosen(prefs, apps)
         // Home starts on them.
         if (!started) showFavorites()
         started = true
@@ -121,6 +123,29 @@ class MinimalHome(
         // The link to a first widget while nothing is up there: the clock
         // and each widget offer another when held.
         binding.minimalAddWidget.isVisible = widgets.count == 0 && !prefs.more.modeMinimalClock
+    }
+
+    // An app was opened: the recent ones follow.
+    fun onLaunches() {
+        val apps = shownApps
+        if (isShowing && apps != null) showChosen(viewModel.state.value.prefs, apps)
+    }
+
+    // The favorites, and under them the apps opened last that aren't among
+    // them already.
+    private fun showChosen(prefs: LauncherPrefs, apps: List<LaunchableApp>) {
+        val chosen = MinimalFavorites.among(prefs.more.modeMinimalFavorites, apps)
+        val most = prefs.more.modeMinimalRecents
+        val recent = if (most == 0) {
+            emptyList()
+        } else {
+            MinimalFavorites.others(viewModel.recentApps(most + chosen.size), chosen, most)
+        }
+        favorites.submitList(chosen)
+        recentHeader.shown = recent.isNotEmpty()
+        recents.submitList(recent)
+        // Wanted recents count before there are any: they come as apps open.
+        lists.setFavorites(chosen.isNotEmpty() || most > 0)
     }
 
     // Back to the favorites, for Back and the home button: true if every app
@@ -148,6 +173,8 @@ class MinimalHome(
         )
         adapter.style(names)
         favorites.style(names)
+        recents.style(names)
+        recentHeader.style(names)
         for (link in listOf(binding.minimalAddWidget, binding.minimalAllApps)) {
             link.setTextColor(skin.names)
             MinimalShadow.apply(link, names.shadow)

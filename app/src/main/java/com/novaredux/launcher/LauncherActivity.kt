@@ -2000,6 +2000,14 @@ class LauncherActivity :
             }
         }
 
+        // Minimal mode's recent apps (#40) follow each launch, on the way back
+        // home rather than under the app as it opens.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                viewModel.launchGeneration.collect { minimal.onLaunches() }
+            }
+        }
+
         // Page 0's left edge draws no overscroll glow: a clearly horizontal
         // drag there is the feed pull (FeedController.onTouch takes the
         // stream before the pager can), and anything less horizontal is a

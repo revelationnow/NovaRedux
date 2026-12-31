@@ -177,6 +177,7 @@ class FeatureTour {
             "minimal-photo" to ::minimalPhoto,
             "minimal-widgets" to ::minimalWidgets,
             "minimal-favorites" to ::minimalFavorites,
+            "minimal-recents" to ::minimalRecents,
             "tiles" to ::tiles,
             "eink" to ::einkCalmNames,
             "eink-off" to ::einkOff,
@@ -1559,6 +1560,43 @@ class FeatureTour {
         check(waitFor { minimalNames() == listOf(second.label) }) { "it stayed: ${minimalNames()}" }
         return "home opened on $wanted; a swipe up and the letters brought every app; Back and home " +
             "the favorites; Move up and removal from the menu"
+    }
+
+    // Minimal mode's recent apps (#40): under the favorites, newest first,
+    // none that is a favorite, and following each launch; with no favorites
+    // home opens on them alone.
+    private fun minimalRecents(): String {
+        val favorite = app(*SETTINGS)
+        val opened = apps.filter { it.packageName != appId && it.packageName != favorite.packageName }
+            .distinctBy { it.packageName }.distinctBy { it.label }.take(4)
+        fun open(app: LaunchableApp) = runBlocking {
+            graph.preferences.recordLaunch(MinimalFavorites.key(app))
+            SystemClock.sleep(TAP_MS)
+        }
+        // Oldest first; the favorite is opened too, and not repeated.
+        (opened.take(3) + favorite).forEach(::open)
+        val favorites = stringPreferencesKey(Pref.modeMinimalFavorites.key.name)
+        setPrefs {
+            it[booleanPreferencesKey(Pref.modeMinimal.key.name)] = true
+            it[favorites] = MinimalFavorites.key(favorite)
+            it[intPreferencesKey(Pref.modeMinimalRecents.key.name)] = 3
+        }
+        val names = opened.map { it.label }
+        val first = listOf(favorite.label, names[2], names[1], names[0])
+        showHome()
+        check(waitFor { minimalNames() == first || pressHomeAnd { minimalNames() == first } }) {
+            "home shows ${minimalNames()}, not $first"
+        }
+        check(device.hasObject(By.text(context.getString(R.string.search_apps_recent)))) { "no title over them" }
+        shot("minimal-recents")
+        open(opened[3])
+        val next = listOf(favorite.label, names[3], names[2], names[1])
+        check(waitFor { minimalNames() == next }) { "after opening ${names[3]}: ${minimalNames()}, not $next" }
+        setPrefs { it[favorites] = "" }
+        showHome()
+        check(waitFor { minimalNames().size == 3 }) { "with no favorites: ${minimalNames()}" }
+        shot("minimal-recents-alone")
+        return "$first, then $next once ${names[3]} was opened; with no favorites ${minimalNames()}"
     }
 
     private fun pressHomeAnd(test: () -> Boolean): Boolean {

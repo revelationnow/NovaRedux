@@ -1439,6 +1439,8 @@
     <string name="minimal_favorites_none">None yet: home shows every app</string>
     <string name="minimal_favorite_add">Add to favorites</string>
     <string name="minimal_favorite_remove">Remove from favorites</string>
+    <string name="minimal_recents">Recent apps</string>
+    <string name="minimal_recents_note">Under your favorites, the last apps you opened from NovaRedux</string>
     <string name="mode_minimal_icons">App icons</string>
     <string name="mode_minimal_icons_summary">Shows each app\'s icon beside its name</string>
     <string name="mode_minimal_clock">Clock</string>

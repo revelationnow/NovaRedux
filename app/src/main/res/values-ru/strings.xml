@@ -1395,6 +1395,8 @@
     <string name="minimal_favorites_none">Пока пусто: на главном экране все приложения</string>
     <string name="minimal_favorite_add">Добавить в избранное</string>
     <string name="minimal_favorite_remove">Убрать из избранного</string>
+    <string name="minimal_recents">Недавние приложения</string>
+    <string name="minimal_recents_note">Под избранным — приложения, недавно открытые из NovaRedux</string>
     <string name="mode_minimal_icons">Значки приложений</string>
     <string name="mode_minimal_icons_summary">Показывает значок каждого приложения рядом с названием</string>
     <string name="mode_minimal_clock">Часы</string>

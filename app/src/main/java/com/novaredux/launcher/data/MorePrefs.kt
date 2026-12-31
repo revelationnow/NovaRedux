@@ -39,6 +39,8 @@ data class MorePrefs(
     val modeMinimalWidgetHeight: Int = 60,
     // Its favorites, in order (modes/minimal/MinimalFavorites).
     val modeMinimalFavorites: String = "",
+    // How many recent apps show under them; 0 for none.
+    val modeMinimalRecents: Int = 0,
     // Its look (modes/minimal/MinimalLook): what is behind it, the colours
     // of its own background ("" the defaults), its photo's stamp and the
     // black over a picture in percent; the names', clock's and letters'

@@ -1372,6 +1372,8 @@
     <string name="minimal_favorites_none">Aucun : l\'écran d\'accueil affiche toutes les applications</string>
     <string name="minimal_favorite_add">Ajouter aux favoris</string>
     <string name="minimal_favorite_remove">Retirer des favoris</string>
+    <string name="minimal_recents">Applications récentes</string>
+    <string name="minimal_recents_note">Sous vos favoris, les dernières applications ouvertes depuis NovaRedux</string>
     <string name="mode_minimal_icons">Icônes des applications</string>
     <string name="mode_minimal_icons_summary">Affiche l\'icône de chaque application à côté de son nom</string>
     <string name="mode_minimal_clock">Horloge</string>

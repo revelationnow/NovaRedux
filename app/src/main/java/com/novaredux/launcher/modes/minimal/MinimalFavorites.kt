@@ -21,6 +21,12 @@ object MinimalFavorites {
         return keys.mapNotNull(byKey::get)
     }
 
+    // The first `most` of the recent apps that aren't favorites.
+    fun others(recent: List<LaunchableApp>, favorites: List<LaunchableApp>, most: Int): List<LaunchableApp> {
+        val taken = favorites.mapTo(HashSet(), ::key)
+        return recent.filterNot { key(it) in taken }.take(most)
+    }
+
     // In at the end, or out.
     fun toggled(raw: String, key: String): String = parse(raw).let { encode(if (key in it) it - key else it + key) }
 

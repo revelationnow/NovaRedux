@@ -1349,6 +1349,8 @@
     <string name="minimal_favorites_none">Noch keine: Der Startbildschirm zeigt alle Apps</string>
     <string name="minimal_favorite_add">Zu Favoriten hinzufügen</string>
     <string name="minimal_favorite_remove">Aus Favoriten entfernen</string>
+    <string name="minimal_recents">Zuletzt verwendete Apps</string>
+    <string name="minimal_recents_note">Unter deinen Favoriten: die zuletzt über NovaRedux geöffneten Apps</string>
     <string name="mode_minimal_icons">App-Symbole</string>
     <string name="mode_minimal_icons_summary">Zeigt das Symbol jeder App neben ihrem Namen</string>
     <string name="mode_minimal_clock">Uhr</string>

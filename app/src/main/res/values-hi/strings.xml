@@ -1349,6 +1349,8 @@
     <string name="minimal_favorites_none">अभी कोई नहीं: होम स्क्रीन पर सभी ऐप दिखते हैं</string>
     <string name="minimal_favorite_add">पसंदीदा में जोड़ें</string>
     <string name="minimal_favorite_remove">पसंदीदा से हटाएं</string>
+    <string name="minimal_recents">हाल ही के ऐप</string>
+    <string name="minimal_recents_note">आपके पसंदीदा के नीचे, NovaRedux से खोले गए पिछले ऐप</string>
     <string name="mode_minimal_icons">ऐप आइकन</string>
     <string name="mode_minimal_icons_summary">हर ऐप का आइकन उसके नाम के पास दिखाता है</string>
     <string name="mode_minimal_clock">घड़ी</string>

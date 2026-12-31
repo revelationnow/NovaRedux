@@ -38,6 +38,14 @@ class MinimalFavoritesTest {
     }
 
     @Test
+    fun `recent apps leave out the favorites, up to as many as wanted`() {
+        val recent = listOf("a", "b", "c", "d").map(::app)
+        val others = MinimalFavorites.others(recent, listOf(app("b")), 2)
+        assertEquals(listOf("a", "c"), others.map { it.packageName })
+        assertEquals(emptyList<LaunchableApp>(), MinimalFavorites.others(recent, emptyList(), 0))
+    }
+
+    @Test
     fun `a checklist keeps the order and what it didn't list`() {
         val listed = listOf("a", "b", "c", "d").map(::key)
         val answer = MinimalFavorites.chosen(raw("c", "gone", "a"), listed, setOf(key("b"), key("c"), key("d")))

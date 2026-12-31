@@ -11,8 +11,8 @@ import kotlin.math.abs
 // Minimal mode's two lists (#40), after Niagara: the favorites home opens
 // on, and every app A-Z, a touch on the letters, a swipe up or the All apps
 // link away. Back, the home button or a pull down from the top of the list
-// return to the favorites. With no favorites it is every app, always. A
-// touch and hold on empty space opens the Customize page.
+// return to the favorites. The recent apps, where wanted, are on the first
+// with them. With neither it is every app, always. A touch and hold on empty space opens the Customize page.
 internal class MinimalLists(private val binding: ActivityLauncherBinding, onEmptyHeld: () -> Unit) {
 
     private var hasFavorites = false

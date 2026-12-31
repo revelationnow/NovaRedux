@@ -61,6 +61,13 @@ internal object MinimalPage {
             onClick = { MinimalFavoritesDialog.show(context, viewModel) }
         ),
         SettingItem.Slider(
+            R.string.minimal_recents, min = 0, max = Pref.MINIMAL_RECENTS_MAX,
+            get = { it.more.modeMinimalRecents },
+            set = { viewModel.set(Pref.modeMinimalRecents, it) },
+            display = { if (it == 0) context.getString(R.string.option_none) else it.toString() },
+            note = { context.getString(R.string.minimal_recents_note) }
+        ),
+        SettingItem.Slider(
             R.string.minimal_text_size, min = Pref.MINIMAL_TEXT_MIN, max = Pref.MINIMAL_TEXT_MAX,
             get = { it.more.modeMinimalTextSize },
             set = { viewModel.set(Pref.modeMinimalTextSize, it) },

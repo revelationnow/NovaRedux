@@ -7,6 +7,7 @@ Your home pages, dock and drawer stay as they are, hidden while the mode is on, 
 ## Using it
 
 - **Favorites**: touch and hold an app's name and choose **Add to favorites**, or check them off under **Customize Minimal mode › Favorites**. Home then opens on them. A favorite's menu moves it up or down, or takes it out. With no favorites, home is the full list.
+- **Recent apps**: off at first. **Customize Minimal mode › Recent apps** shows up to eight under the favorites, the newest at the top, leaving out any that are favorites already. They are the apps opened from NovaRedux; one opened from a notification or Android's app switcher isn't counted. With no favorites, home opens on the recent apps alone.
 - **Every app**: from the favorites, swipe up, tap **All apps**, or touch the letters. Back, the home button or a pull down from the top of the list goes back to the favorites.
 - **Open an app**: tap its name.
 - **An app's menu** (App info, Uninstall, Edit, Hide and the rest of the drawer's menu): touch and hold its name.
@@ -36,4 +37,4 @@ While it is on, the dock, the home screen's search bar, the page dots and the fe
 ## With other modes
 
 - Easy mode and E-ink mode's plain screens show behind the list, in place of the background picked here, with names, the clock and the letters in their colour.
-- Calm mode's chosen apps and pause before apps apply to the list as they do to the drawer.
+- Calm mode's chosen apps and pause before apps apply to the list as they do to the drawer. It hides the recent apps while it is on, as it does the drawer's.

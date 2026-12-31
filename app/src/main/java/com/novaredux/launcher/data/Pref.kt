@@ -164,6 +164,9 @@ object Pref {
     const val MINIMAL_WIDGET_AUTO = 60
     const val MINIMAL_WIDGET_MAX = 400
 
+    // Its recent apps, at most.
+    const val MINIMAL_RECENTS_MAX = 8
+
     private val specs = mutableListOf<PrefSpec<*>>()
     val all: List<PrefSpec<*>> get() = specs
 
@@ -442,6 +445,7 @@ object Pref {
     val modeMinimalWidgets = text("mode_minimal_widgets")
     val modeMinimalWidgetHeight = int("mode_minimal_widget_height", MINIMAL_WIDGET_AUTO..MINIMAL_WIDGET_MAX)
     val modeMinimalFavorites = text("mode_minimal_favorites")
+    val modeMinimalRecents = int("mode_minimal_recents", 0..MINIMAL_RECENTS_MAX)
     val modeMinimalBackground = choice("mode_minimal_background", MinimalBackground.entries)
     val modeMinimalColor = text("mode_minimal_color")
     val modeMinimalColorEnd = text("mode_minimal_color_end")

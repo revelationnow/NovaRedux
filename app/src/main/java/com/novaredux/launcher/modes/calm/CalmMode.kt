@@ -39,6 +39,7 @@ object CalmMode : Mode {
         Hold(R.string.badges) { it.copy(badges = false) },
         Hold(R.string.notification_text_apps) { it.copy(notificationTextApps = emptySet()) },
         Hold(R.string.drawer_frequent_row) { it.copy(drawerFrequentRow = false) },
+        Hold(R.string.minimal_recents) { it.copy(more = it.more.copy(modeMinimalRecents = 0)) },
         Hold(R.string.search_show_apps_row) { it.copy(searchShowAppsRow = false) },
         Hold(R.string.search_suggested_shortcuts) { it.copy(searchSuggestedShortcuts = false) },
         Hold(R.string.search_suggestions) { it.copy(searchSuggestions = false) },
