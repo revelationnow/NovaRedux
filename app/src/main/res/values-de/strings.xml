@@ -1310,9 +1310,9 @@
     <!-- Minimal mode (modes/minimal, ui/minimal, #40). -->
     <string name="mode_held_by_minimal">Vom Minimalmodus festgelegt, unter „Modi“</string>
     <string name="mode_minimal">Minimalmodus</string>
-    <string name="mode_minimal_summary">Der Startbildschirm ist eine Liste aller Apps von A bis Z unter einer Uhr und ein paar Widgets, ohne App-Drawer</string>
+    <string name="mode_minimal_summary">Der Startbildschirm zeigt deine Favoriten und eine Liste aller Apps von A bis Z unter einer Uhr und Widgets, ohne App-Drawer</string>
     <string name="mode_minimal_customize">Minimalmodus anpassen</string>
-    <string name="mode_minimal_customize_summary">Hintergrund, Farben, Text, Symbole, Uhr und Widgets</string>
+    <string name="mode_minimal_customize_summary">Hintergrund, Farben, Text, Symbole, Uhr, Widgets und Favoriten</string>
     <string name="minimal_background">Hintergrund</string>
     <string name="minimal_background_wallpaper">Hintergrundbild</string>
     <string name="minimal_background_plain">Einfarbig</string>
@@ -1330,7 +1330,7 @@
     <string name="minimal_clock_color">Uhr und Datum</string>
     <string name="minimal_letter_color">Alphabet und Suchschaltfläche</string>
     <string name="minimal_color_auto">Automatisch</string>
-    <string name="minimal_names">Namen und Symbole</string>
+    <string name="minimal_names">Apps</string>
     <string name="minimal_text_size">Textgröße</string>
     <string name="minimal_font">Schriftart</string>
     <string name="minimal_clock_style">Uhrstil</string>
@@ -1345,6 +1345,10 @@
     <string name="minimal_widget_height">Widget-Höhe</string>
     <string name="minimal_widget_earlier">Weiter nach vorn</string>
     <string name="minimal_widget_later">Weiter nach hinten</string>
+    <string name="minimal_favorites">Favoriten</string>
+    <string name="minimal_favorites_none">Noch keine: Der Startbildschirm zeigt alle Apps</string>
+    <string name="minimal_favorite_add">Zu Favoriten hinzufügen</string>
+    <string name="minimal_favorite_remove">Aus Favoriten entfernen</string>
     <string name="mode_minimal_icons">App-Symbole</string>
     <string name="mode_minimal_icons_summary">Zeigt das Symbol jeder App neben ihrem Namen</string>
     <string name="mode_minimal_clock">Uhr</string>

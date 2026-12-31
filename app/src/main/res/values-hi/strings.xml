@@ -1310,9 +1310,9 @@
     <!-- Minimal mode (modes/minimal, ui/minimal, #40). -->
     <string name="mode_held_by_minimal">‘मोड’ में मिनिमल मोड ने सेट किया है</string>
     <string name="mode_minimal">मिनिमल मोड</string>
-    <string name="mode_minimal_summary">होम स्क्रीन एक घड़ी और कुछ विजेट के नीचे सभी ऐप की A से Z तक की सूची है, कोई ऐप ड्रॉअर नहीं</string>
+    <string name="mode_minimal_summary">होम स्क्रीन पर घड़ी और विजेट के नीचे आपके पसंदीदा और सभी ऐप की A से Z तक की सूची होती है, कोई ऐप ड्रॉअर नहीं</string>
     <string name="mode_minimal_customize">मिनिमल मोड को पसंद के मुताबिक बनाएं</string>
-    <string name="mode_minimal_customize_summary">बैकग्राउंड, रंग, टेक्स्ट, आइकन, घड़ी और विजेट</string>
+    <string name="mode_minimal_customize_summary">बैकग्राउंड, रंग, टेक्स्ट, आइकन, घड़ी, विजेट और पसंदीदा</string>
     <string name="minimal_background">बैकग्राउंड</string>
     <string name="minimal_background_wallpaper">वॉलपेपर</string>
     <string name="minimal_background_plain">एक ही रंग</string>
@@ -1330,7 +1330,7 @@
     <string name="minimal_clock_color">घड़ी और तारीख</string>
     <string name="minimal_letter_color">वर्णमाला और खोज बटन</string>
     <string name="minimal_color_auto">अपने-आप</string>
-    <string name="minimal_names">नाम और आइकन</string>
+    <string name="minimal_names">ऐप</string>
     <string name="minimal_text_size">टेक्स्ट का साइज़</string>
     <string name="minimal_font">फ़ॉन्ट</string>
     <string name="minimal_clock_style">घड़ी की शैली</string>
@@ -1345,6 +1345,10 @@
     <string name="minimal_widget_height">विजेट की ऊंचाई</string>
     <string name="minimal_widget_earlier">पहले ले जाएं</string>
     <string name="minimal_widget_later">बाद में ले जाएं</string>
+    <string name="minimal_favorites">पसंदीदा</string>
+    <string name="minimal_favorites_none">अभी कोई नहीं: होम स्क्रीन पर सभी ऐप दिखते हैं</string>
+    <string name="minimal_favorite_add">पसंदीदा में जोड़ें</string>
+    <string name="minimal_favorite_remove">पसंदीदा से हटाएं</string>
     <string name="mode_minimal_icons">ऐप आइकन</string>
     <string name="mode_minimal_icons_summary">हर ऐप का आइकन उसके नाम के पास दिखाता है</string>
     <string name="mode_minimal_clock">घड़ी</string>

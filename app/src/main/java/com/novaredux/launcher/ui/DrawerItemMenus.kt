@@ -8,6 +8,8 @@ import com.novaredux.launcher.R
 import com.novaredux.launcher.data.DrawerGroup
 import com.novaredux.launcher.data.GalleryIconCodec
 import com.novaredux.launcher.data.LaunchableApp
+import com.novaredux.launcher.modes.minimal.MinimalMode
+import com.novaredux.launcher.ui.minimal.MinimalFavoriteRows
 
 // The menus of what can go on the home screen: an app, a shortcut or a
 // drawer folder held in the drawer, in search, or in a drawer folder's card.
@@ -61,8 +63,9 @@ class DrawerItemMenus(private val surfaces: ItemSurfaces) {
         val menu = kit.popup(forItem = true)
         kit.addNotifications(menu, app.packageName, app.userSerial)
         val extras = PopupRows.decode(viewModel.state.value.prefs.popupItemsDrawer, PopupRows.drawerDefaults)
-        // Nothing of a private space app goes home (longPressApp).
-        val homeClosed = desktopLocked || app.privateSpace
+        // Nothing of a private space app goes home (longPressApp), and there
+        // is no home to add to under Minimal mode's (#40).
+        val homeClosed = desktopLocked || app.privateSpace || MinimalMode.shows(viewModel.state.value.prefs)
         if (!homeClosed) {
             menu.addRow(activity.getString(R.string.add_to_home), R.drawable.ic_menu_add) {
                 TappedPlacement.place(viewModel, viewModel.state.value.currentPage) { spot ->
@@ -72,6 +75,7 @@ class DrawerItemMenus(private val surfaces: ItemSurfaces) {
                 }
             }
         }
+        MinimalFavoriteRows.add(menu, activity, viewModel, app)
         menu.addRow(activity.getString(R.string.app_info), R.drawable.ic_menu_info) {
             viewModel.appCatalog().actions.openAppInfo(app.packageName, app.className, app.userSerial)
         }

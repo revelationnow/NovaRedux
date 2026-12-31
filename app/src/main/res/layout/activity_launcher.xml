@@ -176,6 +176,30 @@
                 android:clipToPadding="false"
                 android:scrollbars="none" />
 
+            <!-- The favorites home opens on, once there are any, over the
+                 list, with the way to it under them (ui/minimal/MinimalLists). -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/minimalFavorites"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingBottom="56dp"
+                android:scrollbars="none"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/minimalAllApps"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|start"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:paddingHorizontal="@dimen/space_ml"
+                android:text="@string/tile_all_apps"
+                android:textSize="14sp"
+                android:visibility="gone" />
+
             <!-- The letters down the edge, after Niagara's wave alphabet:
                  wide enough for the wave a finger raises to bulge out over
                  the list, and starting under the search button. -->

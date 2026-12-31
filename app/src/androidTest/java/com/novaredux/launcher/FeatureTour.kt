@@ -60,6 +60,7 @@ import com.novaredux.launcher.data.Pref
 import com.novaredux.launcher.data.ShutterWidgets
 import com.novaredux.launcher.data.StackedWidget
 import com.novaredux.launcher.data.novaReduxStore
+import com.novaredux.launcher.modes.minimal.MinimalFavorites
 import com.novaredux.launcher.modes.minimal.MinimalLook
 import com.novaredux.launcher.notification.SummaryRules
 import com.novaredux.launcher.notification.NovaReduxNotificationListener
@@ -173,6 +174,7 @@ class FeatureTour {
             "minimal-search" to ::minimalSearch,
             "minimal-look" to ::minimalLook,
             "minimal-widgets" to ::minimalWidgets,
+            "minimal-favorites" to ::minimalFavorites,
             "tiles" to ::tiles,
             "eink" to ::einkCalmNames,
             "eink-off" to ::einkOff,
@@ -1476,6 +1478,60 @@ class FeatureTour {
         shot("minimal-stack-tall")
         return "$date and ${other.loadLabel(context.packageManager)} in one spot, turned by a swipe; " +
             "a hold moved one earlier; ${minimalWidgetHeight()} px tall at 240 dp"
+    }
+
+    // Minimal mode's favorites (#40): added from an app's menu, home opens on
+    // them in their order; a swipe up and the letters bring every app, Back
+    // and a home press the favorites.
+    private fun minimalFavorites(): String {
+        val key = stringPreferencesKey(Pref.modeMinimalFavorites.key.name)
+        val first = app(*SETTINGS)
+        val second = app(*CLOCKS)
+        setPrefs {
+            it[booleanPreferencesKey(Pref.modeMinimal.key.name)] = true
+            it[key] = "${MinimalFavorites.key(first)}\n${MinimalFavorites.key(second)}"
+        }
+        showHome()
+        val wanted = listOf(first.label, second.label)
+        check(waitFor { minimalNames() == wanted || pressHomeAnd { minimalNames() == wanted } }) {
+            "home shows ${minimalNames()}, not $wanted"
+        }
+        shot("minimal-favorites")
+        val x = device.displayWidth / 3
+        val height = device.displayHeight
+        device.swipe(x, height * 4 / 5, x, height * 2 / 5, SLOW_STEPS)
+        check(waitFor { minimalNames().size > wanted.size }) { "a swipe up left ${minimalNames()}" }
+        shot("minimal-favorites-all")
+        device.pressBack()
+        check(waitFor { minimalNames() == wanted }) { "Back left ${minimalNames()}" }
+        val strip = device.findObject(By.res(appId, "minimalAlphabet"))?.visibleBounds ?: error("no letters")
+        val at = strip.right - STRIP_MIDDLE_DP * context.resources.displayMetrics.density
+        val down = SystemClock.uptimeMillis()
+        touch(down, down, MotionEvent.ACTION_DOWN, at, strip.exactCenterY())
+        SystemClock.sleep(WAVE_MS)
+        val underFinger = minimalNames()
+        touch(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, at, strip.exactCenterY())
+        check(underFinger.size > wanted.size) { "the letters left the favorites up: $underFinger" }
+        showHome()
+        check(waitFor { minimalNames() == wanted }) { "the home button left ${minimalNames()}" }
+        settle()
+        device.findObject(By.text(second.label)).longClick()
+        val up = device.wait(Until.findObject(By.text(context.getString(R.string.move_up))), WAIT_MS)
+            ?: error("${second.label}'s menu has no Move up")
+        shot("minimal-favorites-menu")
+        up.click()
+        check(waitFor { minimalNames() == wanted.reversed() }) { "Move up left ${minimalNames()}" }
+        device.findObject(By.text(first.label)).longClick()
+        device.wait(Until.findObject(By.text(context.getString(R.string.minimal_favorite_remove))), WAIT_MS)?.click()
+            ?: error("${first.label}'s menu has no way out of the favorites")
+        check(waitFor { minimalNames() == listOf(second.label) }) { "it stayed: ${minimalNames()}" }
+        return "home opened on $wanted; a swipe up and the letters brought every app; Back and home " +
+            "the favorites; Move up and removal from the menu"
+    }
+
+    private fun pressHomeAnd(test: () -> Boolean): Boolean {
+        showHome()
+        return test()
     }
 
     private fun glanceShown(id: Int): Boolean {

@@ -55,6 +55,11 @@ internal object MinimalPage {
 
     private fun names(context: Context, viewModel: LauncherViewModel, rows: SettingsCatalogue.Rows) = listOf(
         SettingItem.Header(R.string.minimal_names),
+        SettingItem.Row(
+            R.string.minimal_favorites,
+            subtitle = { MinimalFavoritesDialog.summary(context, it) },
+            onClick = { MinimalFavoritesDialog.show(context, viewModel) }
+        ),
         SettingItem.Slider(
             R.string.minimal_text_size, min = Pref.MINIMAL_TEXT_MIN, max = Pref.MINIMAL_TEXT_MAX,
             get = { it.more.modeMinimalTextSize },

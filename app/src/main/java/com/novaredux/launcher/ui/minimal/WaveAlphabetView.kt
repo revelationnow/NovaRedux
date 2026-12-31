@@ -30,6 +30,9 @@ class WaveAlphabetView @JvmOverloads constructor(
     // The list's letters and where each starts (MinimalAppsAdapter).
     internal var sections: () -> List<FastScrollMath.Section> = { emptyList() }
 
+    // A finger came down on the letters, before the list goes anywhere.
+    internal var onTouched: () -> Unit = {}
+
     private var list: RecyclerView? = null
     private var letters: List<FastScrollMath.Section> = emptyList()
     private var centers = FloatArray(0)
@@ -103,6 +106,7 @@ class WaveAlphabetView @JvmOverloads constructor(
                 if (letters.isEmpty() || event.x < width - paddingRight - band) return false
                 // Neither the home screen nor the list gets this drag.
                 parent?.requestDisallowInterceptTouchEvent(true)
+                onTouched()
                 list?.stopScroll()
                 current = -1
                 follow(event.y)

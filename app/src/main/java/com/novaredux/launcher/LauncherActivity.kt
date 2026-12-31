@@ -1592,6 +1592,8 @@ class LauncherActivity :
             ::drawer.isInitialized && drawer.isExpanded -> if (!drawer.clearQuery()) drawer.hide()
             // Tile mode's app list (#41): back to Start.
             ::tiles.isInitialized && tiles.isShowing -> tiles.showStart()
+            // Minimal mode's list of every app (#40): back to the favorites.
+            ::minimal.isInitialized && minimal.isShowing -> minimal.showFavorites()
             else -> Unit
         }
     }
@@ -2771,7 +2773,7 @@ class LauncherActivity :
         // after the reset, whose own closes don't count twice.
         val closed = com.novaredux.launcher.ui.OpenDialogs.dismissAll(this) or widgetPanel.dismiss() or
             resetToHome(animate = scroll, keepDrawer = keepDrawerOpen, keepPage = keepPage) or
-            cardSwipeClose.takeFor(SystemClock.uptimeMillis()) or promptClosed
+            cardSwipeClose.takeFor(SystemClock.uptimeMillis()) or promptClosed or minimal.showFavorites()
         // A press on the home screen itself also slides the dock back to its
         // main page. One made in another app leaves it, unless onStop already
         // put it there (Remember position off).

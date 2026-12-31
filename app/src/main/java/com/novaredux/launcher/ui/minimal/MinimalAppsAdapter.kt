@@ -18,6 +18,7 @@ import com.novaredux.launcher.data.AppCatalog
 import com.novaredux.launcher.data.IconThread
 import com.novaredux.launcher.data.LaunchableApp
 import com.novaredux.launcher.databinding.ItemMinimalAppBinding
+import com.novaredux.launcher.modes.minimal.MinimalFavorites
 import com.novaredux.launcher.ui.FastScrollMath
 import com.novaredux.launcher.ui.LabelSections
 import com.novaredux.launcher.ui.dp
@@ -110,6 +111,6 @@ internal class MinimalAppsAdapter(
         const val ICON_DP = 32
         const val TEXT_SP = 22
 
-        private fun keyOf(app: LaunchableApp) = "${app.userSerial}/${app.packageName}/${app.className}"
+        private fun keyOf(app: LaunchableApp) = MinimalFavorites.key(app)
     }
 }

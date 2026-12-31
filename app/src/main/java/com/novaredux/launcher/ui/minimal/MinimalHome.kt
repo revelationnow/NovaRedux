@@ -12,8 +12,8 @@ import com.novaredux.launcher.R
 import com.novaredux.launcher.data.LaunchableApp
 import com.novaredux.launcher.data.LauncherPrefs
 import com.novaredux.launcher.databinding.ActivityLauncherBinding
+import com.novaredux.launcher.modes.minimal.MinimalFavorites
 import com.novaredux.launcher.modes.minimal.MinimalMode
-import com.novaredux.launcher.modes.tile.TileMode
 import com.novaredux.launcher.ui.LabelFont
 import com.novaredux.launcher.ui.LabelStyler
 import com.novaredux.launcher.ui.LauncherUiState
@@ -21,13 +21,14 @@ import com.novaredux.launcher.ui.LauncherViewModel
 import java.text.Collator
 
 // Minimal mode's home (#40), after Niagara Launcher: a clock (unless turned
-// off) and its stack of widgets at the top, then every app the drawer would
-// show, A-Z by name, with the wave alphabet down the edge and a search button
-// over it. It goes over the home pages, which it hides and leaves as they
-// are. A tap opens an app, a touch and hold its menu (the drawer's, without
-// the drag to home); a touch and hold on the clock or a widget opens a menu
-// of its own (MinimalWidgetArea). The activity hands every touch on the home
-// screen to it while it shows: no home gestures, so a swipe scrolls the list.
+// off) and its stack of widgets at the top, then the favorites, if there are
+// any, or every app the drawer would show, A-Z by name (MinimalLists), with
+// the wave alphabet down the edge and a search button over it. It goes over
+// the home pages, which it hides and leaves as they are. A tap opens an app,
+// a touch and hold its menu (the drawer's, without the drag to home); a touch
+// and hold on the clock or a widget opens a menu of its own
+// (MinimalWidgetArea). The activity hands every touch on the home screen to
+// it while it shows: no home gestures, so a swipe scrolls the list.
 class MinimalHome(
     private val binding: ActivityLauncherBinding,
     private val viewModel: LauncherViewModel,
@@ -57,6 +58,8 @@ class MinimalHome(
     }
 
     private val adapter = MinimalAppsAdapter(viewModel.appCatalog(), decorateIcon, host::launch, host::appMenu)
+    private val favorites = MinimalAppsAdapter(viewModel.appCatalog(), decorateIcon, host::launch, host::appMenu)
+    private val lists = MinimalLists(binding) { host.customize() }
     private val collator = Collator.getInstance().apply { strength = Collator.PRIMARY }
     private val widgets = MinimalWidgetArea(binding.minimalWidgets, viewModel, host)
     private val clock = MinimalClock(binding.minimalTime, binding.minimalDate) { widgets.clockMenu(it) }
@@ -66,22 +69,29 @@ class MinimalHome(
     }
     private val backdrop = MinimalBackdrop(binding.minimalHome)
     private var shownApps: List<LaunchableApp>? = null
+    private var started = false
 
     val isShowing: Boolean get() = binding.minimalHome.isVisible
 
     init {
         binding.minimalList.layoutManager = LinearLayoutManager(binding.root.context)
         binding.minimalList.adapter = adapter
+        binding.minimalFavorites.layoutManager = LinearLayoutManager(binding.root.context)
+        binding.minimalFavorites.adapter = favorites
         binding.minimalAlphabet.attach(binding.minimalList)
         binding.minimalAlphabet.sections = { adapter.sections() }
         binding.minimalSearch.setImageDrawable(searchGlyph)
         binding.minimalSearch.setOnClickListener { host.search() }
         binding.minimalAddWidget.setOnClickListener { host.addWidget() }
+        val linkBottom = binding.minimalAllApps.paddingBottom
+        val favoritesBottom = binding.minimalFavorites.paddingBottom
         val alphabetBottom = binding.minimalAlphabet.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(binding.minimalHome) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             view.updatePadding(left = bars.left, top = bars.top, right = bars.right)
             binding.minimalList.updatePadding(bottom = bars.bottom)
+            binding.minimalFavorites.updatePadding(bottom = favoritesBottom + bars.bottom)
+            binding.minimalAllApps.updatePadding(bottom = linkBottom + bars.bottom)
             binding.minimalAlphabet.updatePadding(bottom = alphabetBottom + bars.bottom)
             insets
         }
@@ -89,8 +99,7 @@ class MinimalHome(
 
     fun onState(state: LauncherUiState) {
         val prefs = state.prefs
-        // Tile mode's Start shows instead while both are on.
-        val on = MinimalMode.on(prefs) && !TileMode.on(prefs)
+        val on = MinimalMode.shows(prefs)
         binding.minimalHome.isVisible = on
         binding.workspacePager.isInvisible = on
         if (!on) return
@@ -101,12 +110,22 @@ class MinimalHome(
             // The letters once the list has taken the new run.
             adapter.submitList(apps) { binding.minimalAlphabet.refresh() }
         }
+        val chosen = MinimalFavorites.among(prefs.more.modeMinimalFavorites, apps)
+        favorites.submitList(chosen)
+        lists.setFavorites(chosen.isNotEmpty())
+        // Home starts on them.
+        if (!started) showFavorites()
+        started = true
         widgets.show(prefs.more)
         binding.minimalClock.isVisible = prefs.more.modeMinimalClock
         // The link to a first widget while nothing is up there: the clock
         // and each widget offer another when held.
         binding.minimalAddWidget.isVisible = widgets.count == 0 && !prefs.more.modeMinimalClock
     }
+
+    // Back to the favorites, for Back and the home button: true if every app
+    // showed.
+    fun showFavorites(): Boolean = isShowing && lists.showFavorites()
 
     // The wallpaper changed: what is automatic follows it.
     fun onWallpaperChanged() {
@@ -122,15 +141,17 @@ class MinimalHome(
         val skin = MinimalSkin.of(context, prefs)
         val font = more.modeMinimalFont
         val face = LabelStyler.typefaceFor(font, context, prefs.labelFontFile)
-        adapter.style(
-            MinimalAppsAdapter.Style(
-                iconDp = if (more.modeMinimalIcons) more.modeMinimalIconSize else 0,
-                textSp = more.modeMinimalTextSize,
-                font = face, textColor = skin.names, shadow = skin.shadowOn(skin.names)
-            )
+        val names = MinimalAppsAdapter.Style(
+            iconDp = if (more.modeMinimalIcons) more.modeMinimalIconSize else 0,
+            textSp = more.modeMinimalTextSize,
+            font = face, textColor = skin.names, shadow = skin.shadowOn(skin.names)
         )
-        binding.minimalAddWidget.setTextColor(skin.names)
-        MinimalShadow.apply(binding.minimalAddWidget, skin.shadowOn(skin.names))
+        adapter.style(names)
+        favorites.style(names)
+        for (link in listOf(binding.minimalAddWidget, binding.minimalAllApps)) {
+            link.setTextColor(skin.names)
+            MinimalShadow.apply(link, names.shadow)
+        }
         binding.minimalAlphabet.style(skin.letters, skin.shadowOn(skin.letters))
         searchGlyph.style(skin.letters, skin.shadowOn(skin.letters))
         clock.style(

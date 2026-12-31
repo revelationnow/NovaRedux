@@ -441,6 +441,7 @@ object Pref {
     val modeMinimalClock = bool("mode_minimal_clock")
     val modeMinimalWidgets = text("mode_minimal_widgets")
     val modeMinimalWidgetHeight = int("mode_minimal_widget_height", MINIMAL_WIDGET_AUTO..MINIMAL_WIDGET_MAX)
+    val modeMinimalFavorites = text("mode_minimal_favorites")
     val modeMinimalBackground = choice("mode_minimal_background", MinimalBackground.entries)
     val modeMinimalColor = text("mode_minimal_color")
     val modeMinimalColorEnd = text("mode_minimal_color_end")

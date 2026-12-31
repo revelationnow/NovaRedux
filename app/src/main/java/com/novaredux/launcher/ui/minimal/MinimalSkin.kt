@@ -8,7 +8,6 @@ import com.novaredux.launcher.modes.ModeLayer
 import com.novaredux.launcher.modes.minimal.MinimalBackground
 import com.novaredux.launcher.modes.minimal.MinimalLook
 import com.novaredux.launcher.modes.minimal.MinimalMode
-import com.novaredux.launcher.modes.tile.TileMode
 import com.novaredux.launcher.ui.WallpaperStatusIcons
 import com.novaredux.launcher.ui.theme.PaletteFactory
 import com.novaredux.launcher.ui.theme.PaletteRole
@@ -67,7 +66,7 @@ class MinimalSkin private constructor(val names: Int, val clock: Int, val letter
         // Whether the status bar over it wants dark icons; null while its
         // home isn't up on a background of its own.
         fun darkIcons(context: Context, prefs: LauncherPrefs): Boolean? {
-            val shows = MinimalMode.on(prefs) && !TileMode.on(prefs) && ModeLayer.look(prefs)?.onHome == null
+            val shows = MinimalMode.shows(prefs) && ModeLayer.look(prefs)?.onHome == null
             return if (shows) MinimalLook.ownLight(prefs.more, background(context, prefs.more)) else null
         }
 

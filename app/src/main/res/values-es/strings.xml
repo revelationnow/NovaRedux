@@ -1333,9 +1333,9 @@
     <!-- Minimal mode (modes/minimal, ui/minimal, #40). -->
     <string name="mode_held_by_minimal">Lo fija el modo mínimo, en Modos</string>
     <string name="mode_minimal">Modo mínimo</string>
-    <string name="mode_minimal_summary">La pantalla de inicio es una lista de todas las aplicaciones, de la A a la Z, bajo un reloj y unos pocos widgets, sin cajón de aplicaciones</string>
+    <string name="mode_minimal_summary">La pantalla de inicio muestra tus favoritos y una lista alfabética de todas las aplicaciones, bajo un reloj y widgets, sin cajón de aplicaciones</string>
     <string name="mode_minimal_customize">Personalizar el modo mínimo</string>
-    <string name="mode_minimal_customize_summary">Fondo, colores, texto, iconos, reloj y widgets</string>
+    <string name="mode_minimal_customize_summary">Fondo, colores, texto, iconos, reloj, widgets y favoritos</string>
     <string name="minimal_background">Fondo</string>
     <string name="minimal_background_wallpaper">Fondo de pantalla</string>
     <string name="minimal_background_plain">Color liso</string>
@@ -1353,7 +1353,7 @@
     <string name="minimal_clock_color">Reloj y fecha</string>
     <string name="minimal_letter_color">Alfabeto y botón de búsqueda</string>
     <string name="minimal_color_auto">Automático</string>
-    <string name="minimal_names">Nombres e iconos</string>
+    <string name="minimal_names">Aplicaciones</string>
     <string name="minimal_text_size">Tamaño del texto</string>
     <string name="minimal_font">Fuente</string>
     <string name="minimal_clock_style">Estilo del reloj</string>
@@ -1368,6 +1368,10 @@
     <string name="minimal_widget_height">Altura del widget</string>
     <string name="minimal_widget_earlier">Mover antes</string>
     <string name="minimal_widget_later">Mover después</string>
+    <string name="minimal_favorites">Favoritos</string>
+    <string name="minimal_favorites_none">Ninguno todavía: se muestran todas las aplicaciones</string>
+    <string name="minimal_favorite_add">Añadir a favoritos</string>
+    <string name="minimal_favorite_remove">Quitar de favoritos</string>
     <string name="mode_minimal_icons">Iconos de aplicaciones</string>
     <string name="mode_minimal_icons_summary">Muestra el icono de cada aplicación junto a su nombre</string>
     <string name="mode_minimal_clock">Reloj</string>
