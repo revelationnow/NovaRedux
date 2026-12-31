@@ -1341,9 +1341,11 @@ class FeatureTour {
         onLauncher { atTop = !it.findViewById<View>(R.id.minimalList).canScrollVertically(-1) }
         slide(down, x, head, middle)
         val atMiddle = minimalNames()
+        val brightMiddle = brightLetters()
         snap("minimal-wave")
         slide(down, x, middle, foot)
         val atFoot = minimalNames()
+        val brightFoot = brightLetters()
         snap("minimal-wave-foot")
         touch(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, x, foot)
         val first = atHead.firstOrNull() ?: error("no names under the first letter")
@@ -1354,9 +1356,28 @@ class FeatureTour {
         check(atFoot.isNotEmpty() && String.CASE_INSENSITIVE_ORDER.compare(atFoot.first(), atMiddle.first()) >= 0) {
             "the list went back up: ${atMiddle.first()} then ${atFoot.firstOrNull()}"
         }
+        check(brightMiddle.size == 1 && brightFoot.size == 1 && brightMiddle != brightFoot) {
+            "the apps standing out were of $brightMiddle mid-strip and $brightFoot at the foot, not one letter's"
+        }
+        check(waitFor { brightLetters().size > 2 }) { "the rest stayed faint once let go: only ${brightLetters()}" }
         shot("minimal-wave-settled")
         return "clock $clock, $date; under a finger the list was at $first on the first letter, " +
-            "${atMiddle.first()} mid-strip and ${atFoot.first()} at its foot"
+            "${atMiddle.first()} mid-strip and ${atFoot.first()} at its foot; the apps of $brightMiddle, " +
+            "then $brightFoot, stood out"
+    }
+
+    // The first letters of the names on screen that aren't faint.
+    private fun brightLetters(): Set<String> {
+        val bright = mutableSetOf<String>()
+        onLauncher { launcher ->
+            val list = launcher.findViewById<android.view.ViewGroup>(R.id.minimalList)
+            for (i in 0 until list.childCount) {
+                val row = list.getChildAt(i)
+                val name = row.findViewById<android.widget.TextView>(R.id.minimalAppName).text
+                if (row.alpha > 0.9f) bright += name.take(1).toString().uppercase()
+            }
+        }
+        return bright
     }
 
     // A held finger moved from `from` to `to` at a finger's pace, then left

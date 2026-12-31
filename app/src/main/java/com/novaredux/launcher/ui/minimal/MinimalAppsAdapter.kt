@@ -1,5 +1,6 @@
 package com.novaredux.launcher.ui.minimal
 
+import android.animation.ObjectAnimator
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
@@ -72,10 +73,9 @@ internal class MinimalAppsAdapter(
 
     override fun onBindViewHolder(holder: Holder, position: Int, payloads: MutableList<Any>) {
         if (payloads.isNotEmpty() && payloads.all { it == LETTER }) {
-            holder.itemView.animate().alpha(strength(getItem(position))).setDuration(FADE_MS).start()
+            holder.fadeTo(strength(getItem(position)))
         } else {
-            holder.itemView.animate().cancel()
-            holder.itemView.alpha = strength(getItem(position))
+            holder.show(strength(getItem(position)))
             super.onBindViewHolder(holder, position, payloads)
         }
     }
@@ -84,6 +84,22 @@ internal class MinimalAppsAdapter(
         if (letter == null || LabelSections.of(app.label) == letter) 1f else FAINT
 
     inner class Holder(private val binding: ItemMinimalAppBinding) : RecyclerView.ViewHolder(binding.root) {
+        // Its own animator: the list cancels a view's animate() as it takes
+        // a changed row in, which left the fade wherever it had got to.
+        private val fade = ObjectAnimator.ofFloat(binding.root, View.ALPHA, 1f).setDuration(FADE_MS)
+
+        fun fadeTo(alpha: Float) {
+            fade.cancel()
+            if (itemView.alpha == alpha) return
+            fade.setFloatValues(itemView.alpha, alpha)
+            fade.start()
+        }
+
+        fun show(alpha: Float) {
+            fade.cancel()
+            itemView.alpha = alpha
+        }
+
         fun bind(app: LaunchableApp) {
             val name = binding.minimalAppName
             name.text = app.label
