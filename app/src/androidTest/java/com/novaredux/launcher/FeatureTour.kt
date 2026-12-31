@@ -69,6 +69,7 @@ import com.novaredux.launcher.ui.DesktopSearchBarConfig
 import com.novaredux.launcher.ui.FontFiles
 import com.novaredux.launcher.ui.NotificationLabels
 import com.novaredux.launcher.ui.SearchBarConfig
+import com.novaredux.launcher.ui.minimal.MinimalPhoto
 import com.novaredux.launcher.widget.NovaReduxWidgetHost
 import java.io.File
 import java.time.LocalTime
@@ -173,6 +174,7 @@ class FeatureTour {
             "minimal-wave" to ::minimalWave,
             "minimal-search" to ::minimalSearch,
             "minimal-look" to ::minimalLook,
+            "minimal-photo" to ::minimalPhoto,
             "minimal-widgets" to ::minimalWidgets,
             "minimal-favorites" to ::minimalFavorites,
             "tiles" to ::tiles,
@@ -1442,6 +1444,36 @@ class FeatureTour {
         return "dark names on a light colour, white on a dark gradient; $title opened from the clock"
     }
 
+    // Minimal mode's own photo (#40): taken in as a picked one is, it fills
+    // the screen under the list, takes dark names, and white once dimmed.
+    private fun minimalPhoto(): String {
+        val picture = android.graphics.Bitmap.createBitmap(1200, 900, android.graphics.Bitmap.Config.ARGB_8888)
+        picture.eraseColor(PHOTO_COLOR)
+        val file = File(context.cacheDir, "tour-photo.png")
+        file.outputStream().use { picture.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        val stamp = MinimalPhoto.import(context, Uri.fromFile(file)) ?: error("the photo wasn't taken in")
+        setPrefs {
+            it[booleanPreferencesKey(Pref.modeMinimal.key.name)] = true
+            it[stringPreferencesKey(Pref.modeMinimalPhoto.key.name)] = stamp
+            it[stringPreferencesKey(Pref.modeMinimalBackground.key.name)] = "PHOTO"
+        }
+        showHome()
+        check(waitFor { minimalNameColor() == MinimalLook.DARK_TEXT }) { "names aren't dark on a light photo ($stamp)" }
+        settle()
+        shot("minimal-photo")
+        val seen = automation.takeScreenshot().getPixel(device.displayWidth / 2, PHOTO_AT_Y)
+        val off = maxOf(
+            Math.abs(Color.red(seen) - Color.red(PHOTO_COLOR)),
+            Math.abs(Color.blue(seen) - Color.blue(PHOTO_COLOR))
+        )
+        check(off < PIXEL_TOLERANCE) { "the photo doesn't show: ${Integer.toHexString(seen)}" }
+        setPrefs { it[intPreferencesKey(Pref.modeMinimalDim.key.name)] = 70 }
+        check(waitFor { minimalNameColor() == MinimalLook.LIGHT_TEXT }) { "names stayed dark on a dimmed photo" }
+        settle()
+        shot("minimal-photo-dimmed")
+        return "a photo ($stamp) behind the list, names dark on it and white once dimmed by 70%"
+    }
+
     // Minimal mode's stack (#40): two widgets in one spot, turned by a
     // sideways swipe, with a hold's menu for the one showing, which moves it.
     private fun minimalWidgets(): String {
@@ -1555,8 +1587,13 @@ class FeatureTour {
         return color
     }
 
-    private fun minimalNames(): List<String> =
+    // Empty while the list is redrawn under the finder.
+    private fun minimalNames(): List<String> = try {
         device.findObjects(By.res(appId, "minimalAppName")).mapNotNull { it.text }
+    } catch (stale: StaleObjectException) {
+        Log.i(TAG, "redrawn under the finder: ${stale.message}")
+        emptyList()
+    }
 
     // An icon's or label's size on the home screen (width for the icon,
     // height for the label), or 0 if it isn't there.
@@ -2135,6 +2172,10 @@ class FeatureTour {
         const val FLICK_STEPS = 12
         // A second with no move: past a long press.
         const val HOLD_STEPS = 200
+        // A light photo for Minimal mode, and a height clear of the status
+        // bar and above the clock's text.
+        const val PHOTO_COLOR = 0xFFF2D7A0.toInt()
+        const val PHOTO_AT_Y = 180
         const val ICON_SWIPE_STEPS = 10
         const val ICON_SWIPE_SHARE = 6
         const val PULL_SHARES = 20
