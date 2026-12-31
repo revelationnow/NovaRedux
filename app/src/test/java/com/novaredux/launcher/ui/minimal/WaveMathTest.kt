@@ -46,6 +46,33 @@ class WaveMathTest {
     }
 
     @Test
+    fun `letters by the finger spread apart, in order and within the wave`() {
+        assertEquals(0f, WaveMath.spread(0f, 130f), 0.0001f)
+        assertEquals(0f, WaveMath.spread(130f, 130f), 0.0001f)
+        assertEquals(0f, WaveMath.spread(400f, 130f), 0.0001f)
+        assertEquals(-WaveMath.spread(20f, 130f), WaveMath.spread(-20f, 130f), 0.0001f)
+        // Letters 20 apart are over 30 apart right by the finger.
+        assertTrue(20f + WaveMath.spread(20f, 130f) > 30f)
+        var last = -1f
+        for (distance in 0..200) {
+            val at = distance + WaveMath.spread(distance.toFloat(), 130f)
+            assertTrue("out of order at $distance", at > last)
+            last = at
+        }
+    }
+
+    @Test
+    fun `a value eases there the same at any frame rate, and arrives`() {
+        val once = WaveMath.ease(0f, 100f, 32L, 60f)
+        val twice = WaveMath.ease(WaveMath.ease(0f, 100f, 16L, 60f), 100f, 16L, 60f)
+        assertEquals(once, twice, 0.01f)
+        assertEquals(100f, WaveMath.ease(0f, 100f, 16L, 0f), 0f)
+        var value = 0f
+        repeat(100) { value = WaveMath.ease(value, 100f, 16L, 60f) }
+        assertEquals(100f, value, 0f)
+    }
+
+    @Test
     fun `the finger is on the nearest letter, or an end past it`() {
         val centers = floatArrayOf(10f, 30f, 50f)
         assertEquals(0, WaveMath.nearest(centers, -100f))

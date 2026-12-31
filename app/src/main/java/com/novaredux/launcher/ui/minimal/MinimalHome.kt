@@ -2,10 +2,13 @@ package com.novaredux.launcher.ui.minimal
 
 import android.graphics.drawable.Drawable
 import android.view.View
+import android.view.ViewGroup
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
+import androidx.core.view.marginBottom
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -15,6 +18,7 @@ import com.novaredux.launcher.data.LauncherPrefs
 import com.novaredux.launcher.databinding.ActivityLauncherBinding
 import com.novaredux.launcher.modes.minimal.MinimalFavorites
 import com.novaredux.launcher.modes.minimal.MinimalMode
+import com.novaredux.launcher.ui.Animations
 import com.novaredux.launcher.ui.LabelFont
 import com.novaredux.launcher.ui.LabelStyler
 import com.novaredux.launcher.ui.LauncherUiState
@@ -82,19 +86,23 @@ class MinimalHome(
         binding.minimalList.adapter = adapter
         binding.minimalFavorites.layoutManager = LinearLayoutManager(binding.root.context)
         binding.minimalFavorites.adapter = ConcatAdapter(favorites, recentHeader, recents)
-        binding.minimalAlphabet.attach(binding.minimalList)
+        binding.minimalAlphabet.list = binding.minimalList
         binding.minimalAlphabet.sections = { adapter.sections() }
+        binding.minimalAlphabet.onLetter = { adapter.letter = it }
         binding.minimalSearch.setImageDrawable(searchGlyph)
         binding.minimalSearch.setOnClickListener { host.search() }
         binding.minimalAddWidget.setOnClickListener { host.addWidget() }
         val linkBottom = binding.minimalAllApps.paddingBottom
-        val favoritesBottom = binding.minimalFavorites.paddingBottom
+        val favoritesBottom = binding.minimalFavorites.marginBottom
         val alphabetBottom = binding.minimalAlphabet.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(binding.minimalHome) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             view.updatePadding(left = bars.left, top = bars.top, right = bars.right)
             binding.minimalList.updatePadding(bottom = bars.bottom)
-            binding.minimalFavorites.updatePadding(bottom = favoritesBottom + bars.bottom)
+            // They end above the All apps link, never under it.
+            binding.minimalFavorites.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                bottomMargin = favoritesBottom + bars.bottom
+            }
             binding.minimalAllApps.updatePadding(bottom = linkBottom + bars.bottom)
             binding.minimalAlphabet.updatePadding(bottom = alphabetBottom + bars.bottom)
             insets
@@ -179,6 +187,7 @@ class MinimalHome(
             link.setTextColor(skin.names)
             MinimalShadow.apply(link, names.shadow)
         }
+        binding.minimalAlphabet.animated = Animations.enabled(prefs)
         binding.minimalAlphabet.style(skin.letters, skin.shadowOn(skin.letters))
         searchGlyph.style(skin.letters, skin.shadowOn(skin.letters))
         clock.style(

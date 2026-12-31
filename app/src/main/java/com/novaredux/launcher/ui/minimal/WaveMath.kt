@@ -3,6 +3,7 @@ package com.novaredux.launcher.ui.minimal
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.exp
 
 // The wave alphabet's geometry (WaveAlphabetView), apart from the view so it
 // can be tested: where each letter rests, how much a finger near it swells
@@ -28,6 +29,25 @@ internal object WaveMath {
         return if (radius <= 0f || away >= radius) 0f else (1f + cos(PI * away / radius).toFloat()) / 2f
     }
 
+    // How far a letter `distance` from the finger moves away from it, as a
+    // fisheye does: most room right by the finger, given back towards the
+    // wave's reach, where the letters are small. They keep their order.
+    fun spread(distance: Float, radius: Float): Float {
+        val part = if (radius <= 0f) 1f else abs(distance) / radius
+        if (part >= 1f) return 0f
+        val left = 1f - part * part
+        return distance * SPREAD * left * left
+    }
+
+    // The next frame of a value on its way: after `tau` milliseconds about
+    // two thirds of the way there, whatever the frame rate, and there for
+    // good once the rest wouldn't show. At once with no `tau`.
+    fun ease(from: Float, to: Float, millis: Long, tau: Float): Float {
+        if (tau <= 0f) return to
+        val next = to - (to - from) * exp(-millis / tau)
+        return if (abs(to - next) < NEAR) to else next
+    }
+
     // The letter nearest `y`: the first or the last past either end, none
     // with no letters.
     fun nearest(centers: FloatArray, y: Float): Int {
@@ -37,4 +57,7 @@ internal object WaveMath {
         }
         return best
     }
+
+    private const val SPREAD = 0.7f
+    private const val NEAR = 0.004f
 }

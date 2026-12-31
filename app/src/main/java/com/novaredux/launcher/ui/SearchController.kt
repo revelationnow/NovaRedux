@@ -18,6 +18,7 @@ import com.novaredux.launcher.R
 import com.novaredux.launcher.data.LaunchableApp
 import com.novaredux.launcher.databinding.ActivityLauncherBinding
 import com.novaredux.launcher.databinding.ViewSearchOverlayBinding
+import com.novaredux.launcher.modes.minimal.MinimalMode
 import com.novaredux.launcher.runLogged
 import com.novaredux.launcher.search.AppSearchProvider
 import com.novaredux.launcher.search.ContactSearchProvider
@@ -692,6 +693,9 @@ class SearchController(
     // the drawer's folders and every app that isn't in one.
     private fun showZeroState(tab: AppsRowTab = viewModel.state.value.prefs.searchAppsRow) {
         val prefs = viewModel.state.value.prefs
+        // Over Minimal mode's home (#40), which is the list of apps already,
+        // just the bar and the recent searches.
+        if (MinimalMode.shows(prefs)) return showPlain()
         // The apps row with its tabs, and the shortcuts the most used apps
         // offer (a messaging app's contacts, say), each can be off (#324).
         val frequent = if (prefs.searchShowAppsRow) viewModel.appsRow(tab, gridColumns()) else emptyList()
@@ -714,6 +718,13 @@ class SearchController(
         styleSurface(surface)
         surface.adapter.appsTab = tab.takeIf { prefs.searchShowAppsRow }
         surface.adapter.submitZeroState(shortcuts, frequent, allApps, folders, recentQueries)
+    }
+
+    private fun showPlain() {
+        val surface = overlaySurface ?: return
+        styleSurface(surface)
+        surface.adapter.appsTab = null
+        surface.adapter.submitZeroState(emptyList(), emptyList(), emptyList(), recents = recentQueries)
     }
 
     private fun openContact(contact: SearchResult.Contact) {

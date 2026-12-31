@@ -14,6 +14,7 @@ Your home pages, dock and drawer stay as they are, hidden while the mode is on, 
 - **Jump to a letter**: put a finger on the letters down the right edge. The letters near it swell into a wave, largest under your finger, and the list goes to that letter's first app, with a tick as you reach each one. Slide up or down to move through them; let go and the wave settles back.
 - **Search**: tap the magnifier above the letters. It opens NovaRedux's search, which finds apps as you type (and whatever else your search settings include).
 - **Clock**: there from the start. Tap the time for your alarms (the clock app), or the date for your calendar at today. Touch and hold it to add a widget under it or to hide it. Bring it back with **Clock** on the Customize page, or from a widget's menu.
+- **Letters**: slide a finger along them and they rise in a wave beside it, the nearest largest, while the list runs to that letter. Its apps stand out from the rest until you let go.
 - **Widgets**: touch and hold the clock to add one, or use **Add widget** on the Customize page. Up to four share one spot; swipe sideways between them. Touch and hold the one showing to move it along, remove it or add another.
 
 The list holds what the drawer would show: hidden apps stay hidden, and with Calm mode's **Only chosen apps** on, only those show. Work apps show with their badge.

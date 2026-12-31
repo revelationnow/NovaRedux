@@ -178,6 +178,7 @@ class FeatureTour {
             "minimal-widgets" to ::minimalWidgets,
             "minimal-favorites" to ::minimalFavorites,
             "minimal-recents" to ::minimalRecents,
+            "minimal-many" to ::minimalMany,
             "tiles" to ::tiles,
             "eink" to ::einkCalmNames,
             "eink-off" to ::einkOff,
@@ -1380,6 +1381,13 @@ class FeatureTour {
         check(device.wait(Until.hasObject(By.res(appId, "searchInput").focused(true)), WAIT_MS)) {
             "the search button opened no search"
         }
+        settle()
+        // Just the bar: no apps, folders or shortcuts under it.
+        val calendar = app(*CALENDARS).label
+        check(!device.hasObject(By.res(appId, "searchResults").hasDescendant(By.text(calendar)))) {
+            "the empty search lists the apps"
+        }
+        shot("minimal-search-empty")
         retype("cal")
         SystemClock.sleep(QUERY_MS)
         shot("minimal-search")
@@ -1597,6 +1605,40 @@ class FeatureTour {
         check(waitFor { minimalNames().size == 3 }) { "with no favorites: ${minimalNames()}" }
         shot("minimal-recents-alone")
         return "$first, then $next once ${names[3]} was opened; with no favorites ${minimalNames()}"
+    }
+
+    // More favorites than fit (#40): they end above the All apps link, and
+    // the last scrolls all the way into view.
+    private fun minimalMany(): String {
+        val many = apps.distinctBy { it.label }
+        setPrefs {
+            it[booleanPreferencesKey(Pref.modeMinimal.key.name)] = true
+            it[stringPreferencesKey(Pref.modeMinimalFavorites.key.name)] =
+                MinimalFavorites.encode(many.map(MinimalFavorites::key))
+        }
+        showHome()
+        val link = waitForLink() ?: error("no All apps link")
+        fun lowest() = device.findObjects(By.res(appId, "minimalAppName")).maxOf { it.visibleBounds.bottom }
+        val before = lowest()
+        shot("minimal-many")
+        check(before <= link.top) { "a name reaches $before, under the link at ${link.top}" }
+        val x = device.displayWidth / 3
+        // Short of the pull past the end, which would open the whole list.
+        val last = many.last().label
+        repeat(MANY_SWIPES) {
+            val end = device.findObject(By.res(appId, "minimalAppName").text(last))
+            if (end == null) device.swipe(x, link.top - 200, x, link.top - 800, SLOW_STEPS)
+            settle()
+        }
+        check(minimalNames().contains(last)) { "$last never came into view: ${minimalNames()}" }
+        check(lowest() <= link.top) { "the last name reaches ${lowest()}, under the link at ${link.top}" }
+        shot("minimal-many-end")
+        return "${many.size} favorites; the lowest name ended at $before, the link starts at ${link.top}; $last came into view"
+    }
+
+    private fun waitForLink(): android.graphics.Rect? {
+        waitFor { device.hasObject(By.res(appId, "minimalAllApps")) || pressHomeAnd { false } }
+        return device.findObject(By.res(appId, "minimalAllApps"))?.visibleBounds
     }
 
     private fun pressHomeAnd(test: () -> Boolean): Boolean {
@@ -2210,6 +2252,7 @@ class FeatureTour {
         const val FLICK_STEPS = 12
         // A second with no move: past a long press.
         const val HOLD_STEPS = 200
+        const val MANY_SWIPES = 4
         // A light photo for Minimal mode, and a height clear of the status
         // bar and above the clock's text.
         const val PHOTO_COLOR = 0xFFF2D7A0.toInt()
@@ -2305,6 +2348,7 @@ class FeatureTour {
         val POWER_MENU: Pattern = Pattern.compile("(?i)power off|restart")
         val SETTINGS = arrayOf("com.android.settings")
         val CLOCKS = arrayOf("com.google.android.deskclock", "com.android.deskclock")
+        val CALENDARS = arrayOf("com.google.android.calendar", "com.android.calendar")
         val CONTACTS = arrayOf("com.google.android.contacts", "com.android.contacts")
     }
 }

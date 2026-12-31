@@ -51,6 +51,16 @@ internal class MinimalAppsAdapter(
         notifyItemRangeChanged(0, itemCount)
     }
 
+    // The letter a finger is on, down the edge: its apps stand out, the rest
+    // faint, which tells them apart where the list has no further to go.
+    // Null for all of them as they are.
+    var letter: String? = null
+        set(value) {
+            if (value == field) return
+            field = value
+            notifyItemRangeChanged(0, itemCount, LETTER)
+        }
+
     // Each letter's first app, for the letters down the edge.
     fun sections(): List<FastScrollMath.Section> =
         FastScrollMath.sections(currentList.mapIndexed { index, app -> index to LabelSections.of(app.label) })
@@ -59,6 +69,19 @@ internal class MinimalAppsAdapter(
         Holder(ItemMinimalAppBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun onBindViewHolder(holder: Holder, position: Int) = holder.bind(getItem(position))
+
+    override fun onBindViewHolder(holder: Holder, position: Int, payloads: MutableList<Any>) {
+        if (payloads.isNotEmpty() && payloads.all { it == LETTER }) {
+            holder.itemView.animate().alpha(strength(getItem(position))).setDuration(FADE_MS).start()
+        } else {
+            holder.itemView.animate().cancel()
+            holder.itemView.alpha = strength(getItem(position))
+            super.onBindViewHolder(holder, position, payloads)
+        }
+    }
+
+    private fun strength(app: LaunchableApp): Float =
+        if (letter == null || LabelSections.of(app.label) == letter) 1f else FAINT
 
     inner class Holder(private val binding: ItemMinimalAppBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(app: LaunchableApp) {
@@ -110,6 +133,10 @@ internal class MinimalAppsAdapter(
         // As the row's layout has them.
         const val ICON_DP = 32
         const val TEXT_SP = 22
+
+        private const val LETTER = "letter"
+        private const val FAINT = 0.35f
+        private const val FADE_MS = 90L
 
         private fun keyOf(app: LaunchableApp) = MinimalFavorites.key(app)
     }
