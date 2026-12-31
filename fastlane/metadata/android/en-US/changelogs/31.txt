@@ -1,0 +1,3 @@
+- Minimal mode can show your recent apps under your favorites, newest first. Choose how many, up to eight, in Settings > Modes > Customize Minimal mode > Recent apps. It's off until you do.
+- With no favorites, home opens on the recent apps alone
+- Calm mode hides them while it's on
