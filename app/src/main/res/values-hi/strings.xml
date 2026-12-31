@@ -1312,7 +1312,7 @@
     <string name="mode_minimal">मिनिमल मोड</string>
     <string name="mode_minimal_summary">होम स्क्रीन एक घड़ी और कुछ विजेट के नीचे सभी ऐप की A से Z तक की सूची है, कोई ऐप ड्रॉअर नहीं</string>
     <string name="mode_minimal_customize">मिनिमल मोड को पसंद के मुताबिक बनाएं</string>
-    <string name="mode_minimal_customize_summary">बैकग्राउंड, रंग, टेक्स्ट, आइकन और घड़ी</string>
+    <string name="mode_minimal_customize_summary">बैकग्राउंड, रंग, टेक्स्ट, आइकन, घड़ी और विजेट</string>
     <string name="minimal_background">बैकग्राउंड</string>
     <string name="minimal_background_wallpaper">वॉलपेपर</string>
     <string name="minimal_background_plain">एक ही रंग</string>
@@ -1338,6 +1338,13 @@
     <string name="minimal_clock_bold">मोटी</string>
     <string name="minimal_clock_stacked">मिनट के ऊपर घंटे</string>
     <string name="minimal_clock_small">छोटी</string>
+    <string name="minimal_clock_widgets">घड़ी और विजेट</string>
+    <string name="minimal_widgets_summary">होम स्क्रीन पर: %1$d/%2$d। एक से दूसरे पर जाने के लिए स्वाइप करें; हटाने या जगह बदलने के लिए दबाकर रखें</string>
+    <string name="minimal_widgets_full">स्टैक भर गया है। किसी विजेट को हटाने के लिए उसे दबाकर रखें</string>
+    <string name="minimal_widgets_off">पहले मिनिमल मोड चालू करें</string>
+    <string name="minimal_widget_height">विजेट की ऊंचाई</string>
+    <string name="minimal_widget_earlier">पहले ले जाएं</string>
+    <string name="minimal_widget_later">बाद में ले जाएं</string>
     <string name="mode_minimal_icons">ऐप आइकन</string>
     <string name="mode_minimal_icons_summary">हर ऐप का आइकन उसके नाम के पास दिखाता है</string>
     <string name="mode_minimal_clock">घड़ी</string>

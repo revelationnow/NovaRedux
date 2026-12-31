@@ -1,0 +1,139 @@
+package com.novaredux.launcher.ui.minimal
+
+import android.appwidget.AppWidgetHostView
+import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.widget.FrameLayout
+import androidx.appcompat.widget.PopupMenu
+import com.novaredux.launcher.R
+import com.novaredux.launcher.data.MorePrefs
+import com.novaredux.launcher.data.Pref
+import com.novaredux.launcher.modes.minimal.MinimalWidgets
+import com.novaredux.launcher.ui.LauncherViewModel
+import com.novaredux.launcher.ui.WidgetStackView
+
+// Minimal mode's widgets (#40), after Niagara's widget stack: one spot at
+// the top with up to four in it, one showing and the others a sideways swipe
+// away. A touch and hold opens a menu for the one showing; the clock's own
+// menu is here too, as it adds to the same stack.
+internal class MinimalWidgetArea(
+    private val area: FrameLayout,
+    private val viewModel: LauncherViewModel,
+    private val host: MinimalHome.Host
+) {
+
+    // How many show: a widget whose app is gone isn't counted.
+    var count = 0
+        private set
+
+    private var shown: Pair<String, Int>? = null
+    private var ids: List<Int> = emptyList()
+
+    // The widget last in view, which stays so over a change to the others.
+    private var inView = 0
+
+    fun show(more: MorePrefs) {
+        val wanted = more.modeMinimalWidgets to more.modeMinimalWidgetHeight
+        if (wanted == shown) return
+        val first = shown == null
+        shown = wanted
+        area.removeAllViews()
+        val views = MinimalWidgets.parse(more.modeMinimalWidgets).mapNotNull { entry ->
+            host.widgetView(entry.id)?.let { entry.id to it }
+        }
+        val before = ids
+        ids = views.map { it.first }
+        count = ids.size
+        if (views.isEmpty()) return
+        // One just added comes into view.
+        if (!first) ids.lastOrNull { it !in before }?.let { inView = it }
+        val stack = WidgetStackView(area.context)
+        stack.setWidgets(views.map { it.second }, ids.indexOf(inView).coerceAtLeast(0))
+        inView = ids[stack.shown]
+        stack.onShownChanged = { inView = ids[it] }
+        val frame = MinimalWidgetFrame(area.context) { anchor -> widgetMenu(anchor, inView) }
+        val height = height(more.modeMinimalWidgetHeight, views.map { it.second })
+        frame.addView(stack, FrameLayout.LayoutParams(MATCH_PARENT, height))
+        area.addView(frame, FrameLayout.LayoutParams(MATCH_PARENT, height))
+    }
+
+    // The height picked, within half the screen; else the tallest widget's
+    // own least height, within a quarter.
+    private fun height(pickedDp: Int, views: List<View>): Int {
+        val metrics = area.resources.displayMetrics
+        val least = (LEAST_DP * metrics.density).toInt()
+        if (pickedDp > Pref.MINIMAL_WIDGET_AUTO) {
+            return (pickedDp * metrics.density).toInt().coerceAtMost(metrics.heightPixels / PICKED_SHARE)
+        }
+        val wanted = views.maxOf { (it as? AppWidgetHostView)?.appWidgetInfo?.minHeight ?: least }
+        return wanted.coerceIn(least, (metrics.heightPixels / OWN_SHARE).coerceAtLeast(least))
+    }
+
+    // A widget's: another, unless there are as many as fit; its place in
+    // the stack; its removal; the clock back, while it is hidden.
+    private fun widgetMenu(anchor: View, id: Int) {
+        val more = viewModel.state.value.prefs.more
+        val all = MinimalWidgets.parse(more.modeMinimalWidgets)
+        val place = all.indexOfFirst { it.id == id }
+        val choices = listOfNotNull(
+            Choice.ADD.takeIf { all.size < MinimalWidgets.MOST },
+            Choice.EARLIER.takeIf { place > 0 },
+            Choice.LATER.takeIf { place in 0 until all.lastIndex },
+            Choice.REMOVE,
+            Choice.SHOW_CLOCK.takeIf { !more.modeMinimalClock },
+            Choice.CUSTOMIZE
+        )
+        showMenu(anchor, id, choices)
+    }
+
+    // The clock's: a widget under it, unless there are as many as fit; and
+    // the clock hidden (back from a widget's menu, or Customize).
+    fun clockMenu(anchor: View) {
+        val room = MinimalWidgets.parse(viewModel.state.value.prefs.more.modeMinimalWidgets).size < MinimalWidgets.MOST
+        showMenu(anchor, 0, listOfNotNull(Choice.ADD.takeIf { room }, Choice.HIDE_CLOCK, Choice.CUSTOMIZE))
+    }
+
+    private fun showMenu(anchor: View, widget: Int, choices: List<Choice>) {
+        PopupMenu(anchor.context, anchor).apply {
+            choices.forEach { menu.add(0, it.ordinal, it.ordinal, it.title) }
+            setOnMenuItemClickListener { item ->
+                run(Choice.entries[item.itemId], widget)
+                true
+            }
+        }.show()
+    }
+
+    private fun run(choice: Choice, widget: Int) = when (choice) {
+        Choice.ADD -> host.addWidget()
+        Choice.EARLIER -> move(widget, -1)
+        Choice.LATER -> move(widget, 1)
+        Choice.REMOVE -> host.removeWidget(widget)
+        Choice.SHOW_CLOCK -> setClock(true)
+        Choice.HIDE_CLOCK -> setClock(false)
+        Choice.CUSTOMIZE -> host.customize()
+    }
+
+    private fun move(widget: Int, by: Int) {
+        viewModel.update(Pref.modeMinimalWidgets) { MinimalWidgets.moved(it.more.modeMinimalWidgets, widget, by) }
+    }
+
+    private fun setClock(on: Boolean) {
+        viewModel.set(Pref.modeMinimalClock, on)
+    }
+
+    private enum class Choice(val title: Int) {
+        ADD(R.string.minimal_add_widget),
+        EARLIER(R.string.minimal_widget_earlier),
+        LATER(R.string.minimal_widget_later),
+        REMOVE(R.string.minimal_remove_widget),
+        SHOW_CLOCK(R.string.minimal_show_clock),
+        HIDE_CLOCK(R.string.minimal_hide_clock),
+        CUSTOMIZE(R.string.mode_minimal_customize)
+    }
+
+    private companion object {
+        const val LEAST_DP = 72
+        const val OWN_SHARE = 4
+        const val PICKED_SHARE = 2
+    }
+}

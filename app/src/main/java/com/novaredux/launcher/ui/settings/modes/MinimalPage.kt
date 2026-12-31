@@ -6,6 +6,7 @@ import com.novaredux.launcher.data.LauncherPrefs
 import com.novaredux.launcher.data.Pref
 import com.novaredux.launcher.modes.minimal.MinimalClockStyle
 import com.novaredux.launcher.modes.minimal.MinimalLook
+import com.novaredux.launcher.modes.minimal.MinimalWidgets
 import com.novaredux.launcher.ui.LauncherViewModel
 import com.novaredux.launcher.ui.settings.SettingItem
 import com.novaredux.launcher.ui.settings.SettingsCatalogue
@@ -25,7 +26,7 @@ internal object MinimalPage {
     ) = SettingsSection(
         R.string.mode_minimal_customize,
         MinimalBackgroundRows.rows(context, viewModel, rows, actions) + clock(viewModel, rows) +
-            colors(context, viewModel, rows) + names(context, viewModel, rows)
+            widgets(context, viewModel, actions) + colors(context, viewModel, rows) + names(context, viewModel, rows)
     )
 
     // Automatic until picked: dark or white by the background, or the
@@ -84,6 +85,7 @@ internal object MinimalPage {
     )
 
     private fun clock(viewModel: LauncherViewModel, rows: SettingsCatalogue.Rows) = listOf(
+        SettingItem.Header(R.string.minimal_clock_widgets),
         SettingItem.Toggle(
             R.string.mode_minimal_clock,
             get = { it.more.modeMinimalClock },
@@ -95,6 +97,38 @@ internal object MinimalPage {
         ) { viewModel.set(Pref.modeMinimalClockStyle, it) }
             .hiddenWhen(needs(R.string.mode_minimal_clock) { it.more.modeMinimalClock }).nested()
     )
+
+    // Added on the home screen, which binds them; moved and removed there.
+    private fun widgets(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions) = listOf(
+        SettingItem.Row(
+            R.string.minimal_add_widget,
+            subtitle = { context.getString(R.string.minimal_widgets_summary, count(it), MinimalWidgets.MOST) },
+            onClick = { actions.addMinimalWidget() }
+        ).blockedWhen(::cantAdd),
+        SettingItem.Slider(
+            R.string.minimal_widget_height,
+            min = Pref.MINIMAL_WIDGET_AUTO, max = Pref.MINIMAL_WIDGET_MAX, step = HEIGHT_STEP,
+            get = { it.more.modeMinimalWidgetHeight },
+            set = { viewModel.set(Pref.modeMinimalWidgetHeight, it) },
+            display = {
+                if (it <= Pref.MINIMAL_WIDGET_AUTO) {
+                    context.getString(R.string.minimal_color_auto)
+                } else {
+                    context.getString(R.string.padding_dp_value, it)
+                }
+            }
+        )
+    )
+
+    private fun count(prefs: LauncherPrefs): Int = MinimalWidgets.parse(prefs.more.modeMinimalWidgets).size
+
+    // Why no widget can be added now: the mode is off, so there is nowhere
+    // to show it, or the stack is full.
+    private fun cantAdd(prefs: LauncherPrefs): Int? = when {
+        !prefs.more.modeMinimal -> R.string.minimal_widgets_off
+        count(prefs) >= MinimalWidgets.MOST -> R.string.minimal_widgets_full
+        else -> null
+    }
 
     private fun styleName(style: MinimalClockStyle): Int = when (style) {
         MinimalClockStyle.LIGHT -> R.string.minimal_clock_light
@@ -118,4 +152,5 @@ internal object MinimalPage {
     }
 
     private const val ICON_STEP = 2
+    private const val HEIGHT_STEP = 20
 }

@@ -1335,7 +1335,7 @@
     <string name="mode_minimal">Mode minimal</string>
     <string name="mode_minimal_summary">L\'écran d\'accueil est une liste de toutes les applications, de A à Z, sous une horloge et quelques widgets, sans tiroir d\'applications</string>
     <string name="mode_minimal_customize">Personnaliser le mode minimal</string>
-    <string name="mode_minimal_customize_summary">Arrière-plan, couleurs, texte, icônes et horloge</string>
+    <string name="mode_minimal_customize_summary">Arrière-plan, couleurs, texte, icônes, horloge et widgets</string>
     <string name="minimal_background">Arrière-plan</string>
     <string name="minimal_background_wallpaper">Fond d\'écran</string>
     <string name="minimal_background_plain">Couleur unie</string>
@@ -1361,6 +1361,13 @@
     <string name="minimal_clock_bold">Gras</string>
     <string name="minimal_clock_stacked">Heures au-dessus des minutes</string>
     <string name="minimal_clock_small">Petit</string>
+    <string name="minimal_clock_widgets">Horloge et widgets</string>
+    <string name="minimal_widgets_summary">Sur l\'écran d\'accueil : %1$d/%2$d. Balayez pour passer de l\'un à l\'autre ; appui prolongé pour déplacer ou retirer</string>
+    <string name="minimal_widgets_full">La pile est pleine. Appui prolongé sur un widget pour le retirer</string>
+    <string name="minimal_widgets_off">Activez d\'abord le mode minimal</string>
+    <string name="minimal_widget_height">Hauteur du widget</string>
+    <string name="minimal_widget_earlier">Déplacer avant</string>
+    <string name="minimal_widget_later">Déplacer après</string>
     <string name="mode_minimal_icons">Icônes des applications</string>
     <string name="mode_minimal_icons_summary">Affiche l\'icône de chaque application à côté de son nom</string>
     <string name="mode_minimal_clock">Horloge</string>

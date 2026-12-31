@@ -203,6 +203,7 @@ class BackupRoundTripTest {
             modeMinimalIcons = false,
             modeMinimalClock = false,
             modeMinimalWidgets = "7:com.example/.Clock",
+            modeMinimalWidgetHeight = 180,
             modeMinimalBackground = MinimalBackground.GRADIENT,
             modeMinimalColor = "#FF102030",
             modeMinimalColorEnd = "#FF405060",

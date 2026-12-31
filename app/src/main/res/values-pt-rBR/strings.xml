@@ -1335,7 +1335,7 @@
     <string name="mode_minimal">Modo mínimo</string>
     <string name="mode_minimal_summary">A tela inicial é uma lista de todos os apps em ordem alfabética, abaixo de um relógio e alguns widgets, sem gaveta de apps</string>
     <string name="mode_minimal_customize">Personalizar o modo mínimo</string>
-    <string name="mode_minimal_customize_summary">Plano de fundo, cores, texto, ícones e relógio</string>
+    <string name="mode_minimal_customize_summary">Plano de fundo, cores, texto, ícones, relógio e widgets</string>
     <string name="minimal_background">Plano de fundo</string>
     <string name="minimal_background_wallpaper">Papel de parede</string>
     <string name="minimal_background_plain">Cor sólida</string>
@@ -1361,6 +1361,13 @@
     <string name="minimal_clock_bold">Negrito</string>
     <string name="minimal_clock_stacked">Horas sobre minutos</string>
     <string name="minimal_clock_small">Pequeno</string>
+    <string name="minimal_clock_widgets">Relógio e widgets</string>
+    <string name="minimal_widgets_summary">Na tela inicial: %1$d/%2$d. Deslize para alternar; toque e segure um para mover ou remover</string>
+    <string name="minimal_widgets_full">A pilha está cheia. Toque e segure um widget para removê-lo</string>
+    <string name="minimal_widgets_off">Ative primeiro o modo mínimo</string>
+    <string name="minimal_widget_height">Altura do widget</string>
+    <string name="minimal_widget_earlier">Mover para antes</string>
+    <string name="minimal_widget_later">Mover para depois</string>
     <string name="mode_minimal_icons">Ícones dos apps</string>
     <string name="mode_minimal_icons_summary">Mostra o ícone de cada app ao lado do nome</string>
     <string name="mode_minimal_clock">Relógio</string>

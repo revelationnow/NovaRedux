@@ -159,6 +159,9 @@ object SettingsCatalogue {
 
         // Minimal mode's own photo (#40): picked, it becomes its background.
         var pickMinimalPhoto: () -> Unit = {}
+
+        // Another widget for its stack, bound on the home screen.
+        var addMinimalWidget: () -> Unit = {}
     }
 
     // Builds the rows whose tap offers one value out of a list. The pick

@@ -661,6 +661,13 @@ class SettingsActivity : AppCompatActivity() {
         ).apply {
             showStoredSwitches = { adapter.updatePrefs(viewModel.state.value.prefs) }
             pickMinimalPhoto = ::pickMinimalPhoto
+            addMinimalWidget = {
+                startActivity(
+                    Intent(this@SettingsActivity, LauncherActivity::class.java)
+                        .putExtra(LauncherActivity.EXTRA_ADD_MINIMAL_WIDGET, true)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            }
         }
         sections = SettingsCatalogue.sections(context = this, viewModel = viewModel, actions = actions)
         styleSection = SettingsCatalogue.styleSection(context = this, viewModel = viewModel, actions = actions)

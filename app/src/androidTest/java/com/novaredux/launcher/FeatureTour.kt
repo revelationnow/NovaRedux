@@ -172,6 +172,7 @@ class FeatureTour {
             "minimal-wave" to ::minimalWave,
             "minimal-search" to ::minimalSearch,
             "minimal-look" to ::minimalLook,
+            "minimal-widgets" to ::minimalWidgets,
             "tiles" to ::tiles,
             "eink" to ::einkCalmNames,
             "eink-off" to ::einkOff,
@@ -1439,6 +1440,59 @@ class FeatureTour {
         return "dark names on a light colour, white on a dark gradient; $title opened from the clock"
     }
 
+    // Minimal mode's stack (#40): two widgets in one spot, turned by a
+    // sideways swipe, with a hold's menu for the one showing, which moves it.
+    private fun minimalWidgets(): String {
+        allowWidgets()
+        val other = otherWidget() ?: error("no widget but NovaRedux's own to stack")
+        val first = bind(glance)
+        val second = bind(other.provider)
+        val key = stringPreferencesKey(Pref.modeMinimalWidgets.key.name)
+        setPrefs {
+            it[booleanPreferencesKey(Pref.modeMinimal.key.name)] = true
+            it[key] = "$first:${glance.flattenToString()},$second:${other.provider.flattenToString()}"
+        }
+        showHome()
+        val date = glanceDate()
+        val area = device.wait(Until.findObject(By.res(appId, "minimalWidgets")), WAIT_MS)?.visibleBounds
+            ?: error("no widgets at the top")
+        check(waitFor { glanceShown(first) }) { "the glance widget isn't the one in view" }
+        shot("minimal-stack")
+        val y = area.centerY()
+        device.swipe(area.left + area.width() * 4 / 5, y, area.left + area.width() / 5, y, FLICK_STEPS)
+        check(waitFor { !glanceShown(first) }) { "a sideways swipe didn't turn the stack" }
+        settle()
+        check(!device.hasObject(By.text(context.getString(R.string.minimal_remove_widget)))) { "the swipe opened the menu" }
+        shot("minimal-stack-turned")
+        device.swipe(area.centerX(), y, area.centerX(), y, HOLD_STEPS)
+        val earlier = device.wait(Until.findObject(By.text(context.getString(R.string.minimal_widget_earlier))), WAIT_MS)
+            ?: error("a hold on the second widget offered no Move earlier")
+        shot("minimal-stack-menu")
+        earlier.click()
+        check(waitFor { storedPref(key)?.startsWith("$second:") == true }) { "it didn't move: ${storedPref(key)}" }
+        setPrefs { it[intPreferencesKey(Pref.modeMinimalWidgetHeight.key.name)] = 240 }
+        val tall = 240 * context.resources.displayMetrics.density
+        check(waitFor { minimalWidgetHeight() >= tall - 1 }) { "at 240 dp it is ${minimalWidgetHeight()} px tall" }
+        shot("minimal-stack-tall")
+        return "$date and ${other.loadLabel(context.packageManager)} in one spot, turned by a swipe; " +
+            "a hold moved one earlier; ${minimalWidgetHeight()} px tall at 240 dp"
+    }
+
+    private fun glanceShown(id: Int): Boolean {
+        var shown = false
+        onLauncher { shown = widgetHost(it.window.decorView, id)?.visibility == View.VISIBLE }
+        return shown
+    }
+
+    private fun minimalWidgetHeight(): Int {
+        var height = 0
+        onLauncher { height = it.findViewById<View>(R.id.minimalWidgets).height }
+        return height
+    }
+
+    private fun storedPref(key: Preferences.Key<String>): String? =
+        runBlocking { context.novaReduxStore.data.first()[key] }
+
     private fun minimalNameColor(): Int {
         var color = 0
         onLauncher { color = it.findViewById<android.widget.TextView>(R.id.minimalAppName)?.currentTextColor ?: 0 }
@@ -2023,6 +2077,8 @@ class FeatureTour {
         const val TAP_GAP_MS = 90L
         const val SLOW_SWIPE_STEPS = 60
         const val FLICK_STEPS = 12
+        // A second with no move: past a long press.
+        const val HOLD_STEPS = 200
         const val ICON_SWIPE_STEPS = 10
         const val ICON_SWIPE_SHARE = 6
         const val PULL_SHARES = 20

@@ -2713,17 +2713,26 @@ class LauncherActivity :
         return workspaceAdapter.centerPosition(model.defaultPage.coerceIn(0, model.pageCount - 1))
     }
 
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        // Settings' Add card chose a widget: the feed opens and the picker
-        // comes up over it (only the launcher can bind one).
-        if (intent.getBooleanExtra(EXTRA_ADD_FEED_WIDGET, false)) {
-            intent.removeExtra(EXTRA_ADD_FEED_WIDGET)
-            com.novaredux.launcher.ui.OpenDialogs.dismissAll(this)
+    // Settings asked for a widget, for the feed (its Add card) or for Minimal
+    // mode's stack (#40): the picker comes up here, as only the launcher can
+    // bind one, over the feed when it is the feed's.
+    private fun widgetAsked(intent: Intent): Boolean {
+        val asked = listOf(EXTRA_ADD_FEED_WIDGET, EXTRA_ADD_MINIMAL_WIDGET)
+            .firstOrNull { intent.getBooleanExtra(it, false) } ?: return false
+        intent.removeExtra(asked)
+        com.novaredux.launcher.ui.OpenDialogs.dismissAll(this)
+        if (asked == EXTRA_ADD_MINIMAL_WIDGET) {
+            widgets.showMinimalWidgetPicker()
+        } else {
             if (viewModel.state.value.prefs.feedEnabled) feed.open()
             cards.addWidget()
-            return
         }
+        return true
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (widgetAsked(intent)) return
         // Home press re-delivers MAIN/HOME to the singleTask instance: drawer
         // and menus close. cameFromBackground separates the two presses that
         // land here: one made on the home screen itself, and one made in another
@@ -3778,6 +3787,7 @@ class LauncherActivity :
 
         // Settings' Add card → Widget: pick and bind one onto a new feed card.
         const val EXTRA_ADD_FEED_WIDGET = "extra_add_feed_widget"
+        const val EXTRA_ADD_MINIMAL_WIDGET = "extra_add_minimal_widget"
 
         // Same vertical bias the gesture detector uses for swipe-up/down.
         private const val DRAWER_PULL_BIAS = 1.2f

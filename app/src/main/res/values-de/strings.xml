@@ -1312,7 +1312,7 @@
     <string name="mode_minimal">Minimalmodus</string>
     <string name="mode_minimal_summary">Der Startbildschirm ist eine Liste aller Apps von A bis Z unter einer Uhr und ein paar Widgets, ohne App-Drawer</string>
     <string name="mode_minimal_customize">Minimalmodus anpassen</string>
-    <string name="mode_minimal_customize_summary">Hintergrund, Farben, Text, Symbole und Uhr</string>
+    <string name="mode_minimal_customize_summary">Hintergrund, Farben, Text, Symbole, Uhr und Widgets</string>
     <string name="minimal_background">Hintergrund</string>
     <string name="minimal_background_wallpaper">Hintergrundbild</string>
     <string name="minimal_background_plain">Einfarbig</string>
@@ -1338,6 +1338,13 @@
     <string name="minimal_clock_bold">Fett</string>
     <string name="minimal_clock_stacked">Stunden über Minuten</string>
     <string name="minimal_clock_small">Klein</string>
+    <string name="minimal_clock_widgets">Uhr und Widgets</string>
+    <string name="minimal_widgets_summary">Auf dem Startbildschirm: %1$d/%2$d. Wische zwischen ihnen; halte eines gedrückt, um es zu verschieben oder zu entfernen</string>
+    <string name="minimal_widgets_full">Der Stapel ist voll. Halte ein Widget gedrückt, um es zu entfernen</string>
+    <string name="minimal_widgets_off">Schalte zuerst den Minimalmodus ein</string>
+    <string name="minimal_widget_height">Widget-Höhe</string>
+    <string name="minimal_widget_earlier">Weiter nach vorn</string>
+    <string name="minimal_widget_later">Weiter nach hinten</string>
     <string name="mode_minimal_icons">App-Symbole</string>
     <string name="mode_minimal_icons_summary">Zeigt das Symbol jeder App neben ihrem Namen</string>
     <string name="mode_minimal_clock">Uhr</string>

@@ -1402,7 +1402,7 @@
     <string name="mode_minimal">Minimal mode</string>
     <string name="mode_minimal_summary">Home is a list of every app, A to Z, under a clock and a few widgets, with no app drawer</string>
     <string name="mode_minimal_customize">Customize Minimal mode</string>
-    <string name="mode_minimal_customize_summary">Background, colors, text, icons and clock</string>
+    <string name="mode_minimal_customize_summary">Background, colors, text, icons, clock and widgets</string>
     <string name="minimal_background">Background</string>
     <string name="minimal_background_wallpaper">Wallpaper</string>
     <string name="minimal_background_plain">Solid color</string>
@@ -1428,6 +1428,13 @@
     <string name="minimal_clock_bold">Bold</string>
     <string name="minimal_clock_stacked">Hours over minutes</string>
     <string name="minimal_clock_small">Small</string>
+    <string name="minimal_clock_widgets">Clock and widgets</string>
+    <string name="minimal_widgets_summary">On the home screen: %1$d/%2$d. Swipe between them; touch and hold one to move or remove it</string>
+    <string name="minimal_widgets_full">The stack is full. Touch and hold a widget to remove it</string>
+    <string name="minimal_widgets_off">Turn on Minimal mode first</string>
+    <string name="minimal_widget_height">Widget height</string>
+    <string name="minimal_widget_earlier">Move earlier</string>
+    <string name="minimal_widget_later">Move later</string>
     <string name="mode_minimal_icons">App icons</string>
     <string name="mode_minimal_icons_summary">Shows each app\'s icon beside its name</string>
     <string name="mode_minimal_clock">Clock</string>

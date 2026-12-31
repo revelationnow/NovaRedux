@@ -32,16 +32,26 @@ class MinimalModeTest {
     }
 
     @Test
-    fun `widgets are kept in order, up to three, the oldest going first`() {
+    fun `widgets are kept in order, up to four, the oldest going first`() {
         var raw = ""
-        for (id in 1..4) {
+        for (id in 1..5) {
             val (next, dropped) = MinimalWidgets.added(raw, Entry(id, "p/.W$id"))
             raw = next
-            assertEquals(if (id == 4) listOf(Entry(1, "p/.W1")) else emptyList<Entry>(), dropped)
+            assertEquals(if (id == 5) listOf(Entry(1, "p/.W1")) else emptyList<Entry>(), dropped)
         }
-        assertEquals(listOf(2, 3, 4), MinimalWidgets.parse(raw).map { it.id })
-        assertEquals(listOf(2, 4), MinimalWidgets.parse(MinimalWidgets.removed(raw, 3)).map { it.id })
+        assertEquals(listOf(2, 3, 4, 5), MinimalWidgets.parse(raw).map { it.id })
+        assertEquals(listOf(2, 4, 5), MinimalWidgets.parse(MinimalWidgets.removed(raw, 3)).map { it.id })
         assertEquals(listOf(3), MinimalWidgets.parse(MinimalWidgets.kept(raw) { id, _ -> id == 3 }).map { it.id })
         assertEquals(emptyList<Entry>(), MinimalWidgets.parse("x,0:a,"))
+    }
+
+    @Test
+    fun `a widget moves one place at a time, and not past the ends`() {
+        val raw = "1:a,2:b,3:c"
+        assertEquals("2:b,1:a,3:c", MinimalWidgets.moved(raw, 1, 1))
+        assertEquals("1:a,3:c,2:b", MinimalWidgets.moved(raw, 3, -1))
+        assertEquals(raw, MinimalWidgets.moved(raw, 1, -1))
+        assertEquals(raw, MinimalWidgets.moved(raw, 3, 1))
+        assertEquals(raw, MinimalWidgets.moved(raw, 9, 1))
     }
 }

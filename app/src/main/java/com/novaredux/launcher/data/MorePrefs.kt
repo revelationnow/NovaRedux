@@ -35,6 +35,8 @@ data class MorePrefs(
     val modeMinimalIcons: Boolean = true,
     val modeMinimalClock: Boolean = true,
     val modeMinimalWidgets: String = "",
+    // Their stack's height in dp, the least of them for the widgets' own.
+    val modeMinimalWidgetHeight: Int = 60,
     // Its look (modes/minimal/MinimalLook): what is behind it, the colours
     // of its own background ("" the defaults), its photo's stamp and the
     // black over a picture in percent; the names', clock's and letters'

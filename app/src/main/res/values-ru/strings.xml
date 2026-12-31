@@ -1358,7 +1358,7 @@
     <string name="mode_minimal">Минималистичный режим</string>
     <string name="mode_minimal_summary">Главный экран — список всех приложений от А до Я под часами и несколькими виджетами, без меню приложений</string>
     <string name="mode_minimal_customize">Настроить минималистичный режим</string>
-    <string name="mode_minimal_customize_summary">Фон, цвета, текст, значки и часы</string>
+    <string name="mode_minimal_customize_summary">Фон, цвета, текст, значки, часы и виджеты</string>
     <string name="minimal_background">Фон</string>
     <string name="minimal_background_wallpaper">Обои</string>
     <string name="minimal_background_plain">Сплошной цвет</string>
@@ -1384,6 +1384,13 @@
     <string name="minimal_clock_bold">Жирный</string>
     <string name="minimal_clock_stacked">Часы над минутами</string>
     <string name="minimal_clock_small">Маленький</string>
+    <string name="minimal_clock_widgets">Часы и виджеты</string>
+    <string name="minimal_widgets_summary">На главном экране: %1$d/%2$d. Листайте их вбок; удерживайте виджет, чтобы переместить или убрать</string>
+    <string name="minimal_widgets_full">Стопка заполнена. Удерживайте виджет, чтобы убрать его</string>
+    <string name="minimal_widgets_off">Сначала включите минималистичный режим</string>
+    <string name="minimal_widget_height">Высота виджета</string>
+    <string name="minimal_widget_earlier">Переместить раньше</string>
+    <string name="minimal_widget_later">Переместить позже</string>
     <string name="mode_minimal_icons">Значки приложений</string>
     <string name="mode_minimal_icons_summary">Показывает значок каждого приложения рядом с названием</string>
     <string name="mode_minimal_clock">Часы</string>

@@ -146,11 +146,12 @@
                 android:textSize="16sp" />
         </LinearLayout>
 
-        <LinearLayout
+        <!-- The widgets' stack (ui/minimal/MinimalWidgetArea). -->
+        <FrameLayout
             android:id="@+id/minimalWidgets"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
+            android:paddingHorizontal="@dimen/space_md" />
 
         <TextView
             android:id="@+id/minimalAddWidget"

@@ -1335,7 +1335,7 @@
     <string name="mode_minimal">Modo mínimo</string>
     <string name="mode_minimal_summary">La pantalla de inicio es una lista de todas las aplicaciones, de la A a la Z, bajo un reloj y unos pocos widgets, sin cajón de aplicaciones</string>
     <string name="mode_minimal_customize">Personalizar el modo mínimo</string>
-    <string name="mode_minimal_customize_summary">Fondo, colores, texto, iconos y reloj</string>
+    <string name="mode_minimal_customize_summary">Fondo, colores, texto, iconos, reloj y widgets</string>
     <string name="minimal_background">Fondo</string>
     <string name="minimal_background_wallpaper">Fondo de pantalla</string>
     <string name="minimal_background_plain">Color liso</string>
@@ -1361,6 +1361,13 @@
     <string name="minimal_clock_bold">Negrita</string>
     <string name="minimal_clock_stacked">Horas sobre minutos</string>
     <string name="minimal_clock_small">Pequeño</string>
+    <string name="minimal_clock_widgets">Reloj y widgets</string>
+    <string name="minimal_widgets_summary">En la pantalla de inicio: %1$d/%2$d. Desliza para cambiar de uno a otro; mantén pulsado uno para moverlo o quitarlo</string>
+    <string name="minimal_widgets_full">La pila está llena. Mantén pulsado un widget para quitarlo</string>
+    <string name="minimal_widgets_off">Activa primero el modo mínimo</string>
+    <string name="minimal_widget_height">Altura del widget</string>
+    <string name="minimal_widget_earlier">Mover antes</string>
+    <string name="minimal_widget_later">Mover después</string>
     <string name="mode_minimal_icons">Iconos de aplicaciones</string>
     <string name="mode_minimal_icons_summary">Muestra el icono de cada aplicación junto a su nombre</string>
     <string name="mode_minimal_clock">Reloj</string>
