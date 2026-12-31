@@ -1,0 +1,9 @@
+Minimal mode, made your own:
+
+- Your wallpaper, a color, a gradient or a photo behind it, dimmed if you like
+- Colors for app names, clock and alphabet, automatic until you pick
+- Text size, font, icon size and four clock styles
+- Up to four widgets in one spot at the top: swipe between them
+- Favorites on the home screen, every app a swipe up away
+
+It's all in Settings > Modes > Customize Minimal mode.
