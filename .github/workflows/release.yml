@@ -3,6 +3,15 @@
 # changelogs/<versionCode>.txt) and a SHA256SUMS file. Two kinds of tag:
 #   v1.0.0          NovaRedux, versionName v1.0.0 in app/build.gradle.kts
 #   connect-v0.1.0  NovaRedux Connect, versionName v0.1.0 in connect/build.gradle.kts
+#
+# Two ways to start it:
+#   - push the tag;
+#   - run it from main (Actions, Run workflow) with the tag's name. A tag that
+#     doesn't exist yet is made by the last step, at the commit the run
+#     started from, once everything before it has passed. Such a run waits
+#     for an approval first: the `release` environment's required reviewer
+#     (docs/RELEASING.md). Without one the run stops before anything is built.
+#
 # F-Droid's reproducible builds compare their own build with these APKs
 # (docs/fdroid), and NovaRedux Connect's download link points at them.
 #
@@ -22,32 +31,140 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "An existing tag to build and release: v1.0.0 or connect-v0.1.0"
+        description: "The tag to release: v1.1.0 or connect-v0.1.0. A new one is made at main's newest commit"
         required: true
 
 permissions:
-  contents: write
-  # The build provenance attestation (SECURITY.md).
-  id-token: write
-  attestations: write
+  contents: read
 
 concurrency:
   group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
-  release:
+  # What is to be released, checked before anyone is asked to approve it.
+  check:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
+    outputs:
+      commit: ${{ steps.find.outputs.commit }}
+      new_tag: ${{ steps.find.outputs.new_tag }}
+      module: ${{ steps.read.outputs.module }}
+      title: ${{ steps.read.outputs.title }}
+      apk_name: ${{ steps.read.outputs.apk_name }}
+      notes: ${{ steps.read.outputs.notes }}
+      latest: ${{ steps.read.outputs.latest }}
+    steps:
+      # GitHub makes an environment a job names but the repository lacks,
+      # with no reviewer, and goes straight on: so a run started by hand
+      # stops here unless `release` has one.
+      - name: The release waits for an approval
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          reviewers=$(gh api "repos/$GITHUB_REPOSITORY/environments/release" \
+            --jq '[.protection_rules[]? | select(.type == "required_reviewers") | .reviewers[]?] | length' || echo 0)
+          if ! [[ "$reviewers" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::The release environment has no required reviewer (Settings > Environments); see docs/RELEASING.md."
+            exit 1
+          fi
+
+      # The commit: the tag's, or, for a tag not made yet, the one on main
+      # this run started from.
+      - name: Find the commit
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! [[ "$TAG" =~ ^(connect-)?v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::$TAG is neither vX.Y.Z nor connect-vX.Y.Z."
+            exit 1
+          fi
+          found=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" \
+            --jq ".[] | select(.ref == \"refs/tags/$TAG\") | .ref")
+          if [ -n "$found" ]; then
+            commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)
+            new_tag=false
+          elif [ "$GITHUB_REF" = refs/heads/main ]; then
+            commit=$GITHUB_SHA
+            new_tag=true
+          else
+            echo "::error::There is no tag $TAG yet, and a new one is only made from main."
+            exit 1
+          fi
+          echo "Releasing $TAG from $commit (new tag: $new_tag)" | tee -a "$GITHUB_STEP_SUMMARY"
+          { echo "commit=$commit"; echo "new_tag=$new_tag"; } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.find.outputs.commit }}
+
+      # Which app the tag is for, and that it names that app's version, with
+      # release notes written for its versionCode.
+      - name: Read the tag
+        id: read
+        run: |
+          case "$TAG" in
+            connect-v*) module=connect; title="NovaRedux Connect"; file=NovaRedux-Connect; version="${TAG#connect-}"
+                        notes_dir=connect/fastlane/metadata/android/en-US/changelogs; latest=false ;;
+            v*)         module=app; title=NovaRedux; file=NovaRedux; version="$TAG"
+                        notes_dir=fastlane/metadata/android/en-US/changelogs; latest=true ;;
+            *) echo "::error::$TAG is neither vX.Y.Z nor connect-vX.Y.Z."; exit 1 ;;
+          esac
+          declared=$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' "$module/build.gradle.kts")
+          if [ "$version" != "$declared" ]; then
+            echo "::error::Tag $TAG, but $module/build.gradle.kts says versionName $declared."
+            exit 1
+          fi
+          code=$(sed -n 's/^ *versionCode = \([0-9]*\)$/\1/p' "$module/build.gradle.kts")
+          if [ ! -f "$notes_dir/$code.txt" ]; then
+            echo "::error::No release notes at $notes_dir/$code.txt for versionCode $code."
+            exit 1
+          fi
+          {
+            echo "module=$module"
+            echo "title=$title $version"
+            echo "apk_name=$file-$version.apk"
+            echo "notes=$notes_dir/$code.txt"
+            # The repository's Latest release is always the launcher's, for
+            # people and for Obtainium (docs/OBTAINIUM.md); Connect's aren't.
+            echo "latest=$latest"
+          } >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Started by hand, it waits here for the reviewer; a pushed tag is
+    # approval enough.
+    environment: ${{ github.event_name == 'workflow_dispatch' && 'release' || '' }}
+    permissions:
+      contents: write
+      # The build provenance attestation (SECURITY.md).
+      id-token: write
+      attestations: write
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      COMMIT: ${{ needs.check.outputs.commit }}
+      NEW_TAG: ${{ needs.check.outputs.new_tag }}
+      MODULE: ${{ needs.check.outputs.module }}
+      TITLE: ${{ needs.check.outputs.title }}
+      APK_NAME: ${{ needs.check.outputs.apk_name }}
+      NOTES: ${{ needs.check.outputs.notes }}
+      LATEST: ${{ needs.check.outputs.latest }}
       # The project's signing certificate (SECURITY.md). Every release
       # carries it: a phone won't install an update signed with another.
       PROJECT_CERT_SHA256: 7f31c8abcf02c508501f0f0d1e116923c16d51773a743b447514ff72bc1d3fe4
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.tag || github.ref }}
+          ref: ${{ needs.check.outputs.commit }}
 
       - name: Set up JDK 21
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -72,37 +189,6 @@ jobs:
             sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -path '*/bin/sdkmanager' | sort -V | tail -n 1)"
           fi
           yes | "$sdkmanager" --licenses > /dev/null
-
-      # Which app the tag is for, and that it names that app's version, with
-      # release notes written for its versionCode.
-      - name: Read the tag
-        run: |
-          case "$TAG" in
-            connect-v*) module=connect; title="NovaRedux Connect"; file=NovaRedux-Connect; version="${TAG#connect-}"
-                        notes_dir=connect/fastlane/metadata/android/en-US/changelogs; latest=false ;;
-            v*)         module=app; title=NovaRedux; file=NovaRedux; version="$TAG"
-                        notes_dir=fastlane/metadata/android/en-US/changelogs; latest=true ;;
-            *) echo "::error::$TAG is neither vX.Y.Z nor connect-vX.Y.Z."; exit 1 ;;
-          esac
-          declared=$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' "$module/build.gradle.kts")
-          if [ "$version" != "$declared" ]; then
-            echo "::error::Tag $TAG, but $module/build.gradle.kts says versionName $declared."
-            exit 1
-          fi
-          code=$(sed -n 's/^ *versionCode = \([0-9]*\)$/\1/p' "$module/build.gradle.kts")
-          if [ ! -f "$notes_dir/$code.txt" ]; then
-            echo "::error::No release notes at $notes_dir/$code.txt for versionCode $code."
-            exit 1
-          fi
-          {
-            echo "MODULE=$module"
-            echo "TITLE=$title $version"
-            echo "APK_NAME=$file-$version.apk"
-            echo "NOTES=$notes_dir/$code.txt"
-            # The repository's Latest release is always the launcher's, for
-            # people and for Obtainium (docs/OBTAINIUM.md); Connect's aren't.
-            echo "LATEST=$latest"
-          } >> "$GITHUB_ENV"
 
       # The keystore lands in local/, which .gitignore keeps out of the repo,
       # and keystore.properties there points the build at it.
@@ -185,6 +271,13 @@ jobs:
             printf '\n\nSigning certificate SHA-256: `%s`\n' "$CERT_SHA256"
             printf 'How to check this APK: [SECURITY.md](https://github.com/%s/blob/%s/SECURITY.md#checking-an-apk)\n' "$GITHUB_REPOSITORY" "$TAG"
           } > "$RUNNER_TEMP/notes.md"
+          # A new tag last of all, so a failed build leaves none behind. Made
+          # with this run's own token, it starts no second run.
+          if [ "$NEW_TAG" = true ]; then
+            object=$(gh api "repos/$GITHUB_REPOSITORY/git/tags" -f tag="$TAG" -f message="$TITLE" \
+              -f object="$COMMIT" -f type=commit --jq .sha)
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$object" --jq .ref
+          fi
           gh release create "$TAG" "out/$APK_NAME" out/SHA256SUMS --verify-tag --title "$TITLE" \
             --notes-file "$RUNNER_TEMP/notes.md" --latest="$LATEST"
 

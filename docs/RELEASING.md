@@ -94,6 +94,18 @@ keyAlias=novaredux
 keyPassword=...
 ```
 
+## Once: the approval
+
+A release started from the Actions page (or by Claude, whose sessions can
+start workflows but can't push tags) waits for a person. In Settings >
+Environments, make an environment named `release`, tick **Required
+reviewers**, add yourself, and save. Leave **Prevent self-review** off, or you
+can't approve a run started under your own account. Without a reviewer the
+workflow stops before it builds. A tag you push yourself needs no approval.
+
+Don't publish through GitHub's own "Draft a new release" page: the workflow
+makes the release, and fails if there is one already.
+
 ## Each release of NovaRedux
 
 1. In `app/build.gradle.kts`, raise `versionCode` by one and set
@@ -102,7 +114,11 @@ keyPassword=...
    `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`: what
    changed, for the people installing it, in under 500 characters. The app
    shows them under Settings > About > What's new, and F-Droid shows them too.
-3. Commit, then tag and push, from a clone that holds no Supernova tags.
+3. Commit and push to main, and wait for CI. Then either run Actions >
+   Release > Run workflow on main with the new tag's name (`v1.0.0`), and
+   approve the run when it asks: it makes the tag itself, at the commit it
+   started from, once the APK is built and checked. Or tag and push yourself,
+   from a clone that holds no Supernova tags.
    Supernova has version tags of its own (v0.3.0 to v0.3.6), and
    `gh repo clone` fetches them with upstream's history; then `git tag`
    finds the name taken, and the push sends Supernova's tag here. A plain
