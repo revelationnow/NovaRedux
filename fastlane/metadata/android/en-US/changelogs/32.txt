@@ -1,0 +1,5 @@
+Minimal mode:
+
+- The alphabet is easier to read and smoother: letters spread apart by your finger, the list glides along, and the letter's apps stand out
+- Search opens on just the search bar and your recent searches
+- A long list of favorites no longer runs under All apps
