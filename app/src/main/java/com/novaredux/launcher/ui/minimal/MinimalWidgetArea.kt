@@ -45,8 +45,9 @@ internal class MinimalWidgetArea(
         ids = views.map { it.first }
         count = ids.size
         if (views.isEmpty()) return
-        // One just added comes into view.
-        if (!first) ids.lastOrNull { it !in before }?.let { inView = it }
+        // One just added comes into view; several at once (a backup, the mode
+        // turned on) start from the first.
+        if (!first) ids.singleOrNull { it !in before }?.let { inView = it }
         val stack = WidgetStackView(area.context)
         stack.setWidgets(views.map { it.second }, ids.indexOf(inView).coerceAtLeast(0))
         inView = ids[stack.shown]
