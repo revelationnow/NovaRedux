@@ -1,7 +1,6 @@
 package com.novaredux.launcher.ui.minimal
 
 import android.appwidget.AppWidgetHostView
-import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.view.View
 import android.view.ViewGroup
@@ -16,12 +15,14 @@ import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.novaredux.launcher.R
 import com.novaredux.launcher.data.LaunchableApp
+import com.novaredux.launcher.data.LauncherPrefs
 import com.novaredux.launcher.data.Pref
 import com.novaredux.launcher.databinding.ActivityLauncherBinding
-import com.novaredux.launcher.modes.ModeLayer
 import com.novaredux.launcher.modes.minimal.MinimalMode
 import com.novaredux.launcher.modes.minimal.MinimalWidgets
 import com.novaredux.launcher.modes.tile.TileMode
+import com.novaredux.launcher.ui.LabelFont
+import com.novaredux.launcher.ui.LabelStyler
 import com.novaredux.launcher.ui.LauncherUiState
 import com.novaredux.launcher.ui.LauncherViewModel
 import java.text.Collator
@@ -58,6 +59,9 @@ class MinimalHome(
 
         // NovaRedux's search, from the button over the letters.
         fun search()
+
+        // Settings, on this mode's Customize page.
+        fun customize()
     }
 
     private val adapter = MinimalAppsAdapter(viewModel.appCatalog(), decorateIcon, host::launch, host::appMenu)
@@ -67,6 +71,7 @@ class MinimalHome(
         val size = (GLYPH_DP * it.displayMetrics.density).toInt()
         GlyphDrawable(it.getString(R.string.glyph_search), GLYPH_VIEWPORT, size)
     }
+    private val backdrop = MinimalBackdrop(binding.minimalHome)
     private var shownApps: List<LaunchableApp>? = null
     private var shownWidgets: String? = null
     private var widgetsShown = 0
@@ -98,16 +103,7 @@ class MinimalHome(
         binding.minimalHome.isVisible = on
         binding.workspacePager.isInvisible = on
         if (!on) return
-        // Over the wallpaper as the home screen's labels are: a mode's own
-        // colour on its plain screen, else white with a shadow.
-        val onHome = ModeLayer.look(prefs)?.onHome
-        val color = onHome ?: Color.WHITE
-        val shadow = onHome == null
-        adapter.style(prefs.more.modeMinimalIcons, color, shadow)
-        binding.minimalAddWidget.setTextColor(color)
-        binding.minimalAlphabet.style(color, shadow)
-        searchGlyph.style(color, shadow)
-        clock.style(color, shadow)
+        dress(prefs)
         val apps = viewModel.visibleApps().sortedWith { a, b -> collator.compare(a.label, b.label) }
         if (apps != shownApps) {
             shownApps = apps
@@ -122,6 +118,36 @@ class MinimalHome(
         // The link to a first widget while nothing is up there: the clock
         // and each widget offer another when held.
         binding.minimalAddWidget.isVisible = widgetsShown == 0 && !prefs.more.modeMinimalClock
+    }
+
+    // The wallpaper changed: what is automatic follows it.
+    fun onWallpaperChanged() {
+        MinimalSkin.forgetWallpaper()
+        if (isShowing) dress(viewModel.state.value.prefs)
+    }
+
+    // Its background, colours, sizes and font, as Customize has them.
+    private fun dress(prefs: LauncherPrefs) {
+        val more = prefs.more
+        val context = binding.root.context
+        backdrop.show(prefs)
+        val skin = MinimalSkin.of(context, prefs)
+        val font = more.modeMinimalFont
+        val face = LabelStyler.typefaceFor(font, context, prefs.labelFontFile)
+        adapter.style(
+            MinimalAppsAdapter.Style(
+                iconDp = if (more.modeMinimalIcons) more.modeMinimalIconSize else 0,
+                textSp = more.modeMinimalTextSize,
+                font = face, textColor = skin.names, shadow = skin.shadowOn(skin.names)
+            )
+        )
+        binding.minimalAddWidget.setTextColor(skin.names)
+        MinimalShadow.apply(binding.minimalAddWidget, skin.shadowOn(skin.names))
+        binding.minimalAlphabet.style(skin.letters, skin.shadowOn(skin.letters))
+        searchGlyph.style(skin.letters, skin.shadowOn(skin.letters))
+        clock.style(
+            skin.clock, skin.shadowOn(skin.clock), more.modeMinimalClockStyle, face.takeIf { font != LabelFont.DEFAULT }
+        )
     }
 
     // How many of the widgets could be shown: one whose app is gone isn't.
@@ -157,6 +183,7 @@ class MinimalHome(
             if (count < MinimalWidgets.MOST) add(ADD)
             add(REMOVE)
             if (!viewModel.state.value.prefs.more.modeMinimalClock) add(SHOW_CLOCK)
+            add(CUSTOMIZE)
         }
     )
 
@@ -164,7 +191,7 @@ class MinimalHome(
     // the clock hidden (back from a widget's menu, or Settings).
     private fun clockMenu(anchor: View) {
         val count = MinimalWidgets.parse(viewModel.state.value.prefs.more.modeMinimalWidgets).size
-        showMenu(anchor, NO_WIDGET, if (count < MinimalWidgets.MOST) listOf(ADD, HIDE_CLOCK) else listOf(HIDE_CLOCK))
+        showMenu(anchor, NO_WIDGET, listOfNotNull(ADD.takeIf { count < MinimalWidgets.MOST }, HIDE_CLOCK, CUSTOMIZE))
     }
 
     private fun showMenu(anchor: View, widget: Int, choices: List<Int>) {
@@ -174,6 +201,7 @@ class MinimalHome(
                 when (item.itemId) {
                     ADD -> host.addWidget()
                     REMOVE -> host.removeWidget(widget)
+                    CUSTOMIZE -> host.customize()
                     else -> viewModel.set(Pref.modeMinimalClock, item.itemId == SHOW_CLOCK)
                 }
                 true
@@ -184,6 +212,7 @@ class MinimalHome(
     private fun titleOf(choice: Int): Int = when (choice) {
         ADD -> R.string.minimal_add_widget
         REMOVE -> R.string.minimal_remove_widget
+        CUSTOMIZE -> R.string.mode_minimal_customize
         SHOW_CLOCK -> R.string.minimal_show_clock
         else -> R.string.minimal_hide_clock
     }
@@ -193,6 +222,7 @@ class MinimalHome(
         const val REMOVE = 2
         const val SHOW_CLOCK = 3
         const val HIDE_CLOCK = 4
+        const val CUSTOMIZE = 5
         const val NO_WIDGET = -1
         const val MIN_HEIGHT_DP = 72
         const val MAX_SHARE = 4

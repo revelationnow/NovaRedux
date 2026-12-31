@@ -1,5 +1,8 @@
 package com.novaredux.launcher.data
 
+import com.novaredux.launcher.modes.minimal.MinimalBackground
+import com.novaredux.launcher.modes.minimal.MinimalClockStyle
+import com.novaredux.launcher.ui.LabelFont
 import kotlinx.serialization.Serializable
 
 // Settings past LauncherPrefs' limit (see its last field), read and written
@@ -32,6 +35,23 @@ data class MorePrefs(
     val modeMinimalIcons: Boolean = true,
     val modeMinimalClock: Boolean = true,
     val modeMinimalWidgets: String = "",
+    // Its look (modes/minimal/MinimalLook): what is behind it, the colours
+    // of its own background ("" the defaults), its photo's stamp and the
+    // black over a picture in percent; the names', clock's and letters'
+    // colours ("" automatic), or the wallpaper's; names in sp, icons in dp.
+    val modeMinimalBackground: MinimalBackground = MinimalBackground.WALLPAPER,
+    val modeMinimalColor: String = "",
+    val modeMinimalColorEnd: String = "",
+    val modeMinimalPhoto: String = "",
+    val modeMinimalDim: Int = 0,
+    val modeMinimalTint: Boolean = false,
+    val modeMinimalNameColor: String = "",
+    val modeMinimalClockColor: String = "",
+    val modeMinimalLetterColor: String = "",
+    val modeMinimalTextSize: Int = 22,
+    val modeMinimalIconSize: Int = 32,
+    val modeMinimalFont: LabelFont = LabelFont.DEFAULT,
+    val modeMinimalClockStyle: MinimalClockStyle = MinimalClockStyle.LIGHT,
     // Tile mode (#41): home as Windows Phone's Start; each tile in its app's
     // own colour instead of the accent; wide tiles showing their newest
     // notification; sizes other than medium (modes/tile/TileGrid).

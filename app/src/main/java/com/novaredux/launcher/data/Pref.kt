@@ -7,6 +7,8 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.novaredux.launcher.modes.minimal.MinimalBackground
+import com.novaredux.launcher.modes.minimal.MinimalClockStyle
 import com.novaredux.launcher.search.WebProvider
 import com.novaredux.launcher.ui.AnimationSpeed
 import com.novaredux.launcher.ui.BadgePosition
@@ -149,6 +151,14 @@ object Pref {
     // Calm mode's pause, in seconds (#30); the settings slider reads them too.
     const val CALM_PAUSE_MIN = 3
     const val CALM_PAUSE_MAX = 30
+
+    // Minimal mode's (#40) dimming in percent, names in sp and icons in dp,
+    // as its sliders have them.
+    const val MINIMAL_DIM_MAX = 80
+    const val MINIMAL_TEXT_MIN = 14
+    const val MINIMAL_TEXT_MAX = 36
+    const val MINIMAL_ICON_MIN = 20
+    const val MINIMAL_ICON_MAX = 56
 
     private val specs = mutableListOf<PrefSpec<*>>()
     val all: List<PrefSpec<*>> get() = specs
@@ -426,6 +436,19 @@ object Pref {
     val modeMinimalIcons = bool("mode_minimal_icons")
     val modeMinimalClock = bool("mode_minimal_clock")
     val modeMinimalWidgets = text("mode_minimal_widgets")
+    val modeMinimalBackground = choice("mode_minimal_background", MinimalBackground.entries)
+    val modeMinimalColor = text("mode_minimal_color")
+    val modeMinimalColorEnd = text("mode_minimal_color_end")
+    val modeMinimalPhoto = text("mode_minimal_photo")
+    val modeMinimalDim = int("mode_minimal_dim", 0..MINIMAL_DIM_MAX)
+    val modeMinimalTint = bool("mode_minimal_tint")
+    val modeMinimalNameColor = text("mode_minimal_name_color")
+    val modeMinimalClockColor = text("mode_minimal_clock_color")
+    val modeMinimalLetterColor = text("mode_minimal_letter_color")
+    val modeMinimalTextSize = int("mode_minimal_text_size", MINIMAL_TEXT_MIN..MINIMAL_TEXT_MAX)
+    val modeMinimalIconSize = int("mode_minimal_icon_size", MINIMAL_ICON_MIN..MINIMAL_ICON_MAX)
+    val modeMinimalFont = choice("mode_minimal_font", LabelFont.entries)
+    val modeMinimalClockStyle = choice("mode_minimal_clock_style", MinimalClockStyle.entries)
     val modeTile = bool("mode_tile")
     val modeTileAppColors = bool("mode_tile_app_colors")
     val modeTileLive = bool("mode_tile_live")

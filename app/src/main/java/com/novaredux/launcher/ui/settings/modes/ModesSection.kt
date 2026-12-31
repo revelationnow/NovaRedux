@@ -24,13 +24,15 @@ internal object ModesSection {
         context: Context,
         viewModel: LauncherViewModel,
         pickChoice: (Choice) -> Unit,
+        openSection: (Int) -> Unit,
         showStored: () -> Unit
     ): SettingsSection =
         SettingsSection(
             R.string.settings_section_modes,
             calm(context, viewModel, showStored) + grey(context, viewModel) + chosen(context, viewModel) +
                 pause(context, viewModel) + eink(viewModel) + EasyModeRows.rows(viewModel) +
-                ColorBlindModeRows.rows(context, viewModel, pickChoice) + MinimalModeRows.rows(viewModel) +
+                ColorBlindModeRows.rows(context, viewModel, pickChoice) +
+                MinimalModeRows.rows(context, viewModel, openSection) +
                 TileModeRows.rows(viewModel) + advanced(context, viewModel)
         )
 

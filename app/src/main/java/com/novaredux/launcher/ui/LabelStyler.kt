@@ -45,7 +45,7 @@ object LabelStyler {
     // Typeface.create walks font families; resolve each font exactly once.
     private val typefaces = EnumMap<LabelFont, Typeface>(LabelFont::class.java)
 
-    private fun typefaceFor(font: LabelFont, context: Context, fontFile: String): Typeface =
+    fun typefaceFor(font: LabelFont, context: Context, fontFile: String): Typeface =
         if (font == LabelFont.FILE) {
             FontFiles.labelTypeface(context, fontFile) ?: Typeface.SANS_SERIF
         } else {

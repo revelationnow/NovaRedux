@@ -60,6 +60,7 @@ import com.novaredux.launcher.ui.theme.ThemeMode
 import com.novaredux.launcher.ui.LauncherViewModel
 import com.novaredux.launcher.ui.settings.groups.GroupListBuilder
 import com.novaredux.launcher.ui.ScrollEffect
+import com.novaredux.launcher.ui.settings.modes.MinimalPage
 import com.novaredux.launcher.ui.settings.modes.ModesSection
 
 // The single registry of every setting, grouped into sections. Adding a
@@ -155,6 +156,9 @@ object SettingsCatalogue {
         // The switches show what is stored again: one that asks first (Calm
         // mode's wait, #30) shows it until the answer.
         var showStoredSwitches: () -> Unit = {}
+
+        // Minimal mode's own photo (#40): picked, it becomes its background.
+        var pickMinimalPhoto: () -> Unit = {}
     }
 
     // Builds the rows whose tap offers one value out of a list. The pick
@@ -2318,7 +2322,11 @@ object SettingsCatalogue {
             }
         ),
         // Modes (#26): E-ink mode, and its options.
-        ModesSection.section(context, viewModel, actions.pickChoice) { actions.showStoredSwitches() }
+        ModesSection.section(context, viewModel, actions.pickChoice, actions.openSection) {
+            actions.showStoredSwitches()
+        },
+        // Minimal mode's Customize page (#40), opened from its row there.
+        MinimalPage.section(context, viewModel, rows, actions)
     )
     }
 

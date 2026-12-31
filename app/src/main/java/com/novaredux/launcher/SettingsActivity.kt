@@ -658,7 +658,10 @@ class SettingsActivity : AppCompatActivity() {
                 )
             },
             openSection = { title -> navigateTo(title, 0) }
-        ).apply { showStoredSwitches = { adapter.updatePrefs(viewModel.state.value.prefs) } }
+        ).apply {
+            showStoredSwitches = { adapter.updatePrefs(viewModel.state.value.prefs) }
+            pickMinimalPhoto = ::pickMinimalPhoto
+        }
         sections = SettingsCatalogue.sections(context = this, viewModel = viewModel, actions = actions)
         styleSection = SettingsCatalogue.styleSection(context = this, viewModel = viewModel, actions = actions)
         renderedFeedCards = viewModel.state.value.model.feedCards
@@ -902,7 +905,8 @@ class SettingsActivity : AppCompatActivity() {
     private val subPageParents = mapOf(
         R.string.desktop_search_bar to R.string.settings_section_home,
         R.string.drawer_search_bar to R.string.settings_section_drawer,
-        R.string.drawer_groups to R.string.settings_section_drawer
+        R.string.drawer_groups to R.string.settings_section_drawer,
+        R.string.mode_minimal_customize to R.string.settings_section_modes
     )
 
     // The Drawer groups page is the pane's, not the list's. A search from
@@ -989,6 +993,23 @@ class SettingsActivity : AppCompatActivity() {
                     Toast.makeText(this@SettingsActivity, R.string.photo_load_failed, Toast.LENGTH_SHORT).show()
                 } else {
                     viewModel.set(Pref.dockBgImage, encoded)
+                }
+            }
+        }
+    }
+
+    // Minimal mode's own photo (#40), which becomes its background.
+    private fun pickMinimalPhoto() {
+        pickPhoto(fromFiles = false) { uri ->
+            if (uri == null) return@pickPhoto
+            lifecycleScope.launch {
+                val stamp = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    com.novaredux.launcher.ui.minimal.MinimalPhoto.import(applicationContext, uri)
+                }
+                if (stamp == null) {
+                    Toast.makeText(this@SettingsActivity, R.string.photo_load_failed, Toast.LENGTH_SHORT).show()
+                } else {
+                    viewModel.setAll(com.novaredux.launcher.ui.settings.modes.MinimalBackgroundRows.photoPicked(stamp))
                 }
             }
         }

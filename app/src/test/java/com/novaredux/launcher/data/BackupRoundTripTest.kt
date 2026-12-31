@@ -1,6 +1,8 @@
 package com.novaredux.launcher.data
 
 import androidx.datastore.preferences.core.mutablePreferencesOf
+import com.novaredux.launcher.modes.minimal.MinimalBackground
+import com.novaredux.launcher.modes.minimal.MinimalClockStyle
 import com.novaredux.launcher.search.WebProvider
 import com.novaredux.launcher.ui.AnimationSpeed
 import com.novaredux.launcher.ui.DrawerSort
@@ -201,6 +203,19 @@ class BackupRoundTripTest {
             modeMinimalIcons = false,
             modeMinimalClock = false,
             modeMinimalWidgets = "7:com.example/.Clock",
+            modeMinimalBackground = MinimalBackground.GRADIENT,
+            modeMinimalColor = "#FF102030",
+            modeMinimalColorEnd = "#FF405060",
+            modeMinimalPhoto = "1767160000000|412",
+            modeMinimalDim = 35,
+            modeMinimalTint = true,
+            modeMinimalNameColor = "#FFFFEEDD",
+            modeMinimalClockColor = "#FF112233",
+            modeMinimalLetterColor = "#80445566",
+            modeMinimalTextSize = 26,
+            modeMinimalIconSize = 40,
+            modeMinimalFont = LabelFont.SERIF,
+            modeMinimalClockStyle = MinimalClockStyle.STACKED,
             modeTile = true,
             modeTileAppColors = true,
             modeTileLive = true,

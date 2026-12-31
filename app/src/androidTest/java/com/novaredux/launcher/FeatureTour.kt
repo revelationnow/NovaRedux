@@ -60,6 +60,7 @@ import com.novaredux.launcher.data.Pref
 import com.novaredux.launcher.data.ShutterWidgets
 import com.novaredux.launcher.data.StackedWidget
 import com.novaredux.launcher.data.novaReduxStore
+import com.novaredux.launcher.modes.minimal.MinimalLook
 import com.novaredux.launcher.notification.SummaryRules
 import com.novaredux.launcher.notification.NovaReduxNotificationListener
 import com.novaredux.launcher.onboarding.DefaultLayoutBuilder
@@ -170,6 +171,7 @@ class FeatureTour {
             "minimal" to ::minimal,
             "minimal-wave" to ::minimalWave,
             "minimal-search" to ::minimalSearch,
+            "minimal-look" to ::minimalLook,
             "tiles" to ::tiles,
             "eink" to ::einkCalmNames,
             "eink-off" to ::einkOff,
@@ -1391,6 +1393,56 @@ class FeatureTour {
         shot("minimal-no-clock")
         return "search opened from the button and took a query; the clock hid from its menu, " +
             "and the Add widget link came"
+    }
+
+    // Minimal mode's look (#40): a light background of its own takes dark
+    // text, a dark gradient white; the Customize page opens from the clock.
+    private fun minimalLook(): String {
+        setPrefs {
+            it[booleanPreferencesKey(Pref.modeMinimal.key.name)] = true
+            it[stringPreferencesKey(Pref.modeMinimalBackground.key.name)] = "COLOR"
+            it[stringPreferencesKey(Pref.modeMinimalColor.key.name)] = "#FFF5F0E6"
+            it[stringPreferencesKey(Pref.modeMinimalClockStyle.key.name)] = "STACKED"
+            it[stringPreferencesKey(Pref.modeMinimalFont.key.name)] = "SERIF"
+        }
+        showHome()
+        check(device.wait(Until.hasObject(By.res(appId, "minimalAppName")), WAIT_MS)) { "no list on home" }
+        val onLight = minimalNameColor()
+        shot("minimal-look-light")
+        setPrefs {
+            it[stringPreferencesKey(Pref.modeMinimalBackground.key.name)] = "GRADIENT"
+            it[stringPreferencesKey(Pref.modeMinimalColor.key.name)] = "#FF0B1026"
+            it[stringPreferencesKey(Pref.modeMinimalColorEnd.key.name)] = "#FF5B2A6E"
+            it[stringPreferencesKey(Pref.modeMinimalLetterColor.key.name)] = "#FFFDD835"
+            it[stringPreferencesKey(Pref.modeMinimalClockStyle.key.name)] = "BOLD"
+            it[intPreferencesKey(Pref.modeMinimalTextSize.key.name)] = 28
+            it[intPreferencesKey(Pref.modeMinimalIconSize.key.name)] = 44
+        }
+        showHome()
+        check(waitFor { minimalNameColor() != onLight }) { "the names kept their colour on a dark gradient" }
+        val onDark = minimalNameColor()
+        shot("minimal-look-gradient")
+        check(onLight == MinimalLook.DARK_TEXT && onDark == MinimalLook.LIGHT_TEXT) {
+            "names ${Integer.toHexString(onLight)} on light, ${Integer.toHexString(onDark)} on dark"
+        }
+        val time = device.wait(Until.findObject(By.res(appId, "minimalTime")), WAIT_MS) ?: error("no clock")
+        time.longClick()
+        val title = context.getString(R.string.mode_minimal_customize)
+        val row = device.wait(Until.findObject(By.text(title)), WAIT_MS) ?: error("the clock's menu has no $title")
+        row.click()
+        check(device.wait(Until.hasObject(By.text(context.getString(R.string.minimal_background))), WAIT_MS)) {
+            "$title opened no page"
+        }
+        settle()
+        shot("minimal-customize")
+        device.pressBack()
+        return "dark names on a light colour, white on a dark gradient; $title opened from the clock"
+    }
+
+    private fun minimalNameColor(): Int {
+        var color = 0
+        onLauncher { color = it.findViewById<android.widget.TextView>(R.id.minimalAppName)?.currentTextColor ?: 0 }
+        return color
     }
 
     private fun minimalNames(): List<String> =

@@ -3,6 +3,7 @@ package com.novaredux.launcher.ui
 import android.content.Context
 import android.content.res.Configuration
 import com.novaredux.launcher.data.LauncherPrefs
+import com.novaredux.launcher.ui.minimal.MinimalSkin
 
 // Which icon tint the home screen's system bars get. True means the
 // light-bar appearance, i.e. dark icons (isAppearanceLight*Bars).
@@ -34,14 +35,28 @@ object SystemBarIcons {
     }
 
     fun lightStatusBar(context: Context, prefs: LauncherPrefs): Boolean =
-        lightBar(prefs.darkStatusIcons, isNight(context), prefs.transparentStatus) {
-            WallpaperStatusIcons.darkIcons(context)
-        }
+        minimal(context, prefs, prefs.darkStatusIcons, prefs.transparentStatus)
+            ?: lightBar(prefs.darkStatusIcons, isNight(context), prefs.transparentStatus) {
+                WallpaperStatusIcons.darkIcons(context)
+            }
 
     fun lightNavBar(context: Context, prefs: LauncherPrefs): Boolean =
-        lightBar(navChoice(prefs), isNight(context), prefs.transparentNav) {
-            WallpaperStatusIcons.darkIcons(context)
-        }
+        minimal(context, prefs, navChoice(prefs), prefs.transparentNav)
+            ?: lightBar(navChoice(prefs), isNight(context), prefs.transparentNav) {
+                WallpaperStatusIcons.darkIcons(context)
+            }
+
+    // Over Minimal mode's own background (#40), what reads on that, unless
+    // the icons' colour was picked by hand or the bar is opaque.
+    private fun minimal(
+        context: Context,
+        prefs: LauncherPrefs,
+        choice: StatusBarIcons,
+        transparent: Boolean
+    ): Boolean? {
+        val follows = choice == StatusBarIcons.AUTO || choice == StatusBarIcons.WALLPAPER
+        return if (transparent && follows) MinimalSkin.darkIcons(context, prefs) else null
+    }
 
     private fun isNight(context: Context): Boolean =
         context.resources.configuration.uiMode and

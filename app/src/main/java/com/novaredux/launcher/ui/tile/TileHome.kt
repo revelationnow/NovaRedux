@@ -159,7 +159,7 @@ class TileHome(
             shown = wanted
             build(items, TileGrid.sizes(more.modeTileSizes), look)
         }
-        adapter.style(icons = true, textColor = Color.WHITE, shadow = true)
+        adapter.style(MinimalAppsAdapter.Style())
         val list = viewModel.visibleApps().sortedWith { a, b -> collator.compare(a.label, b.label) }
         if (list != shownApps) {
             shownApps = list

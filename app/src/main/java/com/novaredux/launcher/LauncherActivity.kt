@@ -949,6 +949,7 @@ class LauncherActivity :
                 if (::drawer.isInitialized) drawer.invalidateStyle()
                 if (::search.isInitialized) search.invalidateStyle()
                 if (::feed.isInitialized) feed.invalidateStyle()
+                if (::minimal.isInitialized) minimal.onWallpaperChanged()
                 workspaceAdapter.invalidateAll()
             }
         }
@@ -1657,6 +1658,13 @@ class LauncherActivity :
                 }
 
                 override fun search() = this@LauncherActivity.search.open()
+
+                override fun customize() {
+                    startActivity(
+                        Intent(this@LauncherActivity, SettingsActivity::class.java)
+                            .putExtra(SettingsActivity.EXTRA_SECTION_TITLE_RES, R.string.mode_minimal_customize)
+                    )
+                }
             }
         )
     }

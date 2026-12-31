@@ -1,12 +1,15 @@
 package com.novaredux.launcher.ui.minimal
 
 import android.graphics.Color
+import android.graphics.Typeface
 import android.graphics.drawable.Drawable
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -17,6 +20,7 @@ import com.novaredux.launcher.data.LaunchableApp
 import com.novaredux.launcher.databinding.ItemMinimalAppBinding
 import com.novaredux.launcher.ui.FastScrollMath
 import com.novaredux.launcher.ui.LabelSections
+import com.novaredux.launcher.ui.dp
 
 // Minimal mode's list (#40): every app by name, A-Z, with its icon unless
 // turned off. Icons bind as the drawer's do: a cached one at once, a missing
@@ -28,15 +32,21 @@ internal class MinimalAppsAdapter(
     private val onLongPress: (View, LaunchableApp) -> Unit
 ) : ListAdapter<LaunchableApp, MinimalAppsAdapter.Holder>(Same) {
 
-    private var icons = true
-    private var textColor = Color.WHITE
-    private var shadow = true
+    // How the rows are drawn: the icon's size in dp, 0 for none, and the
+    // name's size in sp, font and colour.
+    data class Style(
+        val iconDp: Int = ICON_DP,
+        val textSp: Int = TEXT_SP,
+        val font: Typeface = Typeface.DEFAULT,
+        val textColor: Int = Color.WHITE,
+        val shadow: Boolean = true
+    )
 
-    fun style(icons: Boolean, textColor: Int, shadow: Boolean) {
-        if (icons == this.icons && textColor == this.textColor && shadow == this.shadow) return
-        this.icons = icons
-        this.textColor = textColor
-        this.shadow = shadow
+    private var style = Style()
+
+    fun style(style: Style) {
+        if (style == this.style) return
+        this.style = style
         notifyItemRangeChanged(0, itemCount)
     }
 
@@ -53,10 +63,17 @@ internal class MinimalAppsAdapter(
         fun bind(app: LaunchableApp) {
             val name = binding.minimalAppName
             name.text = app.label
-            name.setTextColor(textColor)
-            MinimalShadow.apply(name, shadow)
-            binding.minimalAppIcon.isVisible = icons
-            if (icons) bindIcon(binding.minimalAppIcon, app)
+            name.setTextColor(style.textColor)
+            name.setTextSize(TypedValue.COMPLEX_UNIT_SP, style.textSp.toFloat())
+            name.typeface = style.font
+            MinimalShadow.apply(name, style.shadow)
+            val icon = binding.minimalAppIcon
+            icon.isVisible = style.iconDp > 0
+            if (style.iconDp > 0) {
+                val size = icon.context.dp(style.iconDp)
+                if (icon.layoutParams.width != size) icon.updateLayoutParams { width = size; height = size }
+                bindIcon(icon, app)
+            }
             binding.root.contentDescription = app.label
             binding.root.setOnClickListener { onClick(it, app) }
             binding.root.setOnLongClickListener {
@@ -88,7 +105,11 @@ internal class MinimalAppsAdapter(
         override fun areContentsTheSame(old: LaunchableApp, new: LaunchableApp) = old == new
     }
 
-    private companion object {
-        fun keyOf(app: LaunchableApp) = "${app.userSerial}/${app.packageName}/${app.className}"
+    companion object {
+        // As the row's layout has them.
+        const val ICON_DP = 32
+        const val TEXT_SP = 22
+
+        private fun keyOf(app: LaunchableApp) = "${app.userSerial}/${app.packageName}/${app.className}"
     }
 }
