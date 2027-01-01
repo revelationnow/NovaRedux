@@ -220,6 +220,8 @@ class WidgetController(
         private set
     // Items and cards rebindRestoredWidgets has seen.
     private val rebindsTried = HashSet<String>()
+    // Minimal mode's widgets as rebindMinimal last saw them.
+    private var minimalChecked = ""
     // Ids handed to the model this session (rebinds and finished adds), kept
     // from the orphan sweep: the model write lands a moment later, and a
     // sweep already reading the old layout would delete them.
@@ -919,6 +921,32 @@ class WidgetController(
             rebindSilently("${item.id}^$down", shutter.provider, item.userSerial) { id ->
                 val label = if (down) item.swipeLabelDown else item.swipeLabel
                 viewModel.setSwipeAction(item.id, ShutterWidgets.target(id, shutter.provider), label, down)
+            }
+        }
+    }
+
+    // Minimal mode's widgets (#40) whose ids are gone: the sweep took them
+    // until v1.2.2, each time home was made. Each is bound anew in its place
+    // where that takes no asking; one that can't be is dropped, as it would
+    // only hold a place nobody sees. One whose app is there but lists no such
+    // widget for now (it is being updated) waits.
+    fun rebindMinimal(raw: String) {
+        if (raw == minimalChecked) return
+        minimalChecked = raw
+        MinimalWidgets.parse(raw).filter { appWidgetManager.getAppWidgetInfo(it.id) == null }.forEach { entry ->
+            var bound = false
+            rebindSilently("minimal ${entry.id}", entry.provider) { id ->
+                bound = true
+                viewModel.update(Pref.modeMinimalWidgets) {
+                    MinimalWidgets.rebound(it.more.modeMinimalWidgets, entry.id, id)
+                }
+            }
+            val app = entry.provider.substringBefore('/')
+            val waits = installedProvider(entry.provider) == null && viewModel.appCatalog().actions.isInstalled(app, 0L)
+            if (!bound && !waits) {
+                viewModel.update(Pref.modeMinimalWidgets) {
+                    MinimalWidgets.removed(it.more.modeMinimalWidgets, entry.id)
+                }
             }
         }
     }

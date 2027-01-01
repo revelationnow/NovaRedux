@@ -46,6 +46,12 @@ class MinimalModeTest {
     }
 
     @Test
+    fun `a widget bound anew keeps its place`() {
+        assertEquals("1:a,8:b,3:c", MinimalWidgets.rebound("1:a,2:b,3:c", 2, 8))
+        assertEquals("1:a", MinimalWidgets.rebound("1:a", 2, 8))
+    }
+
+    @Test
     fun `a widget moves one place at a time, and not past the ends`() {
         val raw = "1:a,2:b,3:c"
         assertEquals("2:b,1:a,3:c", MinimalWidgets.moved(raw, 1, 1))

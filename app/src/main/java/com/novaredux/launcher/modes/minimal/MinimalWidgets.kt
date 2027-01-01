@@ -36,6 +36,10 @@ object MinimalWidgets {
         return encode(all.toMutableList().apply { add(to, removeAt(from)) })
     }
 
+    // A widget under a new id, in the same place.
+    fun rebound(raw: String, id: Int, to: Int): String =
+        encode(parse(raw).map { if (it.id == id) it.copy(id = to) else it })
+
     // Those still bound to their provider here (an import from another
     // phone brings ids this one never gave out).
     fun kept(raw: String, bound: (Int, String) -> Boolean): String =

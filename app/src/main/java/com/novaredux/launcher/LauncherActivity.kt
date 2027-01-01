@@ -2131,6 +2131,7 @@ class LauncherActivity :
                     // for one frame before the real layout decodes.
                     if (!state.loaded) return@collect
                     widgets.rebindRestoredWidgets(state.model)
+                    widgets.rebindMinimal(state.prefs.more.modeMinimalWidgets)
                     ThemeEngine.applyMode(this@LauncherActivity, state.prefs)
                     if (state.prefs.accentColor != appliedAccent) {
                         appliedAccent = state.prefs.accentColor

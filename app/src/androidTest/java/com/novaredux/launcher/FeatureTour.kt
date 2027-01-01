@@ -176,6 +176,7 @@ class FeatureTour {
             "minimal-look" to ::minimalLook,
             "minimal-photo" to ::minimalPhoto,
             "minimal-widgets" to ::minimalWidgets,
+            "minimal-widgets-kept" to ::minimalWidgetsKept,
             "minimal-favorites" to ::minimalFavorites,
             "minimal-recents" to ::minimalRecents,
             "minimal-many" to ::minimalMany,
@@ -1540,6 +1541,47 @@ class FeatureTour {
         shot("minimal-stack-tall")
         return "$date and ${other.loadLabel(context.packageManager)} in one spot, turned by a swipe; " +
             "a hold moved one earlier; ${minimalWidgetHeight()} px tall at 240 dp"
+    }
+
+    // Minimal mode's widgets (#40) stay when home is made again, which used to
+    // sweep their ids away; one whose id is gone is bound anew in its place.
+    private fun minimalWidgetsKept(): String {
+        allowWidgets()
+        val other = otherWidget() ?: error("no widget but NovaRedux's own")
+        val first = bind(glance)
+        val second = bind(other.provider)
+        val key = stringPreferencesKey(Pref.modeMinimalWidgets.key.name)
+        val stored = "$first:${glance.flattenToString()},$second:${other.provider.flattenToString()}"
+        setPrefs {
+            it[booleanPreferencesKey(Pref.modeMinimal.key.name)] = true
+            it[key] = stored
+        }
+        showHome()
+        check(waitFor { minimalWidgetHeight() > 0 }) { "no widgets at the top" }
+        val manager = AppWidgetManager.getInstance(context)
+        repeat(2) { remakeHome() }
+        check(manager.getAppWidgetInfo(first) != null && manager.getAppWidgetInfo(second) != null) {
+            "home made again deleted them"
+        }
+        check(storedPref(key) == stored && minimalWidgetHeight() > 0) { "they left the home screen: ${storedPref(key)}" }
+        shot("minimal-widgets-kept")
+        NovaReduxWidgetHost(context.applicationContext, NovaReduxWidgetHost.HOST_ID).deleteAppWidgetId(second)
+        remakeHome()
+        val name = other.provider.flattenToString()
+        check(waitFor { storedPref(key)?.endsWith(":$name") == true && storedPref(key) != stored }) {
+            "the lost one wasn't bound anew: ${storedPref(key)}"
+        }
+        val anew = storedPref(key).orEmpty().substringAfter(',').substringBefore(':').toInt()
+        check(manager.getAppWidgetInfo(anew) != null) { "its new id $anew is bound to nothing" }
+        shot("minimal-widgets-rebound")
+        return "both kept over two remakes of home; one whose id was gone came back in its place ($second, now $anew)"
+    }
+
+    private fun remakeHome() {
+        onLauncher { it.recreate() }
+        SystemClock.sleep(SETTLE_MS * 2)
+        showHome()
+        settle()
     }
 
     // Minimal mode's favorites (#40): added from an app's menu, home opens on

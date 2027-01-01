@@ -942,23 +942,13 @@ class LauncherViewModel(
         }
     }
 
-    // Every host id the model still references: workspace/dock items plus
-    // feed-card featured widgets. sweepOrphanWidgetIds reclaims the rest, so
-    // omitting a source here would delete its live widgets.
-    // Every host id something still points at: widgets on the pages, widget
-    // cards, and the search bar's Replace widget, which lives in a pref. The
-    // orphan sweep deletes whatever this leaves out, so it must be complete,
-    // and it is null while the layout can't be read: then nobody knows.
+    // Every host id something still points at (ReferencedWidgets), which the
+    // orphan sweep keeps; null while the layout can't be read, as then
+    // nobody knows.
     suspend fun persistedWidgetIds(): Set<Int>? {
         if (!repository.modelReadable()) return null
-        val model = repository.modelFlow.first()
-        val searchBarWidget = preferences.snapshot().searchBarWidgetId
-        // A stack's other widgets are the item's too (#10), as are the
-        // widgets its swipes show (#14).
-        return (model.items.flatMap(com.novaredux.launcher.data.WidgetStacks::ids) +
-            model.items.flatMap(com.novaredux.launcher.data.ShutterWidgets::ids) +
-            model.feedCards.mapNotNull { it.appWidgetId } +
-            listOfNotNull(searchBarWidget.takeIf { it != 0 })).toSet()
+        // The user's own settings, not as a mode overlays them.
+        return com.novaredux.launcher.data.ReferencedWidgets.ids(repository.modelFlow.first(), preferences.stored())
     }
 
     fun setWidgetId(itemId: String, appWidgetId: Int) = persist { repository.setWidgetId(itemId, appWidgetId) }
