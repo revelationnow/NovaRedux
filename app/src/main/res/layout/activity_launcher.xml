@@ -105,123 +105,131 @@
          so a tap during the slide can't reach the workspace through it. -->
     <!-- Minimal mode's home (#40): its clock and widgets, then every app A-Z,
          over the home pages it hides (ui/minimal/MinimalHome). -->
-    <LinearLayout
+    <com.novaredux.launcher.ui.minimal.MinimalStage
         android:id="@+id/minimalHome"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
         android:visibility="gone">
 
-        <!-- The clock, unless turned off: the time over the date, lined up
-             with the names (ui/minimal/MinimalClock). -->
-        <LinearLayout
-            android:id="@+id/minimalClock"
-            android:layout_width="wrap_content"
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/minimalList"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:fadingEdgeLength="24dp"
+            android:requiresFadingEdge="vertical"
+            android:scrollbars="none" />
+
+        <!-- The favorites home opens on, once there are any, over the
+             list, ending above the way to it (ui/minimal/MinimalLists). -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/minimalFavorites"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginBottom="48dp"
+            android:clipToPadding="false"
+            android:fadingEdgeLength="24dp"
+            android:requiresFadingEdge="vertical"
+            android:scrollbars="none"
+            android:visibility="gone" />
+
+        <!-- The clock and the widgets, over the lists' top, which scrolls
+             them away (ui/minimal/MinimalHeaderView). -->
+        <com.novaredux.launcher.ui.minimal.MinimalHeaderView
+            android:id="@+id/minimalHeader"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="@dimen/space_md"
-            android:paddingTop="@dimen/space_ml"
-            android:paddingBottom="@dimen/space_md">
+            android:paddingBottom="@dimen/space_sm">
 
-            <TextClock
-                android:id="@+id/minimalTime"
+            <!-- The clock, unless turned off: the time over the date, lined up
+                 with the names (ui/minimal/MinimalClock). -->
+            <LinearLayout
+                android:id="@+id/minimalClock"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="?attr/selectableItemBackground"
-                android:fontFamily="sans-serif-light"
-                android:format12Hour="h:mm"
-                android:format24Hour="H:mm"
-                android:includeFontPadding="false"
-                android:paddingHorizontal="@dimen/space_sm"
-                android:textSize="60sp" />
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/space_md"
+                android:paddingTop="@dimen/space_ml"
+                android:paddingBottom="@dimen/space_md">
 
-            <TextClock
-                android:id="@+id/minimalDate"
-                android:layout_width="wrap_content"
+                <TextClock
+                    android:id="@+id/minimalTime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:fontFamily="sans-serif-light"
+                    android:format12Hour="h:mm"
+                    android:format24Hour="H:mm"
+                    android:includeFontPadding="false"
+                    android:paddingHorizontal="@dimen/space_sm"
+                    android:textSize="60sp" />
+
+                <TextClock
+                    android:id="@+id/minimalDate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:minHeight="32dp"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="@dimen/space_sm"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <!-- The widgets' stack (ui/minimal/MinimalWidgetArea), clear of
+                 the letters beside it. -->
+            <FrameLayout
+                android:id="@+id/minimalWidgets"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?attr/selectableItemBackground"
-                android:minHeight="32dp"
-                android:gravity="center_vertical"
-                android:paddingHorizontal="@dimen/space_sm"
-                android:textSize="16sp" />
-        </LinearLayout>
-
-        <!-- The widgets' stack (ui/minimal/MinimalWidgetArea). -->
-        <FrameLayout
-            android:id="@+id/minimalWidgets"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingHorizontal="@dimen/space_md" />
-
-        <TextView
-            android:id="@+id/minimalAddWidget"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:minHeight="48dp"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="@dimen/space_ml"
-            android:text="@string/minimal_add_widget"
-            android:textSize="14sp" />
-
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1">
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/minimalList"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:clipToPadding="false"
-                android:scrollbars="none" />
-
-            <!-- The favorites home opens on, once there are any, over the
-                 list, ending above the way to it (ui/minimal/MinimalLists). -->
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/minimalFavorites"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_marginBottom="48dp"
-                android:fadingEdgeLength="24dp"
-                android:requiresFadingEdge="vertical"
-                android:scrollbars="none"
-                android:visibility="gone" />
+                android:paddingStart="@dimen/space_md"
+                android:paddingEnd="44dp" />
 
             <TextView
-                android:id="@+id/minimalAllApps"
+                android:id="@+id/minimalAddWidget"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="bottom|start"
-                android:background="?attr/selectableItemBackground"
-                android:gravity="center_vertical"
                 android:minHeight="48dp"
+                android:gravity="center_vertical"
                 android:paddingHorizontal="@dimen/space_ml"
-                android:text="@string/tile_all_apps"
-                android:textSize="14sp"
-                android:visibility="gone" />
+                android:text="@string/minimal_add_widget"
+                android:textSize="14sp" />
+        </com.novaredux.launcher.ui.minimal.MinimalHeaderView>
 
-            <!-- The letters down the edge, after Niagara's wave alphabet:
-                 wide enough for the wave a finger raises to bulge out over
-                 the list, and starting under the search button. -->
-            <com.novaredux.launcher.ui.minimal.WaveAlphabetView
-                android:id="@+id/minimalAlphabet"
-                android:layout_width="240dp"
-                android:layout_height="match_parent"
-                android:layout_gravity="end"
-                android:paddingTop="56dp"
-                android:paddingBottom="@dimen/space_md" />
+        <TextView
+            android:id="@+id/minimalAllApps"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:paddingHorizontal="@dimen/space_ml"
+            android:text="@string/tile_all_apps"
+            android:textSize="14sp"
+            android:visibility="gone" />
 
-            <ImageView
-                android:id="@+id/minimalSearch"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_gravity="top|end"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/minimal_search"
-                android:scaleType="center" />
-        </FrameLayout>
-    </LinearLayout>
+        <!-- The letters down the whole edge, after Niagara's wave alphabet,
+             whatever is at the top: wide enough for the wave a finger raises
+             to bulge out over the list, and starting under the search
+             button. -->
+        <com.novaredux.launcher.ui.minimal.WaveAlphabetView
+            android:id="@+id/minimalAlphabet"
+            android:layout_width="240dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="end"
+            android:paddingTop="56dp"
+            android:paddingBottom="@dimen/space_md" />
+
+        <ImageView
+            android:id="@+id/minimalSearch"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="top|end"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/minimal_search"
+            android:scaleType="center" />
+    </com.novaredux.launcher.ui.minimal.MinimalStage>
 
     <!-- Tile mode's Start (#41): tiles, and a swipe left every app A-Z, over
          the home pages it hides (ui/tile/TileHome). -->

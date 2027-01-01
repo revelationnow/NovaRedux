@@ -14,6 +14,7 @@ Your home pages, dock and drawer stay as they are, hidden while the mode is on, 
 - **Jump to a letter**: put a finger on the letters down the right edge. The letters near it swell into a wave, largest under your finger, and the list goes to that letter's first app, with a tick as you reach each one. Slide up or down to move through them; let go and the wave settles back.
 - **Search**: tap the magnifier above the letters. It opens NovaRedux's search, which finds apps as you type (and whatever else your search settings include).
 - **Clock**: there from the start. Tap the time for your alarms (the clock app), or the date for your calendar at today. Touch and hold it to add a widget under it or to hide it. Bring it back with **Clock** on the Customize page, or from a widget's menu.
+- **The top**: the clock and widgets scroll away as you swipe up, so the names get the whole screen. They come back at the top of the list, or with the home button. A widget that scrolls keeps the swipe until it reaches its end.
 - **Letters**: slide a finger along them and they rise in a wave beside it, the nearest largest, while the list runs to that letter. Its apps stand out from the rest until you let go.
 - **Widgets**: touch and hold the clock to add one, or use **Add widget** on the Customize page. Up to four share one spot; swipe sideways between them. Touch and hold the one showing to move it along, remove it or add another.
 
@@ -26,7 +27,7 @@ Open **Customize Minimal mode** under the mode's switch, from the clock's or a w
 - **Background**: your wallpaper, a solid color, a gradient, or a photo that shows only here. Your phone's wallpaper stays as it is. **Dim background** darkens a wallpaper or a photo, so names read on it. A color picked with some opacity lets the wallpaper through.
 - **Colors**: app names, the clock and the letters each take a color of their own. Until then they are automatic: dark on a light background and white on a dark one. **Match wallpaper colors** makes the automatic ones tones of your wallpaper's color.
 - **Clock**: thin, bold, hours over minutes, or small.
-- **Widget height**: automatic (the rows the tallest widget is made for, within two fifths of the screen) or up to 400 dp, within half the screen.
+- **Widget height**: automatic (the rows the tallest widget is made for, within a third of the screen) or up to 400 dp, within half the screen.
 - **Apps**: text size, font, and the icons' size, or no icons at all.
 
 A backup keeps all of this except the photo itself, which stays on the phone it was picked on; restored elsewhere, the wallpaper shows instead.

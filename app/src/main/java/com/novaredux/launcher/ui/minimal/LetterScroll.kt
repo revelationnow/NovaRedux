@@ -1,7 +1,9 @@
 package com.novaredux.launcher.ui.minimal
 
+import android.content.Context
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.novaredux.launcher.ui.dp
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -11,6 +13,10 @@ import kotlin.math.roundToInt
 // it is without laying the list out again.
 internal class LetterScroll(private val list: RecyclerView) {
 
+    // Where a letter's first app lands: a little under the top, whatever
+    // room the list leaves there for the clock and widgets, which it
+    // scrolls away.
+    private val lead = leadPx(list.context)
     private var target = NONE
     private var at = 0f
     private var to = 0f
@@ -22,9 +28,9 @@ internal class LetterScroll(private val list: RecyclerView) {
         val row = rowHeight()
         if (row == 0) return
         at = offset(row).toFloat()
-        val room = list.height - list.paddingTop - list.paddingBottom
-        val end = ((list.adapter?.itemCount ?: 0) * row - room).coerceAtLeast(0)
-        to = (position * row).coerceAtMost(end).toFloat()
+        val length = list.paddingTop + (list.adapter?.itemCount ?: 0) * row + list.paddingBottom
+        val end = (length - list.height).coerceAtLeast(0)
+        to = (list.paddingTop + position * row - lead).coerceIn(0, end).toFloat()
     }
 
     // One frame of it; false once it is there.
@@ -48,9 +54,10 @@ internal class LetterScroll(private val list: RecyclerView) {
     private fun land(row: Int, next: Float) {
         val manager = list.layoutManager as? LinearLayoutManager ?: return
         if (row == 0 || next == to) {
-            manager.scrollToPositionWithOffset(target, 0)
+            manager.scrollToPositionWithOffset(target, lead - list.paddingTop)
         } else {
-            manager.scrollToPositionWithOffset(next.toInt() / row, -(next.toInt() % row))
+            val first = ((next.toInt() - list.paddingTop) / row).coerceAtLeast(0)
+            manager.scrollToPositionWithOffset(first, first * row - next.toInt())
         }
     }
 
@@ -61,7 +68,10 @@ internal class LetterScroll(private val list: RecyclerView) {
         return list.getChildAdapterPosition(first) * row - first.top + list.paddingTop
     }
 
-    private companion object {
-        const val NONE = -1
+    companion object {
+        fun leadPx(context: Context): Int = context.dp(LEAD_DP)
+
+        private const val LEAD_DP = 8
+        private const val NONE = -1
     }
 }

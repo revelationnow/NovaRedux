@@ -14,12 +14,12 @@ object MinimalWidgetSize {
             else -> SIDE_ROW * rows - SIDE_GAP
         }
         // The names keep most of the screen.
-        val most = (screenDp * MOST_SHARE).toInt().coerceAtLeast(LEAST)
+        val most = (screenDp / MOST_SHARE).coerceAtLeast(LEAST)
         return maxOf(leastDp, cells).coerceIn(LEAST, most)
     }
 
     private const val LEAST = 72
-    private const val MOST_SHARE = 0.4f
+    private const val MOST_SHARE = 3
     private const val UPRIGHT_ROW = 118
     private const val UPRIGHT_GAP = 16
     private const val SIDE_ROW = 66

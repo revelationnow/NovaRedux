@@ -178,6 +178,7 @@ class FeatureTour {
             "minimal-widgets" to ::minimalWidgets,
             "minimal-widgets-kept" to ::minimalWidgetsKept,
             "minimal-widgets-size" to ::minimalWidgetsSize,
+            "minimal-scroll" to ::minimalScroll,
             "minimal-favorites" to ::minimalFavorites,
             "minimal-recents" to ::minimalRecents,
             "minimal-many" to ::minimalMany,
@@ -1340,7 +1341,7 @@ class FeatureTour {
         SystemClock.sleep(WAVE_MS)
         val atHead = minimalNames()
         var atTop = false
-        onLauncher { atTop = !it.findViewById<View>(R.id.minimalList).canScrollVertically(-1) }
+        onLauncher { atTop = it.findViewById<View>(R.id.minimalHeader).visibility != View.VISIBLE }
         slide(down, x, head, middle)
         val atMiddle = minimalNames()
         val brightMiddle = brightLetters()
@@ -1351,7 +1352,7 @@ class FeatureTour {
         snap("minimal-wave-foot")
         touch(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, x, foot)
         val first = atHead.firstOrNull() ?: error("no names under the first letter")
-        check(atTop) { "the first letter left the list short of its top, at $first" }
+        check(atTop) { "the first letter left the clock up, with the list at $first" }
         check(atMiddle.isNotEmpty() && atMiddle.first() != first) {
             "a finger mid-strip didn't move the list: $first still first"
         }
@@ -1618,6 +1619,61 @@ class FeatureTour {
         }
         return "${tallest.loadLabel(context.packageManager)}, made for two rows, is $width x $height dp, " +
             "was told $toldWidth x $toldHeight, and the dots are under it"
+    }
+
+    // The clock and widgets (#40) go up and away with the names, from a drag
+    // on a widget too, and come back; the letters have the whole edge.
+    private fun minimalScroll(): String {
+        allowWidgets()
+        val tall = widgetWithRows(2) ?: error("no installed widget is made for two rows")
+        val id = bind(tall.provider)
+        val favorites = stringPreferencesKey(Pref.modeMinimalFavorites.key.name)
+        setPrefs {
+            it[booleanPreferencesKey(Pref.modeMinimal.key.name)] = true
+            it[stringPreferencesKey(Pref.modeMinimalWidgets.key.name)] = "$id:${tall.provider.flattenToString()}"
+        }
+        showHome()
+        check(waitFor { minimalWidgetHeight() > 0 }) { "no widget at the top" }
+        settle()
+        val strip = device.findObject(By.res(appId, "minimalAlphabet"))?.visibleBounds ?: error("no letters")
+        check(strip.height() > device.displayHeight * 4 / 5) { "the letters have only ${strip.height()} px" }
+        val widget = device.findObject(By.res(appId, "minimalWidgets")).visibleBounds
+        val x = widget.centerX()
+        val first = minimalNames().first()
+        shot("minimal-scroll-top")
+        device.swipe(x, widget.centerY(), x, widget.centerY() - widget.height() / 2, SLOW_STEPS)
+        SystemClock.sleep(WAVE_MS)
+        shot("minimal-scroll-part")
+        val part = headerShift()
+        check(part < 0f) { "a drag up on the widget left it where it was" }
+        device.swipe(x, device.displayHeight * 3 / 4, x, device.displayHeight / 4, SLOW_STEPS)
+        check(waitFor { !device.hasObject(By.res(appId, "minimalTime")) }) { "the clock stayed up" }
+        shot("minimal-scroll-away")
+        showHome()
+        check(waitFor { headerShift() == 0f }) { "the home button didn't bring the top back" }
+        // With favorites, the whole list comes in without the clock.
+        setPrefs { it[favorites] = MinimalFavorites.key(app(*SETTINGS)) }
+        showHome()
+        showHome()
+        check(waitFor { minimalNames().size == 1 && headerShift() == 0f }) { "home isn't on the favorite" }
+        device.swipe(x, device.displayHeight * 4 / 5, x, device.displayHeight * 2 / 5, SLOW_STEPS)
+        check(waitFor { minimalNames().firstOrNull() == first && !device.hasObject(By.res(appId, "minimalTime")) }) {
+            "a swipe up showed ${minimalNames()}"
+        }
+        settle()
+        shot("minimal-scroll-all")
+        device.pressBack()
+        check(waitFor { device.hasObject(By.res(appId, "minimalTime")) && headerShift() == 0f }) { "Back left the top away" }
+        settle()
+        shot("minimal-scroll-back")
+        return "letters ${strip.height()} px tall; a drag on the widget moved the top ${part.toInt()} px, a swipe took it " +
+            "away, home brought it back; every app came in without it, and Back returned"
+    }
+
+    private fun headerShift(): Float {
+        var shift = 0f
+        onLauncher { shift = it.findViewById<View>(R.id.minimalHeader).translationY }
+        return shift
     }
 
     // An installed widget made for that many rows that needs no setup.

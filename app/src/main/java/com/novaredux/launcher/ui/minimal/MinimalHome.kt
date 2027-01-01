@@ -124,7 +124,7 @@ class MinimalHome(
         }
         showChosen(prefs, apps)
         // Home starts on them.
-        if (!started) showFavorites()
+        if (!started) lists.showFavorites(atOnce = true)
         started = true
         widgets.show(prefs.more)
         binding.minimalClock.isVisible = prefs.more.modeMinimalClock
@@ -156,8 +156,8 @@ class MinimalHome(
         lists.setFavorites(chosen.isNotEmpty() || most > 0)
     }
 
-    // Back to the favorites, for Back and the home button: true if every app
-    // showed.
+    // Back to the favorites and the top, for Back and the home button: true
+    // if that changed anything.
     fun showFavorites(): Boolean = isShowing && lists.showFavorites()
 
     // The wallpaper changed: what is automatic follows it.
@@ -188,6 +188,7 @@ class MinimalHome(
             MinimalShadow.apply(link, names.shadow)
         }
         binding.minimalAlphabet.animated = Animations.enabled(prefs)
+        lists.animated = binding.minimalAlphabet.animated
         binding.minimalAlphabet.style(skin.letters, skin.shadowOn(skin.letters))
         searchGlyph.style(skin.letters, skin.shadowOn(skin.letters))
         widgets.tint(skin.clock)
