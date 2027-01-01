@@ -149,9 +149,9 @@ internal class MinimalLists(private val binding: ActivityLauncherBinding, onEmpt
     private fun follow() {
         val to = if (showsAll && hasFavorites) -headerHeight else headerOver(shown)
         header.translationY = from + (to - from) * arrived
-        // All gone once the names are at the top.
+        // Solid till it is mostly off, and gone once the names are at the top.
         val gone = -header.translationY / (headerHeight - lead).coerceAtLeast(1)
-        header.alpha = (1f - gone).coerceIn(0f, 1f)
+        header.alpha = ((1f - gone) / FADE_SHARE).coerceIn(0f, 1f)
         header.isInvisible = gone >= 1f
     }
 
@@ -167,6 +167,9 @@ internal class MinimalLists(private val binding: ActivityLauncherBinding, onEmpt
 
     private companion object {
         const val RISE_DP = 72f
+
+        // It fades over the last of its way up.
+        const val FADE_SHARE = 0.3f
         const val CHANGE_MS = 220L
     }
 }

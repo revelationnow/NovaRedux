@@ -116,13 +116,11 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:fadingEdgeLength="24dp"
-            android:requiresFadingEdge="vertical"
             android:scrollbars="none" />
 
         <!-- The favorites home opens on, once there are any, over the
              list, ending above the way to it (ui/minimal/MinimalLists). -->
-        <androidx.recyclerview.widget.RecyclerView
+        <com.novaredux.launcher.ui.minimal.MinimalFavoritesView
             android:id="@+id/minimalFavorites"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
