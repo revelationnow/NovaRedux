@@ -1,0 +1,7 @@
+Minimal mode:
+
+- The clock and widgets scroll away as you swipe up, so your apps get the whole screen
+- The alphabet runs down the whole edge, however tall your widgets are
+- All apps opens without the clock and widgets; Back or the home button brings them back
+- The search button is in the top corner
+- Automatic widget height takes up to a third of the screen

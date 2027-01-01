@@ -32,8 +32,8 @@ android {
         applicationId = "io.github.revelationnow.novaredux"
         minSdk = 28
         targetSdk = 36
-        versionCode = 33
-        versionName = "v1.2.2"
+        versionCode = 34
+        versionName = "v1.3.0"
         // For app/src/androidTest (SmokeTest): read its warning before
         // running it on a phone in use.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
