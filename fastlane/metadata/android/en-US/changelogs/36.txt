@@ -1,0 +1,4 @@
+Minimal mode:
+
+- A short line sets Recent and All apps apart from the apps above them
+- The All apps title lines up with the app icons
