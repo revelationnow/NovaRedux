@@ -18,6 +18,13 @@ E-paper draws every frame of motion as a partial update that smears, dithers blu
 
 Those settings show greyed in Settings, marked "Set by E-ink mode". E-ink mode never changes them: it lays its values over yours while it is on, so turning it off brings back everything as it was, and a backup holds your own settings, not the mode's.
 
+## Color screens and animations
+
+Two options under E-ink mode's switch, both off at first, are for color e-paper (Kaleido and the like) and for panels quick enough for motion. Each works without the other.
+
+- **Show color** draws icons and screens in their own colors, without the themed icons and the grey, high-contrast filter. The plain screen, its black (or white) labels and the rest stay. Calm mode's Grey screen, if it is on, still turns NovaRedux grey.
+- **Allow animations** brings back your own animation settings: animations, scroll and page effects, the page indicator's hiding, and the wallpaper's motion. If you turned animations off yourself, they stay off. The drawer still turns in pages unless **Scrolling drawer** is on.
+
 ## Refreshing the screen
 
 E-paper keeps faint traces of what it showed before (ghosting). A screen of black and then of white makes the panel redraw every dot.

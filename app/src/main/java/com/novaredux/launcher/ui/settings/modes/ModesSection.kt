@@ -30,7 +30,7 @@ internal object ModesSection {
         SettingsSection(
             R.string.settings_section_modes,
             calm(context, viewModel, showStored) + grey(context, viewModel) + chosen(context, viewModel) +
-                pause(context, viewModel) + eink(viewModel) + EasyModeRows.rows(viewModel) +
+                pause(context, viewModel) + eink(viewModel) + einkPages(viewModel) + EasyModeRows.rows(viewModel) +
                 ColorBlindModeRows.rows(context, viewModel, pickChoice) +
                 MinimalModeRows.rows(context, viewModel, openSection) +
                 TileModeRows.rows(viewModel) + advanced(context, viewModel)
@@ -169,7 +169,7 @@ internal object ModesSection {
         }
     }
 
-    // E-ink mode (#27, #28), its options showing while it is on.
+    // E-ink mode (#27): its look and motion, showing while it is on.
     private fun eink(viewModel: LauncherViewModel) = listOf(
         SettingItem.Toggle(
             R.string.mode_eink,
@@ -184,11 +184,27 @@ internal object ModesSection {
             subtitle = R.string.mode_eink_dark_summary
         ).hiddenWhen(einkOff).nested(),
         SettingItem.Toggle(
+            R.string.mode_eink_color,
+            get = { it.more.modeEinkColor },
+            set = { viewModel.set(Pref.modeEinkColor, it) },
+            subtitle = R.string.mode_eink_color_summary
+        ).hiddenWhen(einkOff).nested(),
+        SettingItem.Toggle(
             R.string.mode_eink_wallpaper,
             get = { it.modeEinkWallpaper },
             set = { viewModel.set(Pref.modeEinkWallpaper, it) },
             subtitle = R.string.mode_eink_wallpaper_summary
         ).hiddenWhen(einkOff).nested(),
+        SettingItem.Toggle(
+            R.string.mode_eink_animations,
+            get = { it.more.modeEinkAnimations },
+            set = { viewModel.set(Pref.modeEinkAnimations, it) },
+            subtitle = R.string.mode_eink_animations_summary
+        ).hiddenWhen(einkOff).nested()
+    )
+
+    // E-ink mode's refresh and how its pages turn.
+    private fun einkPages(viewModel: LauncherViewModel) = listOf(
         SettingItem.Toggle(
             R.string.mode_eink_refresh_home,
             get = { it.modeEinkRefreshHome },

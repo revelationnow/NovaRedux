@@ -193,6 +193,8 @@ class BackupRoundTripTest {
         more = MorePrefs(
             labsExportPng = true,
             modeSystemColor = true,
+            modeEinkColor = true,
+            modeEinkAnimations = true,
             modeEasy = true,
             modeEasyDark = true,
             modeEasyWallpaper = true,

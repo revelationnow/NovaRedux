@@ -1278,6 +1278,11 @@
     <!-- E-ink mode's Scrolling drawer (modes/eink). -->
     <string name="mode_eink_scroll_drawer">स्क्रॉल होने वाला ड्रॉअर</string>
     <string name="mode_eink_scroll_drawer_summary">ऐप ड्रॉअर पन्ने पलटने के बजाय अपनी शैली रखता है और स्क्रॉल होता है. ई-पेपर पर स्क्रॉल करने से धब्बे रह सकते हैं.</string>
+    <!-- E-ink mode on color e-paper (modes/eink). -->
+    <string name="mode_eink_color">रंग दिखाएं</string>
+    <string name="mode_eink_color_summary">रंगीन ई-पेपर के लिए: आइकॉन और स्क्रीन अपने रंगों में, ज़्यादा कंट्रास्ट वाले ग्रे फ़िल्टर के बिना</string>
+    <string name="mode_eink_animations">ऐनिमेशन की अनुमति दें</string>
+    <string name="mode_eink_animations_summary">आपके अपने ऐनिमेशन, स्क्रोल इफ़ेक्ट और वॉलपेपर की हलचल. हलचल से ई-पेपर पर पिछली छवि की छाया रह सकती है.</string>
     <!-- Calm mode's whole-phone greyscale (modes/calm, #36). -->
     <string name="mode_calm_grey_whole">Android के अपने ग्रेस्केल से पूरे फ़ोन से रंग हटा दें</string>
     <string name="mode_calm_grey_access">पूरा फ़ोन धूसर करें</string>

@@ -3,6 +3,7 @@ package com.novaredux.launcher.modes
 import com.novaredux.launcher.R
 import com.novaredux.launcher.data.IconGlass
 import com.novaredux.launcher.data.LauncherPrefs
+import com.novaredux.launcher.data.MorePrefs
 import com.novaredux.launcher.ui.DesktopSearchBarConfig
 import com.novaredux.launcher.ui.DrawerSearchBarConfig
 import com.novaredux.launcher.ui.DrawerStyle
@@ -141,6 +142,46 @@ class ModeLayerTest {
     fun `Keep the wallpaper keeps the wallpaper and the colours`() {
         val look = ModeLayer.look(mine.copy(modeEink = true, modeEinkWallpaper = true))
         assertEquals(WindowLook(null, WindowFilter.INK, BLACK), look)
+    }
+
+    @Test
+    fun `Show color leaves the icons and colours, and the rest held`() {
+        val color = mine.copy(modeEink = true, more = MorePrefs(modeEinkColor = true))
+        val grey = ModeLayer.applied(mine.copy(modeEink = true))
+        val expected = grey.copy(themedIcons = false, themedIconsAutogen = false, more = color.more)
+        assertEquals(expected, ModeLayer.applied(color))
+        assertEquals(WindowLook(WHITE, null, BLACK), ModeLayer.look(color))
+        assertNull(ModeLayer.heldBy(color, R.string.themed_icons))
+        assertEquals(R.string.mode_held_by_eink, ModeLayer.heldBy(color, R.string.disable_animations))
+    }
+
+    @Test
+    fun `Show color lets Calm mode's grey through`() {
+        val color = mine.copy(modeEink = true, more = MorePrefs(modeEinkColor = true))
+        val calm = color.copy(modeCalm = true, modeCalmGrey = true)
+        assertEquals(WindowLook(WHITE, WindowFilter.GREY, BLACK), ModeLayer.look(calm))
+    }
+
+    @Test
+    fun `Allow animations gives back the user's own motion, and nothing else`() {
+        val moving = mine.copy(modeEink = true, more = MorePrefs(modeEinkAnimations = true))
+        val still = ModeLayer.applied(mine.copy(modeEink = true))
+        val expected = still.copy(
+            disableAnimations = false,
+            scrollEffect = ScrollEffect.CUBE,
+            drawerPageEffect = ScrollEffect.CUBE,
+            pageIndicatorAutoHide = true,
+            wallpaperScroll = true,
+            wallpaperScrollMode = WallpaperScrollMode.ON.name,
+            wallpaperZoom = true,
+            more = moving.more
+        )
+        assertEquals(expected, ModeLayer.applied(moving))
+        assertEquals(WindowLook(WHITE, WindowFilter.INK, BLACK), ModeLayer.look(moving))
+        assertNull(ModeLayer.heldBy(moving, R.string.disable_animations))
+        assertEquals(R.string.mode_held_by_eink, ModeLayer.heldBy(moving, R.string.themed_icons))
+        val off = ModeLayer.applied(moving.copy(disableAnimations = true))
+        assertEquals(true, off.disableAnimations)
     }
 
     // An opaque bar is drawn black, so its icons go light.

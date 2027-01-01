@@ -1301,6 +1301,11 @@
     <!-- E-ink mode's Scrolling drawer (modes/eink). -->
     <string name="mode_eink_scroll_drawer">Cajón con desplazamiento</string>
     <string name="mode_eink_scroll_drawer_summary">El cajón de aplicaciones mantiene su propio estilo y se desplaza, en lugar de pasar páginas. Desplazarse puede dejar rastros en el papel electrónico.</string>
+    <!-- E-ink mode on color e-paper (modes/eink). -->
+    <string name="mode_eink_color">Mostrar color</string>
+    <string name="mode_eink_color_summary">Para papel electrónico en color: los iconos y las pantallas con sus propios colores, sin el filtro gris de alto contraste</string>
+    <string name="mode_eink_animations">Permitir animaciones</string>
+    <string name="mode_eink_animations_summary">Tus propias animaciones, efectos de desplazamiento y movimiento del fondo. El movimiento puede dejar imágenes residuales en el papel electrónico.</string>
     <!-- Calm mode's whole-phone greyscale (modes/calm, #36). -->
     <string name="mode_calm_grey_whole">Quita el color de todo el teléfono, con la escala de grises del propio Android</string>
     <string name="mode_calm_grey_access">Todo el teléfono en gris</string>

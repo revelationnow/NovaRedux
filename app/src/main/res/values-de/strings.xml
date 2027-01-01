@@ -1278,6 +1278,11 @@
     <!-- E-ink mode's Scrolling drawer (modes/eink). -->
     <string name="mode_eink_scroll_drawer">Scrollender App-Drawer</string>
     <string name="mode_eink_scroll_drawer_summary">Der App-Drawer behält seinen eigenen Stil und scrollt, statt Seiten umzublättern. Scrollen kann auf E-Paper verschmieren.</string>
+    <!-- E-ink mode on color e-paper (modes/eink). -->
+    <string name="mode_eink_color">Farbe anzeigen</string>
+    <string name="mode_eink_color_summary">Für farbiges E-Paper: Symbole und Bildschirme in ihren eigenen Farben, ohne den grauen Filter mit hohem Kontrast</string>
+    <string name="mode_eink_animations">Animationen zulassen</string>
+    <string name="mode_eink_animations_summary">Deine eigenen Animationen, Scrolleffekte und Hintergrundbewegungen. Bewegung kann auf E-Paper Geisterbilder hinterlassen.</string>
     <!-- Calm mode's whole-phone greyscale (modes/calm, #36). -->
     <string name="mode_calm_grey_whole">Nimmt dem ganzen Telefon die Farbe, mit den Graustufen von Android selbst</string>
     <string name="mode_calm_grey_access">Ganzes Telefon in Graustufen</string>

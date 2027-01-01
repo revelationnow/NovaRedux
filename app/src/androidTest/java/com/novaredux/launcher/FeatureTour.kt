@@ -187,6 +187,7 @@ class FeatureTour {
             "eink" to ::einkCalmNames,
             "eink-off" to ::einkOff,
             "eink-drawer" to ::einkDrawer,
+            "eink-color" to ::einkColor,
             // Last: it sets a PIN while it runs.
             "lock" to ::hiddenAppsLock
         )
@@ -2049,6 +2050,49 @@ class FeatureTour {
         return "page dots showed; a slow drag turned the page from ${first.first()} to ${turned.first()}, " +
             "a drag up left ${after.firstOrNull()} in view; $TALL_GRID_ROWS rows set fit the page whole; " +
             "Scrolling drawer scrolled from $top to $scrolled"
+    }
+
+    // E-ink mode for color e-paper: grey and still at first, Show color
+    // brings the icons' colours back and leaves it still, and Allow
+    // animations the motion, whose frames the drawer mustn't leave behind.
+    private fun einkColor(): String {
+        layout(listOf(appItem(app(*SETTINGS), 0, ROW), appItem(app(*CLOCKS), 1, ROW)))
+        setPrefs { it[booleanPreferencesKey(Pref.modeEink.key.name)] = true }
+        showHome()
+        val grey = colouredShare(shot("eink-color-off"))
+        check(grey == 0.0) { "E-ink mode's home shows colour without Show color" }
+        setPrefs { it[booleanPreferencesKey(Pref.modeEinkColor.key.name)] = true }
+        val before = shot("eink-color-on")
+        val colour = colouredShare(before)
+        check(colour > 0.0) { "Show color left home grey" }
+        check(graph.preferences.latest?.disableAnimations == true) { "Show color let the animations play" }
+        setPrefs { it[booleanPreferencesKey(Pref.modeEinkAnimations.key.name)] = true }
+        check(waitFor { graph.preferences.latest?.disableAnimations == false }) { "the animations stayed held" }
+        check(openDrawer()) { "the drawer didn't open" }
+        shot("eink-color-drawer")
+        device.pressBack()
+        val changed = changedShare(before, shot("eink-color-closed"))
+        check(changed < MOST_CHANGED) { "the drawer's animation left ${changed * PERCENT}% of home changed" }
+        return String.format(
+            Locale.ROOT, "no colour at first, %.2f%% of home with Show color; animations back, %.1f%% left behind",
+            colour * PERCENT, changed * PERCENT
+        )
+    }
+
+    // The share of the screen below the status bar that is in colour.
+    private fun colouredShare(picture: File): Double {
+        val bitmap = BitmapFactory.decodeFile(picture.path) ?: error("can't read ${picture.name}")
+        var seen = 0
+        var coloured = 0
+        for (y in bitmap.height / STATUS_SHARE until bitmap.height step SAMPLE_STEP) {
+            for (x in 0 until bitmap.width step SAMPLE_STEP) {
+                seen++
+                val p = bitmap.getPixel(x, y)
+                val parts = listOf(Color.red(p), Color.green(p), Color.blue(p))
+                if (parts.max() - parts.min() > PIXEL_TOLERANCE) coloured++
+            }
+        }
+        return coloured.toDouble() / seen.coerceAtLeast(1)
     }
 
     // The tiles of the drawer's page in view that run past its bottom,

@@ -1301,6 +1301,11 @@
     <!-- E-ink mode's Scrolling drawer (modes/eink). -->
     <string name="mode_eink_scroll_drawer">Gaveta com rolagem</string>
     <string name="mode_eink_scroll_drawer_summary">A gaveta de apps mantém o próprio estilo e rola, em vez de virar páginas. A rolagem pode deixar rastros no papel eletrônico.</string>
+    <!-- E-ink mode on color e-paper (modes/eink). -->
+    <string name="mode_eink_color">Mostrar cores</string>
+    <string name="mode_eink_color_summary">Para papel eletrônico colorido: ícones e telas com as próprias cores, sem o filtro cinza de alto contraste</string>
+    <string name="mode_eink_animations">Permitir animações</string>
+    <string name="mode_eink_animations_summary">Suas próprias animações, efeitos de rolagem e movimento do plano de fundo. O movimento pode deixar imagens residuais no papel eletrônico.</string>
     <!-- Calm mode's whole-phone greyscale (modes/calm, #36). -->
     <string name="mode_calm_grey_whole">Tira a cor do celular inteiro, com a escala de cinza do próprio Android</string>
     <string name="mode_calm_grey_access">Celular inteiro em cinza</string>

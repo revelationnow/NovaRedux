@@ -16,6 +16,10 @@ data class MorePrefs(
     // Android's own color correction, so the whole phone follows, once
     // WRITE_SECURE_SETTINGS has been granted over adb.
     val modeSystemColor: Boolean = false,
+    // E-ink mode (#27) for color e-paper: NovaRedux in its own colors, and
+    // the user's own animations, where the mode draws in grey and keeps still.
+    val modeEinkColor: Boolean = false,
+    val modeEinkAnimations: Boolean = false,
     // Easy mode (#38): bigger, clearer and steadier; white on black
     // instead of black on white; the wallpaper kept (labels shadowed)
     // instead of a plain screen; the home screen locked unless turned off.

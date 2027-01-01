@@ -1324,6 +1324,11 @@
     <!-- E-ink mode's Scrolling drawer (modes/eink). -->
     <string name="mode_eink_scroll_drawer">Прокручиваемое меню</string>
     <string name="mode_eink_scroll_drawer_summary">Меню приложений сохраняет свой стиль и прокручивается, а не листается страницами. Прокрутка может оставлять следы на электронной бумаге.</string>
+    <!-- E-ink mode on color e-paper (modes/eink). -->
+    <string name="mode_eink_color">Показывать цвета</string>
+    <string name="mode_eink_color_summary">Для цветной электронной бумаги: значки и экраны в своих цветах, без серого контрастного фильтра</string>
+    <string name="mode_eink_animations">Разрешить анимацию</string>
+    <string name="mode_eink_animations_summary">Ваши анимации, эффекты прокрутки и движение обоев. Движение может оставлять следы на электронной бумаге.</string>
     <!-- Calm mode's whole-phone greyscale (modes/calm, #36). -->
     <string name="mode_calm_grey_whole">Убирает цвет со всего телефона с помощью оттенков серого самого Android</string>
     <string name="mode_calm_grey_access">Весь телефон в сером</string>

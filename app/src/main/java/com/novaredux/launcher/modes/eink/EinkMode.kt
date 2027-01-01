@@ -20,7 +20,8 @@ import com.novaredux.launcher.ui.theme.ThemeMode
 // motion is a partial redraw that smears, blur and soft shadows dither into
 // grey noise, and see-through surfaces show the mess behind them. So: no
 // motion, nothing see-through, no shadows, one-colour icons, paper or ink,
-// and a plain screen in place of the wallpaper.
+// and a plain screen in place of the wallpaper. Color e-paper can have the
+// colors back (Show color), and a quick panel the motion (Allow animations).
 object EinkMode : Mode {
 
     override fun on(prefs: LauncherPrefs): Boolean = prefs.modeEink
@@ -28,19 +29,19 @@ object EinkMode : Mode {
     override val reason: Int = R.string.mode_held_by_eink
 
     override val holds: List<Hold> = listOf(
-        Hold(R.string.disable_animations) { it.copy(disableAnimations = true) },
-        Hold(R.string.scroll_effect) { it.copy(scrollEffect = ScrollEffect.NONE) },
-        Hold(R.string.drawer_page_effect) { it.copy(drawerPageEffect = ScrollEffect.NONE) },
+        Hold(R.string.disable_animations, applies = ::still) { it.copy(disableAnimations = true) },
+        Hold(R.string.scroll_effect, applies = ::still) { it.copy(scrollEffect = ScrollEffect.NONE) },
+        Hold(R.string.drawer_page_effect, applies = ::still) { it.copy(drawerPageEffect = ScrollEffect.NONE) },
         // Pages turn in one redraw where a scrolling list smears; Scrolling
         // drawer keeps the drawer's own style.
         Hold(R.string.drawer_style, applies = { !it.modeEinkScrollDrawer }) {
             it.copy(drawerStyle = DrawerStyle.PAGED_GRID)
         },
-        Hold(R.string.page_indicator_auto_hide) { it.copy(pageIndicatorAutoHide = false) },
-        Hold(R.string.wallpaper_scroll) {
+        Hold(R.string.page_indicator_auto_hide, applies = ::still) { it.copy(pageIndicatorAutoHide = false) },
+        Hold(R.string.wallpaper_scroll, applies = ::still) {
             it.copy(wallpaperScroll = false, wallpaperScrollMode = WallpaperScrollMode.OFF.name)
         },
-        Hold(R.string.wallpaper_zoom) { it.copy(wallpaperZoom = false) },
+        Hold(R.string.wallpaper_zoom, applies = ::still) { it.copy(wallpaperZoom = false) },
         Hold(R.string.blur_wallpaper) { it.copy(blurWallpaper = false) },
         Hold(R.string.label_shadow) { it.copy(labelShadow = false, labelConfig = withoutShadows(it.labelConfig)) },
         Hold(R.string.icon_shadow) { it.copy(iconShadow = false) },
@@ -55,8 +56,8 @@ object EinkMode : Mode {
         Hold(R.string.search_bar_shadow, R.string.search_bar_wireframe, R.string.drawer_bar_filled) {
             it.copy(searchBarConfig = outlinedBars(it.searchBarConfig))
         },
-        Hold(R.string.themed_icons) { it.copy(themedIcons = true) },
-        Hold(R.string.themed_icons_autogen) { it.copy(themedIconsAutogen = true) },
+        Hold(R.string.themed_icons, applies = ::grey) { it.copy(themedIcons = true) },
+        Hold(R.string.themed_icons_autogen, applies = ::grey) { it.copy(themedIconsAutogen = true) },
         Hold(R.string.theme_mode) { it.copy(themeMode = if (it.modeEinkDark) ThemeMode.DARK else ThemeMode.LIGHT) },
         // Labels and the page indicator in the mode's black or white (look),
         // and the clock and buttons to match: dark over paper, light over ink
@@ -72,16 +73,22 @@ object EinkMode : Mode {
     )
 
     // Black on paper, or white on ink with White on black; Keep the
-    // wallpaper keeps the colours and shows the wallpaper behind them.
+    // wallpaper keeps the colours and shows the wallpaper behind them. With
+    // Show color there is no filter of the mode's own, so another mode's
+    // (Calm mode's grey, Color blind mode's) still applies.
     override fun look(prefs: LauncherPrefs): WindowLook = WindowLook(
         background = when {
             prefs.modeEinkWallpaper -> null
             prefs.modeEinkDark -> INK
             else -> PAPER
         },
-        filter = WindowFilter.INK,
+        filter = WindowFilter.INK.takeIf { grey(prefs) },
         onHome = if (prefs.modeEinkDark) PAPER else INK
     )
+
+    private fun still(prefs: LauncherPrefs): Boolean = !prefs.more.modeEinkAnimations
+
+    private fun grey(prefs: LauncherPrefs): Boolean = !prefs.more.modeEinkColor
 
     // Labels' own shadows, per surface, go too. LabelConfig.parse, as this
     // runs off the main thread, where decode keeps its last answer.
