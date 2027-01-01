@@ -189,6 +189,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|start"
             android:orientation="vertical"
+            android:paddingTop="8dp"
             android:visibility="gone">
 
             <TextView
@@ -198,7 +199,7 @@
                 android:background="?attr/selectableItemBackground"
                 android:gravity="center_vertical"
                 android:minHeight="48dp"
-                android:paddingHorizontal="@dimen/space_ml"
+                android:paddingHorizontal="24dp"
                 android:text="@string/tile_all_apps"
                 android:textSize="14sp" />
         </com.novaredux.launcher.ui.minimal.MinimalHeaderView>

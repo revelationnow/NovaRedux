@@ -70,6 +70,7 @@ class MinimalHome(
         val size = (GLYPH_DP * it.displayMetrics.density).toInt()
         GlyphDrawable(it.getString(R.string.glyph_search), GLYPH_VIEWPORT, size)
     }
+    private val rule = MinimalRule(binding.root.context)
     private val backdrop = MinimalBackdrop(binding.minimalHome)
     private var shownApps: List<LaunchableApp>? = null
 
@@ -82,6 +83,7 @@ class MinimalHome(
         binding.minimalSearch.setImageDrawable(searchGlyph)
         binding.minimalSearch.setOnClickListener { host.search() }
         binding.minimalAddWidget.setOnClickListener { host.addWidget() }
+        binding.minimalFoot.background = rule
         val linkBottom = binding.minimalAllApps.paddingBottom
         val alphabetBottom = binding.minimalAlphabet.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(binding.minimalHome) { view, insets ->
@@ -131,6 +133,7 @@ class MinimalHome(
         // Wanted recents count before there are any: they come as apps open.
         lists.update(hasFirst = chosen.isNotEmpty() || most > 0) { taken ->
             favorites.submitList(chosen, taken)
+            page.recentTitle.ruled = chosen.isNotEmpty()
             page.recentTitle.shown = recent.isNotEmpty()
             recents.submitList(recent, taken)
             if (fresh) {
@@ -170,6 +173,7 @@ class MinimalHome(
             font = face, textColor = skin.names, shadow = skin.shadowOn(skin.names)
         )
         page.style(names)
+        rule.style(names)
         for (link in listOf(binding.minimalAddWidget, binding.minimalAllApps)) {
             link.setTextColor(skin.names)
             MinimalShadow.apply(link, names.shadow)
