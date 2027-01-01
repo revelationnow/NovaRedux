@@ -1,0 +1,5 @@
+- Minimal mode's widgets no longer disappear after a while. Some of those lost come back by themselves; add the rest again
+- Widgets there get the height they're made for, so titles and rows aren't left out
+- A stack's dots sit under its widgets, not over them
+- Every widget is told its true size, on the home pages too
+- Fixed a crash when the home screen restarted with widgets in Minimal mode
