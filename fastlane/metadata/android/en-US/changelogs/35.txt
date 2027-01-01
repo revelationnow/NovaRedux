@@ -1,0 +1,5 @@
+Minimal mode:
+
+- Favorites, recent apps and All apps are now one continuous list, so a swipe carries on from one to the next and back
+- Back and the home button return to your favorites as you left them, with the widgets still scrolled away; press again for the top
+- Coming home from another app keeps your place in the favorites

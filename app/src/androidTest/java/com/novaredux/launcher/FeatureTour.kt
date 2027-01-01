@@ -1847,10 +1847,12 @@ class FeatureTour {
         settle()
         showHome()
         back("Home")
-        // Half way between the two, under a finger.
+        // Under a finger, past half way to every app.
         device.swipe(x, device.displayHeight * 4 / 5, x, device.displayHeight / 2, SLOW_STEPS)
         settle()
         shot("minimal-return-between")
+        device.pressBack()
+        back("Back from between")
         device.pressBack()
         check(waitFor { headerShift() == 0f }) { "the next Back left the top at ${headerShift()}" }
         return "favorites left at ${left.first()} with the top ${header.toInt()} px up; Back from every app and home " +
