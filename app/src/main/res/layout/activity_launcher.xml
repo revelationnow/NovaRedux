@@ -111,27 +111,14 @@
         android:layout_height="match_parent"
         android:visibility="gone">
 
-        <androidx.recyclerview.widget.RecyclerView
+        <com.novaredux.launcher.ui.minimal.MinimalListView
             android:id="@+id/minimalList"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:scrollbars="none" />
 
-        <!-- The favorites home opens on, once there are any, over the
-             list, ending above the way to it (ui/minimal/MinimalLists). -->
-        <com.novaredux.launcher.ui.minimal.MinimalFavoritesView
-            android:id="@+id/minimalFavorites"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_marginBottom="48dp"
-            android:clipToPadding="false"
-            android:fadingEdgeLength="24dp"
-            android:requiresFadingEdge="vertical"
-            android:scrollbars="none"
-            android:visibility="gone" />
-
-        <!-- The clock and the widgets, over the lists' top, which scrolls
+        <!-- The clock and the widgets, over the list's top, which scrolls
              them away (ui/minimal/MinimalHeaderView). -->
         <com.novaredux.launcher.ui.minimal.MinimalHeaderView
             android:id="@+id/minimalHeader"
@@ -194,18 +181,27 @@
                 android:textSize="14sp" />
         </com.novaredux.launcher.ui.minimal.MinimalHeaderView>
 
-        <TextView
-            android:id="@+id/minimalAllApps"
+        <!-- The way to every app, at the foot of the favorites, then the
+             title over every app as they come up (ui/minimal/MinimalLists). -->
+        <com.novaredux.launcher.ui.minimal.MinimalHeaderView
+            android:id="@+id/minimalFoot"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|start"
-            android:background="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:minHeight="48dp"
-            android:paddingHorizontal="@dimen/space_ml"
-            android:text="@string/tile_all_apps"
-            android:textSize="14sp"
-            android:visibility="gone" />
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/minimalAllApps"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:paddingHorizontal="@dimen/space_ml"
+                android:text="@string/tile_all_apps"
+                android:textSize="14sp" />
+        </com.novaredux.launcher.ui.minimal.MinimalHeaderView>
 
         <!-- The letters down the whole edge, after Niagara's wave alphabet,
              whatever is at the top: wide enough for the wave a finger raises

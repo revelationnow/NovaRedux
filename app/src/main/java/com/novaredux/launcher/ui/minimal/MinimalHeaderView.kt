@@ -13,7 +13,8 @@ import androidx.core.view.children
 import androidx.core.view.isVisible
 import kotlin.math.abs
 
-// Minimal mode's clock and widgets (#40), over the top of the lists. An
+// What lies over Minimal mode's list (#40): the clock and widgets at its
+// top, and the All apps link at its foot. An
 // upright drag that starts on them is the list's, which carries them off the
 // top as it scrolls, unless the widget under the finger has more of its own
 // to scroll that way. Taps, holds and the stack's sideways swipes stay here,
@@ -23,7 +24,7 @@ class MinimalHeaderView @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : LinearLayout(context, attrs) {
 
-    // The list it scrolls with.
+    // The list they scroll with.
     internal var list: () -> View? = { null }
 
     private val slop = ViewConfiguration.get(context).scaledTouchSlop

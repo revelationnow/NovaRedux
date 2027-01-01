@@ -13,7 +13,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.animation.AnimationUtils
 import androidx.core.view.ViewCompat
-import androidx.recyclerview.widget.RecyclerView
 import com.novaredux.launcher.ui.FastScrollMath
 
 // Minimal mode's letters (#40), after Niagara's wave alphabet: the list's
@@ -41,13 +40,8 @@ class WaveAlphabetView @JvmOverloads constructor(
     // Off, with animations: the wave and the list are at once where they go.
     internal var animated = true
 
-    // The list they run through.
-    internal var list: RecyclerView? = null
-        set(value) {
-            field = value
-            scroll = value?.let(::LetterScroll)
-        }
-    private var scroll: LetterScroll? = null
+    // What runs the list to a letter.
+    internal var scroll: LetterScroll? = null
     private var letters: List<FastScrollMath.Section> = emptyList()
     private var centers = FloatArray(0)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.LINEAR_TEXT_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {

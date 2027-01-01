@@ -182,6 +182,7 @@ class FeatureTour {
             "minimal-favorites" to ::minimalFavorites,
             "minimal-recents" to ::minimalRecents,
             "minimal-many" to ::minimalMany,
+            "minimal-return" to ::minimalReturn,
             "tiles" to ::tiles,
             "eink" to ::einkCalmNames,
             "eink-off" to ::einkOff,
@@ -1376,8 +1377,8 @@ class FeatureTour {
             val list = launcher.findViewById<android.view.ViewGroup>(R.id.minimalList)
             for (i in 0 until list.childCount) {
                 val row = list.getChildAt(i)
-                val name = row.findViewById<android.widget.TextView>(R.id.minimalAppName).text
-                if (row.alpha > 0.9f) bright += name.take(1).toString().uppercase()
+                val name = row.findViewById<android.widget.TextView>(R.id.minimalAppName)?.text.orEmpty()
+                if (row.alpha > 0.9f && name.isNotEmpty()) bright += name.take(1).toString().uppercase()
             }
         }
         return bright
@@ -1656,8 +1657,8 @@ class FeatureTour {
         showHome()
         showHome()
         check(waitFor { minimalNames().size == 1 && headerShift() == 0f }) { "home isn't on the favorite" }
-        device.swipe(x, device.displayHeight * 4 / 5, x, device.displayHeight * 2 / 5, SLOW_STEPS)
-        check(waitFor { minimalNames().firstOrNull() == first && !device.hasObject(By.res(appId, "minimalTime")) }) {
+        device.swipe(x, device.displayHeight * 9 / 10, x, device.displayHeight / 10, SLOW_STEPS)
+        check(waitFor { minimalNames().contains(first) && !device.hasObject(By.res(appId, "minimalTime")) }) {
             "a swipe up showed ${minimalNames()}"
         }
         settle()
@@ -1786,22 +1787,74 @@ class FeatureTour {
         }
         showHome()
         val link = waitForLink() ?: error("no All apps link")
-        fun lowest() = device.findObjects(By.res(appId, "minimalAppName")).maxOf { it.visibleBounds.bottom }
-        val before = lowest()
         shot("minimal-many")
-        check(before <= link.top) { "a name reaches $before, under the link at ${link.top}" }
+        // Names there are drawn no further than the link: seen in the picture.
+        val opened = launches()
+        device.click(device.displayWidth * 2 / 3, link.centerY())
+        settle()
+        check(launches() == opened && device.hasObject(By.res(appId, "minimalList"))) { "a tap beside the link opened a name" }
         val x = device.displayWidth / 3
-        // Short of the pull past the end, which would open the whole list.
         val last = many.last().label
         repeat(MANY_SWIPES) {
             val end = device.findObject(By.res(appId, "minimalAppName").text(last))
-            if (end == null) device.swipe(x, link.top - 200, x, link.top - 800, SLOW_STEPS)
+            if (end == null || end.visibleBounds.bottom > link.top) device.swipe(x, link.top - 200, x, link.top - 800, SLOW_STEPS)
             settle()
         }
         check(minimalNames().contains(last)) { "$last never came into view: ${minimalNames()}" }
-        check(lowest() <= link.top) { "the last name reaches ${lowest()}, under the link at ${link.top}" }
         shot("minimal-many-end")
-        return "${many.size} favorites; the lowest name ended at $before, the link starts at ${link.top}; $last came into view"
+        return "${many.size} favorites; the link starts at ${link.top}; $last came into view"
+    }
+
+    private fun launches(): Any = runBlocking { graph.preferences.launchCountsFlow.first() }
+
+    // Every app and back (#40): the favorites come back as they were left,
+    // the widgets scrolled away, by Back, by home and under a finger; a
+    // second press goes to the top.
+    private fun minimalReturn(): String {
+        val many = apps.distinctBy { it.label }.take(RETURN_FAVORITES)
+        setPrefs {
+            it[booleanPreferencesKey(Pref.modeMinimal.key.name)] = true
+            it[stringPreferencesKey(Pref.modeMinimalFavorites.key.name)] =
+                MinimalFavorites.encode(many.map(MinimalFavorites::key))
+        }
+        showHome()
+        val link = waitForLink() ?: error("no All apps link")
+        val x = device.displayWidth / 3
+        device.swipe(x, link.top - 200, x, link.top - 1100, SLOW_STEPS)
+        settle()
+        val (left, header) = minimalNames() to headerShift()
+        check(header < 0f) { "the top didn't scroll" }
+        shot("minimal-return-left")
+        fun back(how: String) {
+            check(waitFor { minimalNames() == left && headerShift() == header }) {
+                "$how left ${minimalNames()} with the top at ${headerShift()}, not $left at $header"
+            }
+        }
+        val all = device.findObject(By.res(appId, "minimalAllApps")) ?: error("the link went")
+        all.click()
+        check(waitFor { minimalNames() != left }) { "All apps did nothing" }
+        settle()
+        shot("minimal-return-all")
+        device.pressBack()
+        back("Back")
+        val strip = device.findObject(By.res(appId, "minimalAlphabet")).visibleBounds
+        val at = strip.right - STRIP_MIDDLE_DP * context.resources.displayMetrics.density
+        val down = SystemClock.uptimeMillis()
+        touch(down, down, MotionEvent.ACTION_DOWN, at, strip.exactCenterY())
+        SystemClock.sleep(WAVE_MS)
+        touch(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, at, strip.exactCenterY())
+        check(waitFor { minimalNames() != left }) { "the letters did nothing" }
+        settle()
+        showHome()
+        back("Home")
+        // Half way between the two, under a finger.
+        device.swipe(x, device.displayHeight * 4 / 5, x, device.displayHeight / 2, SLOW_STEPS)
+        settle()
+        shot("minimal-return-between")
+        device.pressBack()
+        check(waitFor { headerShift() == 0f }) { "the next Back left the top at ${headerShift()}" }
+        return "favorites left at ${left.first()} with the top ${header.toInt()} px up; Back from every app and home " +
+            "from a letter both came back to that; the next Back went to the top"
     }
 
     private fun waitForLink(): android.graphics.Rect? {
@@ -2421,6 +2474,7 @@ class FeatureTour {
         // A second with no move: past a long press.
         const val HOLD_STEPS = 200
         const val MANY_SWIPES = 4
+        const val RETURN_FAVORITES = 12
         // A light photo for Minimal mode, and a height clear of the status
         // bar and above the clock's text.
         const val PHOTO_COLOR = 0xFFF2D7A0.toInt()

@@ -2782,7 +2782,8 @@ class LauncherActivity :
         // after the reset, whose own closes don't count twice.
         val closed = com.novaredux.launcher.ui.OpenDialogs.dismissAll(this) or widgetPanel.dismiss() or
             resetToHome(animate = scroll, keepDrawer = keepDrawerOpen, keepPage = keepPage) or
-            cardSwipeClose.takeFor(SystemClock.uptimeMillis()) or promptClosed or minimal.showFavorites()
+            cardSwipeClose.takeFor(SystemClock.uptimeMillis()) or promptClosed or
+            minimal.showFavorites(fromApp = !onHome)
         // A press on the home screen itself also slides the dock back to its
         // main page. One made in another app leaves it, unless onStop already
         // put it there (Remember position off).

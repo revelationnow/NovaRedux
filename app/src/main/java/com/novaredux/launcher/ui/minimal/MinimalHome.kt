@@ -2,16 +2,11 @@ package com.novaredux.launcher.ui.minimal
 
 import android.graphics.drawable.Drawable
 import android.view.View
-import android.view.ViewGroup
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
-import androidx.core.view.marginBottom
-import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
-import androidx.recyclerview.widget.ConcatAdapter
-import androidx.recyclerview.widget.LinearLayoutManager
 import com.novaredux.launcher.R
 import com.novaredux.launcher.data.LaunchableApp
 import com.novaredux.launcher.data.LauncherPrefs
@@ -27,8 +22,8 @@ import java.text.Collator
 
 // Minimal mode's home (#40), after Niagara Launcher: a clock (unless turned
 // off) and its stack of widgets at the top, then the favorites and the
-// recent apps, if either is wanted, or every app the drawer would show, A-Z
-// by name (MinimalLists), with the wave alphabet down the edge and a search
+// recent apps, if either is wanted, and every app the drawer would show, A-Z
+// by name, in one list (MinimalPage, MinimalLists), with the wave alphabet down the edge and a search
 // button over it. It goes over the home pages, which it hides and leaves as
 // they are. A tap opens an app, a touch and hold its menu (the drawer's,
 // without the drag to home); a touch and hold on the clock or a widget opens
@@ -65,9 +60,9 @@ class MinimalHome(
 
     private val adapter = MinimalAppsAdapter(viewModel.appCatalog(), decorateIcon, host::launch, host::appMenu)
     private val favorites = MinimalAppsAdapter(viewModel.appCatalog(), decorateIcon, host::launch, host::appMenu)
-    private val recentHeader = MinimalHeaderAdapter(R.string.search_apps_recent)
     private val recents = MinimalAppsAdapter(viewModel.appCatalog(), decorateIcon, host::launch, host::appMenu)
-    private val lists = MinimalLists(binding) { host.customize() }
+    private val page = MinimalPage(binding.minimalList, favorites, recents, adapter)
+    private val lists = MinimalLists(binding, page) { host.customize() }
     private val collator = Collator.getInstance().apply { strength = Collator.PRIMARY }
     private val widgets = MinimalWidgetArea(binding.minimalWidgets, viewModel, host)
     private val clock = MinimalClock(binding.minimalTime, binding.minimalDate) { widgets.clockMenu(it) }
@@ -77,32 +72,22 @@ class MinimalHome(
     }
     private val backdrop = MinimalBackdrop(binding.minimalHome)
     private var shownApps: List<LaunchableApp>? = null
-    private var started = false
 
     val isShowing: Boolean get() = binding.minimalHome.isVisible
 
     init {
-        binding.minimalList.layoutManager = LinearLayoutManager(binding.root.context)
-        binding.minimalList.adapter = adapter
-        binding.minimalFavorites.layoutManager = LinearLayoutManager(binding.root.context)
-        binding.minimalFavorites.adapter = ConcatAdapter(favorites, recentHeader, recents)
-        binding.minimalAlphabet.list = binding.minimalList
+        binding.minimalAlphabet.scroll = LetterScroll(binding.minimalList) { page.rows }
         binding.minimalAlphabet.sections = { adapter.sections() }
         binding.minimalAlphabet.onLetter = { adapter.letter = it }
         binding.minimalSearch.setImageDrawable(searchGlyph)
         binding.minimalSearch.setOnClickListener { host.search() }
         binding.minimalAddWidget.setOnClickListener { host.addWidget() }
         val linkBottom = binding.minimalAllApps.paddingBottom
-        val favoritesBottom = binding.minimalFavorites.marginBottom
         val alphabetBottom = binding.minimalAlphabet.paddingBottom
         ViewCompat.setOnApplyWindowInsetsListener(binding.minimalHome) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             view.updatePadding(left = bars.left, top = bars.top, right = bars.right)
             binding.minimalList.updatePadding(bottom = bars.bottom)
-            // They end above the All apps link, never under it.
-            binding.minimalFavorites.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                bottomMargin = favoritesBottom + bars.bottom
-            }
             binding.minimalAllApps.updatePadding(bottom = linkBottom + bars.bottom)
             binding.minimalAlphabet.updatePadding(bottom = alphabetBottom + bars.bottom)
             insets
@@ -117,15 +102,7 @@ class MinimalHome(
         if (!on) return
         dress(prefs)
         val apps = viewModel.visibleApps().sortedWith { a, b -> collator.compare(a.label, b.label) }
-        if (apps != shownApps) {
-            shownApps = apps
-            // The letters once the list has taken the new run.
-            adapter.submitList(apps) { binding.minimalAlphabet.refresh() }
-        }
         showChosen(prefs, apps)
-        // Home starts on them.
-        if (!started) lists.showFavorites(atOnce = true)
-        started = true
         widgets.show(prefs.more)
         binding.minimalClock.isVisible = prefs.more.modeMinimalClock
         // The link to a first widget while nothing is up there: the clock
@@ -139,8 +116,8 @@ class MinimalHome(
         if (isShowing && apps != null) showChosen(viewModel.state.value.prefs, apps)
     }
 
-    // The favorites, and under them the apps opened last that aren't among
-    // them already.
+    // The favorites, under them the apps opened last that aren't among them
+    // already, and every app.
     private fun showChosen(prefs: LauncherPrefs, apps: List<LaunchableApp>) {
         val chosen = MinimalFavorites.among(prefs.more.modeMinimalFavorites, apps)
         val most = prefs.more.modeMinimalRecents
@@ -149,16 +126,29 @@ class MinimalHome(
         } else {
             MinimalFavorites.others(viewModel.recentApps(most + chosen.size), chosen, most)
         }
-        favorites.submitList(chosen)
-        recentHeader.shown = recent.isNotEmpty()
-        recents.submitList(recent)
+        val fresh = apps != shownApps
+        shownApps = apps
         // Wanted recents count before there are any: they come as apps open.
-        lists.setFavorites(chosen.isNotEmpty() || most > 0)
+        lists.update(hasFirst = chosen.isNotEmpty() || most > 0) { taken ->
+            favorites.submitList(chosen, taken)
+            page.recentTitle.shown = recent.isNotEmpty()
+            recents.submitList(recent, taken)
+            if (fresh) {
+                adapter.submitList(apps) {
+                    taken()
+                    // The letters once the list has taken the new run.
+                    binding.minimalAlphabet.refresh()
+                }
+            }
+        }
     }
 
-    // Back to the favorites and the top, for Back and the home button: true
-    // if that changed anything.
-    fun showFavorites(): Boolean = isShowing && lists.showFavorites()
+    // Back to the favorites as they were left, and from there to the top, for
+    // Back and the home button: true if that changed anything. A home press
+    // made in another app leaves favorites where they are, and every app at
+    // once, before home shows.
+    fun showFavorites(fromApp: Boolean = false): Boolean =
+        isShowing && lists.showFavorites(toTop = !fromApp, atOnce = fromApp)
 
     // The wallpaper changed: what is automatic follows it.
     fun onWallpaperChanged() {
@@ -179,10 +169,7 @@ class MinimalHome(
             textSp = more.modeMinimalTextSize,
             font = face, textColor = skin.names, shadow = skin.shadowOn(skin.names)
         )
-        adapter.style(names)
-        favorites.style(names)
-        recents.style(names)
-        recentHeader.style(names)
+        page.style(names)
         for (link in listOf(binding.minimalAddWidget, binding.minimalAllApps)) {
             link.setTextColor(skin.names)
             MinimalShadow.apply(link, names.shadow)
