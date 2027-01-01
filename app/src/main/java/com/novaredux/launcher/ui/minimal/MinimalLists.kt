@@ -36,7 +36,7 @@ internal class MinimalLists(
     private val header = binding.minimalHeader
     private val foot = binding.minimalFoot
     private val lead = LetterScroll.leadPx(list.context)
-    private var sizes = MinimalStage.Sizes()
+    private var sizes = Sizes()
 
     // How far down the favorites were when last left at rest.
     private var left = 0
@@ -63,7 +63,7 @@ internal class MinimalLists(
         foot.list = { list }
         binding.minimalHome.header = header
         binding.minimalHome.foot = foot
-        binding.minimalHome.onSizes = ::fit
+        binding.minimalHome.onSizes = { room, top, end -> fit(Sizes(room, top, end)) }
         list.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) = follow()
 
@@ -130,7 +130,7 @@ internal class MinimalLists(
 
     // Each part's size is known, ahead of the list's own: it leaves room for
     // the header. A list at its top stays there.
-    private fun fit(now: MinimalStage.Sizes) {
+    private fun fit(now: Sizes) {
         if (now == sizes) return
         val atTop = (page.offset ?: 0) == 0
         sizes = now
@@ -162,6 +162,9 @@ internal class MinimalLists(
         foot.isInvisible = end == null && past
         list.cover(sizes.foot, below)
     }
+
+    // The list's height, and those of what lies over its top and foot.
+    private data class Sizes(val list: Int = 0, val header: Int = 0, val foot: Int = 0)
 
     private companion object {
         // The header fades over the last of its way up.

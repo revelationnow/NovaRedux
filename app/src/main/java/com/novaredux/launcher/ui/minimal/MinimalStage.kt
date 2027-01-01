@@ -15,20 +15,17 @@ class MinimalStage @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs) {
 
-    // Its own, and those of what lies over the list's top and foot.
-    internal data class Sizes(val list: Int = 0, val header: Int = 0, val foot: Int = 0)
-
     internal var header: View? = null
     internal var foot: View? = null
-    internal var onSizes: (Sizes) -> Unit = {}
+
+    // The list's height to be, the header's and the foot's.
+    internal var onSizes: (Int, Int, Int) -> Unit = { _, _, _ -> }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val parts = listOf(header, foot).map {
-            it?.let { part -> measureChildWithMargins(part, widthMeasureSpec, 0, heightMeasureSpec, 0) }
-            it?.measuredHeight ?: 0
-        }
+        header?.let { measureChildWithMargins(it, widthMeasureSpec, 0, heightMeasureSpec, 0) }
+        foot?.let { measureChildWithMargins(it, widthMeasureSpec, 0, heightMeasureSpec, 0) }
         val room = MeasureSpec.getSize(heightMeasureSpec) - paddingTop - paddingBottom
-        onSizes(Sizes(room, parts[0], parts[1]))
+        onSizes(room, header?.measuredHeight ?: 0, foot?.measuredHeight ?: 0)
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 }

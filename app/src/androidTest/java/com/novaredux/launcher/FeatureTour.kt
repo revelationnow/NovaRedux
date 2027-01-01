@@ -1377,7 +1377,7 @@ class FeatureTour {
             val list = launcher.findViewById<android.view.ViewGroup>(R.id.minimalList)
             for (i in 0 until list.childCount) {
                 val row = list.getChildAt(i)
-                val name = row.findViewById<android.widget.TextView>(R.id.minimalAppName)?.text.orEmpty()
+                val name = row.findViewById<android.widget.TextView>(R.id.minimalAppName)?.text?.toString().orEmpty()
                 if (row.alpha > 0.9f && name.isNotEmpty()) bright += name.take(1).toString().uppercase()
             }
         }
