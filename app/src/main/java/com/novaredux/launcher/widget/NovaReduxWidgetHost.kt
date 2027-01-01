@@ -50,6 +50,11 @@ class NovaReduxWidgetHostView(context: Context) : AppWidgetHostView(context) {
         // its own spacing (the widgetPadding pref), so the host stays
         // edge-to-edge.
         setPadding(0, 0, 0, 0)
+        // The framework keeps a widget's view state under its widget id, a
+        // small number that a view with a generated id (a ViewPager2's list,
+        // say) can share: home made again then crashed handing one the
+        // other's state. Widgets in a list were never saved; none is.
+        isSaveFromParentEnabled = false
         // 4. Scrolling text. A widget's marquee runs only while its TextView
         //    holds focus (RemoteViews can't select it), and the launcher's
         //    window has one focus: a page change, the drawer search or a

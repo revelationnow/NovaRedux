@@ -1559,6 +1559,10 @@ class FeatureTour {
         showHome()
         check(waitFor { minimalWidgetHeight() > 0 }) { "no widgets at the top" }
         val manager = AppWidgetManager.getInstance(context)
+        // Nothing saved under a widget's id, which another view may share.
+        val saved = android.util.SparseArray<android.os.Parcelable>()
+        onLauncher { it.findViewById<View>(R.id.minimalWidgets).saveHierarchyState(saved) }
+        check(saved.indexOfKey(first) < 0 && saved.indexOfKey(second) < 0) { "a widget's state is saved under its id" }
         repeat(2) { remakeHome() }
         check(manager.getAppWidgetInfo(first) != null && manager.getAppWidgetInfo(second) != null) {
             "home made again deleted them"
