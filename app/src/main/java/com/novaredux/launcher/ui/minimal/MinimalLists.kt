@@ -5,6 +5,7 @@ import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.animation.DecelerateInterpolator
 import androidx.core.animation.doOnEnd
+import androidx.core.view.isEmpty
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
@@ -159,7 +160,7 @@ internal class MinimalLists(private val binding: ActivityLauncherBinding, onEmpt
     private fun headerOver(each: RecyclerView): Int {
         val first = each.layoutManager?.findViewByPosition(0)
         return when {
-            each.childCount == 0 -> 0
+            each.isEmpty() -> 0
             first == null -> -headerHeight
             else -> (first.top - each.paddingTop).coerceIn(-headerHeight, 0)
         }
