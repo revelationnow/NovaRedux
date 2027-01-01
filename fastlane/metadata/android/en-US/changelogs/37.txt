@@ -1,0 +1,5 @@
+E-ink mode, for color e-paper (Settings, Modes):
+
+- Show color: icons and screens in their own colors, without the grey, high-contrast filter
+- Allow animations: brings back your own animations, scroll effects and wallpaper motion
+- Both are off until you turn them on, and each works without the other
