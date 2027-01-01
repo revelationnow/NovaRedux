@@ -39,6 +39,14 @@ class WidgetStackView(context: Context) : FrameLayout(context) {
         private set
 
     private val dots = StackDots(context)
+
+    // The dots in a strip of their own under the widgets, rather than over
+    // them; taken up by the next setWidgets.
+    var dotsBelow = false
+
+    // For dots that aren't over a widget.
+    fun tintDots(color: Int) = dots.tint(color)
+
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
     private val flingSpeed = ViewConfiguration.get(context).scaledMinimumFlingVelocity * FLING_FACTOR
     private var downX = 0f
@@ -50,9 +58,12 @@ class WidgetStackView(context: Context) : FrameLayout(context) {
 
     fun setWidgets(views: List<View>, index: Int) {
         removeAllViews()
+        val strip = if (dotsBelow && views.size > 1) StackDots.heightPx(context) else 0
         views.forEach { view ->
             (view.parent as? ViewGroup)?.removeView(view)
-            addView(view, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            val params = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
+            params.bottomMargin = strip
+            addView(view, params)
         }
         addView(dots, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
         show(index)
@@ -175,7 +186,7 @@ class WidgetStackView(context: Context) : FrameLayout(context) {
 
 // The stack's dots: one per widget, the showing one brighter. Over any
 // widget, so white with a soft shadow, as page dots on the wallpaper are.
-private class StackDots(context: Context) : View(context) {
+internal class StackDots(context: Context) : View(context) {
 
     private var count = 0
     private var current = 0
@@ -189,6 +200,11 @@ private class StackDots(context: Context) : View(context) {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
+    fun tint(color: Int) {
+        paint.color = color
+        invalidate()
+    }
+
     fun set(count: Int, current: Int) {
         this.count = count
         this.current = current
@@ -197,8 +213,7 @@ private class StackDots(context: Context) : View(context) {
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val height = ((DOT_DP + BOTTOM_DP * 2) * density).toInt()
-        setMeasuredDimension(getDefaultSize(suggestedMinimumWidth, widthMeasureSpec), height)
+        setMeasuredDimension(getDefaultSize(suggestedMinimumWidth, widthMeasureSpec), heightPx(context))
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -214,13 +229,16 @@ private class StackDots(context: Context) : View(context) {
         }
     }
 
-    private companion object {
-        const val DOT_DP = 6f
-        const val GAP_DP = 5f
-        const val BOTTOM_DP = 4f
-        const val SHADOW_DP = 1.5f
-        const val SHADOW = 0x66000000
-        const val BRIGHT = 235
-        const val DIM = 110
+    companion object {
+        fun heightPx(context: Context): Int =
+            ((DOT_DP + BOTTOM_DP * 2) * context.resources.displayMetrics.density).toInt()
+
+        private const val DOT_DP = 6f
+        private const val GAP_DP = 5f
+        private const val BOTTOM_DP = 4f
+        private const val SHADOW_DP = 1.5f
+        private const val SHADOW = 0x66000000
+        private const val BRIGHT = 235
+        private const val DIM = 110
     }
 }

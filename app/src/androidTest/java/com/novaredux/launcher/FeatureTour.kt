@@ -177,6 +177,7 @@ class FeatureTour {
             "minimal-photo" to ::minimalPhoto,
             "minimal-widgets" to ::minimalWidgets,
             "minimal-widgets-kept" to ::minimalWidgetsKept,
+            "minimal-widgets-size" to ::minimalWidgetsSize,
             "minimal-favorites" to ::minimalFavorites,
             "minimal-recents" to ::minimalRecents,
             "minimal-many" to ::minimalMany,
@@ -1580,6 +1581,50 @@ class FeatureTour {
         shot("minimal-widgets-rebound")
         return "both kept over two remakes of home; one whose id was gone came back in its place ($second, now $anew)"
     }
+
+    // Minimal mode's widgets (#40) get the height they are made for, clear of
+    // the stack's dots, and are told the size they really have.
+    private fun minimalWidgetsSize(): String {
+        allowWidgets()
+        val tallest = widgetWithRows(2) ?: error("no installed widget is made for two rows")
+        val first = bind(tallest.provider)
+        val second = bind(glance)
+        setPrefs {
+            it[booleanPreferencesKey(Pref.modeMinimal.key.name)] = true
+            it[stringPreferencesKey(Pref.modeMinimalWidgets.key.name)] =
+                "$first:${tallest.provider.flattenToString()},$second:${glance.flattenToString()}"
+        }
+        showHome()
+        check(waitFor { minimalWidgetHeight() > 0 }) { "no widgets at the top" }
+        settle()
+        shot("minimal-widgets-size")
+        val density = context.resources.displayMetrics.density
+        var width = 0f
+        var height = 0f
+        var room = 0f
+        onLauncher {
+            val view = widgetHost(it.window.decorView, first) ?: return@onLauncher
+            width = view.width / density
+            height = view.height / density
+            room = it.findViewById<View>(R.id.minimalWidgets).height / density
+        }
+        check(height >= 200f) { "a widget made for two rows has ${height}dp" }
+        check(room - height >= 13f) { "the dots have ${room - height}dp under it" }
+        val told = AppWidgetManager.getInstance(context).getAppWidgetOptions(first)
+        val toldWidth = told.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH)
+        val toldHeight = told.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+        check(Math.abs(toldWidth - width) <= 2 && Math.abs(toldHeight - height) <= 2) {
+            "it is $width x $height dp, and was told $toldWidth x $toldHeight"
+        }
+        return "${tallest.loadLabel(context.packageManager)}, made for two rows, is $width x $height dp, " +
+            "was told $toldWidth x $toldHeight, and the dots are under it"
+    }
+
+    // An installed widget made for that many rows that needs no setup.
+    private fun widgetWithRows(rows: Int): AppWidgetProviderInfo? =
+        AppWidgetManager.getInstance(context).installedProviders.firstOrNull {
+            it.targetCellHeight == rows && it.configure == null
+        }
 
     private fun remakeHome() {
         onLauncher { it.recreate() }

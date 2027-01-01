@@ -26,7 +26,7 @@ Open **Customize Minimal mode** under the mode's switch, from the clock's or a w
 - **Background**: your wallpaper, a solid color, a gradient, or a photo that shows only here. Your phone's wallpaper stays as it is. **Dim background** darkens a wallpaper or a photo, so names read on it. A color picked with some opacity lets the wallpaper through.
 - **Colors**: app names, the clock and the letters each take a color of their own. Until then they are automatic: dark on a light background and white on a dark one. **Match wallpaper colors** makes the automatic ones tones of your wallpaper's color.
 - **Clock**: thin, bold, hours over minutes, or small.
-- **Widget height**: automatic (what the widgets ask for, within a quarter of the screen) or up to 400 dp, within half the screen.
+- **Widget height**: automatic (the rows the tallest widget is made for, within two fifths of the screen) or up to 400 dp, within half the screen.
 - **Apps**: text size, font, and the icons' size, or no icons at all.
 
 A backup keeps all of this except the photo itself, which stays on the phone it was picked on; restored elsewhere, the wallpaper shows instead.

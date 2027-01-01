@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
+import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
 import android.util.SizeF
@@ -33,8 +34,14 @@ object WidgetSizing {
     }
 
     fun reportSize(hostView: AppWidgetHostView, widthPx: Int, heightPx: Int, density: Float) {
-        val widthDp = (widthPx - hostView.paddingLeft - hostView.paddingRight) / density
-        val heightDp = (heightPx - hostView.paddingTop - hostView.paddingBottom) / density
+        // The framework takes its default widget padding off what it is told,
+        // but the launcher's host views have none (NovaReduxWidgetHostView):
+        // put on first, or each widget lays out for less room than it has.
+        val taken = hostView.appWidgetInfo?.let {
+            AppWidgetHostView.getDefaultPaddingForWidget(hostView.context, it.provider, null)
+        } ?: Rect()
+        val widthDp = (widthPx - hostView.paddingLeft - hostView.paddingRight + taken.left + taken.right) / density
+        val heightDp = (heightPx - hostView.paddingTop - hostView.paddingBottom + taken.top + taken.bottom) / density
         if (widthDp <= 0f || heightDp <= 0f) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             hostView.updateAppWidgetSize(Bundle(), listOf(SizeF(widthDp, heightDp)))

@@ -1,6 +1,9 @@
 package com.novaredux.launcher.ui.minimal
 
 import android.appwidget.AppWidgetHostView
+import android.appwidget.AppWidgetProviderInfo
+import android.graphics.Color
+import android.os.Build
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.widget.FrameLayout
@@ -8,8 +11,10 @@ import androidx.appcompat.widget.PopupMenu
 import com.novaredux.launcher.R
 import com.novaredux.launcher.data.MorePrefs
 import com.novaredux.launcher.data.Pref
+import com.novaredux.launcher.modes.minimal.MinimalWidgetSize
 import com.novaredux.launcher.modes.minimal.MinimalWidgets
 import com.novaredux.launcher.ui.LauncherViewModel
+import com.novaredux.launcher.ui.StackDots
 import com.novaredux.launcher.ui.WidgetStackView
 
 // Minimal mode's widgets (#40), after Niagara's widget stack: one spot at
@@ -28,6 +33,8 @@ internal class MinimalWidgetArea(
 
     private var shown: Pair<String, Int>? = null
     private var ids: List<Int> = emptyList()
+    private var stack: WidgetStackView? = null
+    private var dotColor = Color.WHITE
 
     // The widget last in view, which stays so over a change to the others.
     private var inView = 0
@@ -49,6 +56,9 @@ internal class MinimalWidgetArea(
         // turned on) start from the first.
         if (!first) ids.singleOrNull { it !in before }?.let { inView = it }
         val stack = WidgetStackView(area.context)
+        this.stack = stack
+        stack.dotsBelow = true
+        stack.tintDots(dotColor)
         stack.setWidgets(views.map { it.second }, ids.indexOf(inView).coerceAtLeast(0))
         inView = ids[stack.shown]
         stack.onShownChanged = { inView = ids[it] }
@@ -58,17 +68,35 @@ internal class MinimalWidgetArea(
         area.addView(frame, FrameLayout.LayoutParams(MATCH_PARENT, height))
     }
 
-    // The height picked, within half the screen; else the tallest widget's
-    // own least height, within a quarter.
+    // The dots' colour, over whatever is behind the mode's home.
+    fun tint(color: Int) {
+        dotColor = color
+        stack?.tintDots(color)
+    }
+
+    // The height picked, within half the screen; else what the widget that
+    // wants most would have on a home screen (MinimalWidgetSize). The dots
+    // come on top of it.
     private fun height(pickedDp: Int, views: List<View>): Int {
         val metrics = area.resources.displayMetrics
-        val least = (LEAST_DP * metrics.density).toInt()
-        if (pickedDp > Pref.MINIMAL_WIDGET_AUTO) {
-            return (pickedDp * metrics.density).toInt().coerceAtMost(metrics.heightPixels / PICKED_SHARE)
+        val dots = if (views.size > 1) StackDots.heightPx(area.context) else 0
+        val screenDp = (metrics.heightPixels / metrics.density).toInt()
+        val dp = if (pickedDp > Pref.MINIMAL_WIDGET_AUTO) {
+            pickedDp.coerceAtMost(screenDp / 2)
+        } else {
+            val upright = metrics.heightPixels >= metrics.widthPixels
+            views.maxOf { view ->
+                val info = (view as? AppWidgetHostView)?.appWidgetInfo
+                val least = ((info?.minHeight ?: 0) / metrics.density).toInt()
+                MinimalWidgetSize.auto(least, rows(info), upright, screenDp)
+            }
         }
-        val wanted = views.maxOf { (it as? AppWidgetHostView)?.appWidgetInfo?.minHeight ?: least }
-        return wanted.coerceIn(least, (metrics.heightPixels / OWN_SHARE).coerceAtLeast(least))
+        return (dp * metrics.density).toInt() + dots
     }
+
+    // The rows a widget asks for, 0 where it doesn't say.
+    private fun rows(info: AppWidgetProviderInfo?): Int =
+        if (info != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) info.targetCellHeight else 0
 
     // A widget's: another, unless there are as many as fit; its place in
     // the stack; its removal; the clock back, while it is hidden.
@@ -130,11 +158,5 @@ internal class MinimalWidgetArea(
         SHOW_CLOCK(R.string.minimal_show_clock),
         HIDE_CLOCK(R.string.minimal_hide_clock),
         CUSTOMIZE(R.string.mode_minimal_customize)
-    }
-
-    private companion object {
-        const val LEAST_DP = 72
-        const val OWN_SHARE = 4
-        const val PICKED_SHARE = 2
     }
 }

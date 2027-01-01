@@ -190,6 +190,7 @@ class MinimalHome(
         binding.minimalAlphabet.animated = Animations.enabled(prefs)
         binding.minimalAlphabet.style(skin.letters, skin.shadowOn(skin.letters))
         searchGlyph.style(skin.letters, skin.shadowOn(skin.letters))
+        widgets.tint(skin.clock)
         clock.style(
             skin.clock, skin.shadowOn(skin.clock), more.modeMinimalClockStyle, face.takeIf { font != LabelFont.DEFAULT }
         )
