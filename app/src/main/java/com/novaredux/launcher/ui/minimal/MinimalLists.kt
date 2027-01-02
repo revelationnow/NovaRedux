@@ -6,6 +6,7 @@ import android.view.View
 import android.view.animation.DecelerateInterpolator
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.isInvisible
+import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.RecyclerView
@@ -150,7 +151,7 @@ internal class MinimalLists(
         header.isInvisible = gone >= 1f
         // The search button and the letters start under the widgets, and
         // take the edge over as those go up.
-        val widgets = binding.minimalWidgets.childCount > 0
+        val widgets = binding.minimalWidgets.isNotEmpty()
         val under = if (widgets) (sizes.header + header.translationY.toInt()).coerceAtLeast(0) else 0
         binding.minimalSearch.translationY = under.toFloat()
         binding.minimalAlphabet.startAt = under
