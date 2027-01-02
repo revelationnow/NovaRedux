@@ -986,8 +986,9 @@ class LauncherRepository(private val context: Context) {
             widgetBound
         )
         val calmed = ImportedIntents.calmed(payload.prefs)
-        // Minimal mode's widgets (#40) only as far as this phone has them.
-        val minimal = MinimalWidgets.kept(calmed.more.modeMinimalWidgets) { id, provider -> widgetBound(id, provider) }
+        // Minimal mode's widgets (#40): those this phone hasn't bound wait
+        // in their places for a new id, as the home screen's do.
+        val minimal = MinimalWidgets.restored(calmed.more.modeMinimalWidgets, widgetBound)
         val importedPrefs = calmed.copy(more = calmed.more.copy(modeMinimalWidgets = minimal))
         val restoredPrefs = if (widgetBound(importedPrefs.searchBarWidgetId, importedPrefs.searchBarWidgetProvider)) {
             importedPrefs
@@ -1012,7 +1013,7 @@ class LauncherRepository(private val context: Context) {
         return ImportResult(
             restored = validated.items.size,
             droppedMissingApps = missing.size,
-            widgetsNeedingRebind = RestoredWidgets.needingRebind(validated)
+            widgetsNeedingRebind = RestoredWidgets.needingRebind(validated) + MinimalWidgets.waiting(minimal)
         )
     }
 

@@ -23,6 +23,9 @@ import com.novaredux.launcher.ui.FastScrollMath
 // let go and the wave settles back. Everything that moves eases there frame
 // by frame, so nothing jumps between letters. A touch that starts off the
 // strip goes through to the list. TalkBack scrolls the list itself.
+//
+// They start under the widgets at the top (startAt) and take more of the
+// edge as the list scrolls those away.
 class WaveAlphabetView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
@@ -39,6 +42,24 @@ class WaveAlphabetView @JvmOverloads constructor(
 
     // Off, with animations: the wave and the list are at once where they go.
     internal var animated = true
+
+    // How far down the edge the letters' room starts, which MinimalLists
+    // keeps under the widgets as they scroll away. Not while a finger is on
+    // the letters, which would slide out from under it as the list runs to a
+    // letter: they ease there once it lets go.
+    var startAt = 0
+        set(value) {
+            if (field == value) return
+            field = value
+            if (waveTo == 0f && !moving) {
+                top = value.toFloat()
+                place()
+                invalidate()
+            } else {
+                move()
+            }
+        }
+    private var top = 0f
 
     // What runs the list to a letter.
     internal var scroll: LetterScroll? = null
@@ -114,7 +135,8 @@ class WaveAlphabetView @JvmOverloads constructor(
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                if (letters.isEmpty() || event.x < width - paddingRight - band) return false
+                val onStrip = event.x >= width - paddingRight - band && event.y >= top
+                if (letters.isEmpty() || !onStrip) return false
                 // Neither the home screen nor the list gets this drag.
                 parent?.requestDisallowInterceptTouchEvent(true)
                 onTouched()
@@ -145,9 +167,10 @@ class WaveAlphabetView @JvmOverloads constructor(
 
     private fun place() {
         val bottom = (height - paddingBottom).toFloat()
-        centers = WaveMath.centers(letters.size, paddingTop.toFloat(), bottom, MAX_PITCH_DP * density)
+        val first = (paddingTop + top).coerceAtMost(bottom)
+        centers = WaveMath.centers(letters.size, first, bottom, MAX_PITCH_DP * density)
         // A finger wandering sideways on the letters isn't Back.
-        val strip = Rect((width - paddingRight - band).toInt(), paddingTop, width, bottom.toInt())
+        val strip = Rect((width - paddingRight - band).toInt(), first.toInt(), width, bottom.toInt())
         ViewCompat.setSystemGestureExclusionRects(this, if (letters.isEmpty()) emptyList() else listOf(strip))
     }
 
@@ -184,8 +207,15 @@ class WaveAlphabetView @JvmOverloads constructor(
         middle = WaveMath.ease(middle, middleTo, millis, if (animated) FOLLOW_MS else 0f)
         out = WaveMath.ease(out, outTo, millis, if (animated) FOLLOW_MS else 0f)
         val scrolling = scroll?.step(millis, if (animated) LIST_MS else 0f) == true
+        // Let go: the letters take the room the list has left them by now.
+        if (waveTo == 0f && top != startAt.toFloat()) {
+            top = WaveMath.ease(top, startAt.toFloat(), millis, if (animated) RISE_MS else 0f)
+            place()
+        }
         invalidate()
-        moving = scrolling || wave != waveTo || middle != middleTo || out != outTo
+        val waving = wave != waveTo || middle != middleTo || out != outTo
+        val settling = waveTo == 0f && top != startAt.toFloat()
+        moving = scrolling || waving || settling
         if (moving) postOnAnimation(frame)
     }
 

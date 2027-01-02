@@ -1649,7 +1649,7 @@ class LauncherActivity :
                     drawerMenus.appMenu(view, app)
                 }
 
-                override fun widgetView(id: Int): View? = widgets.cardWidgetView(id)
+                override fun widgetView(widget: MinimalWidgets.Entry): View? = widgets.minimalWidgetView(widget)
 
                 override fun addWidget() = widgets.showMinimalWidgetPicker()
 

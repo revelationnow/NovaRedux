@@ -13,6 +13,7 @@ import com.novaredux.launcher.data.LauncherPrefs
 import com.novaredux.launcher.databinding.ActivityLauncherBinding
 import com.novaredux.launcher.modes.minimal.MinimalFavorites
 import com.novaredux.launcher.modes.minimal.MinimalMode
+import com.novaredux.launcher.modes.minimal.MinimalWidgets
 import com.novaredux.launcher.ui.Animations
 import com.novaredux.launcher.ui.LabelFont
 import com.novaredux.launcher.ui.LabelStyler
@@ -44,8 +45,9 @@ class MinimalHome(
         fun appMenu(view: View, app: LaunchableApp)
 
         // A widget's kept view (the feed cards' kind, which tells the widget
-        // its size), or null once its app is gone.
-        fun widgetView(id: Int): View?
+        // its size), a line to tap for one a restore left without an id, or
+        // null once its app is gone.
+        fun widgetView(widget: MinimalWidgets.Entry): View?
 
         fun addWidget()
 

@@ -31,6 +31,35 @@ class MinimalModeTest {
         assertEquals(mine, ModeLayer.applied(mine))
     }
 
+    // A backup loaded where its ids mean nothing: each keeps its place.
+    @Test
+    fun `restored widgets not bound here wait in their places`() {
+        val raw = "7:a/.A,9:b/.B,11:a/.A"
+        assertEquals("7:a/.A,-2:b/.B,-3:a/.A", MinimalWidgets.restored(raw) { id, _ -> id == 7 })
+        val none = MinimalWidgets.restored(raw) { _, _ -> false }
+        assertEquals("-1:a/.A,-2:b/.B,-3:a/.A", none)
+        assertEquals(none, MinimalWidgets.restored(none) { _, _ -> true })
+        assertEquals(3, MinimalWidgets.waiting(none))
+        assertEquals(0, MinimalWidgets.waiting(raw))
+        assertEquals(listOf(-1, -2, -3), MinimalWidgets.parse(none).map { it.id })
+    }
+
+    @Test
+    fun `a widget bound anew takes the place of one of its kind that waits`() {
+        val raw = "-1:a/.A,-2:b/.B,-3:a/.A"
+        assertEquals("-1:a/.A,20:b/.B,-3:a/.A", MinimalWidgets.filled(raw, "b/.B", 20))
+        assertEquals("21:a/.A,-2:b/.B,-3:a/.A", MinimalWidgets.filled(raw, "a/.A", 21))
+        assertEquals(null, MinimalWidgets.filled(raw, "c/.C", 22))
+        assertEquals(null, MinimalWidgets.filled("5:a/.A", "a/.A", 22))
+    }
+
+    @Test
+    fun `a widget whose id is gone waits under an id none has`() {
+        assertEquals("-1:a,8:b", MinimalWidgets.waits("7:a,8:b", 7))
+        assertEquals("-2:a,-3:b", MinimalWidgets.waits("-2:a,8:b", 8))
+        assertEquals("7:a", MinimalWidgets.waits("7:a", 9))
+    }
+
     @Test
     fun `widgets are kept in order, up to four, the oldest going first`() {
         var raw = ""
@@ -41,7 +70,6 @@ class MinimalModeTest {
         }
         assertEquals(listOf(2, 3, 4, 5), MinimalWidgets.parse(raw).map { it.id })
         assertEquals(listOf(2, 4, 5), MinimalWidgets.parse(MinimalWidgets.removed(raw, 3)).map { it.id })
-        assertEquals(listOf(3), MinimalWidgets.parse(MinimalWidgets.kept(raw) { id, _ -> id == 3 }).map { it.id })
         assertEquals(emptyList<Entry>(), MinimalWidgets.parse("x,0:a,"))
     }
 

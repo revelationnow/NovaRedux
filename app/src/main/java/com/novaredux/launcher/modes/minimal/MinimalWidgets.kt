@@ -2,7 +2,10 @@ package com.novaredux.launcher.modes.minimal
 
 // Minimal mode's widgets (#40), in their stack's order, as stored: "id:provider"
 // entries joined by commas, the provider (a flattened component name) kept
-// so an imported list can be checked against what this phone has bound.
+// so an imported list can be checked against what this phone has bound. One
+// whose id means nothing here (a backup loaded into a fresh install, or from
+// another phone) keeps its place under an id below zero, and waits there to
+// be bound anew (WidgetController.rebindMinimal).
 object MinimalWidgets {
 
     // As many as Niagara's stack takes.
@@ -12,7 +15,7 @@ object MinimalWidgets {
 
     fun parse(raw: String): List<Entry> = raw.split(',').mapNotNull { part ->
         val id = part.substringBefore(':').trim().toIntOrNull() ?: return@mapNotNull null
-        Entry(id, part.substringAfter(':', "")).takeIf { id > 0 }
+        Entry(id, part.substringAfter(':', "")).takeIf { id != 0 }
     }
 
     fun encode(entries: List<Entry>): String = entries.joinToString(",") { "${it.id}:${it.provider}" }
@@ -40,8 +43,26 @@ object MinimalWidgets {
     fun rebound(raw: String, id: Int, to: Int): String =
         encode(parse(raw).map { if (it.id == id) it.copy(id = to) else it })
 
-    // Those still bound to their provider here (an import from another
-    // phone brings ids this one never gave out).
-    fun kept(raw: String, bound: (Int, String) -> Boolean): String =
-        encode(parse(raw).filter { bound(it.id, it.provider) })
+    // An imported list as this phone has it: those not bound to their
+    // provider here (another phone's ids, or this one's from before a
+    // reinstall) wait, each under an id of its own.
+    fun restored(raw: String, bound: (Int, String) -> Boolean): String =
+        encode(
+            parse(raw).mapIndexed { at, entry ->
+                if (entry.id > 0 && bound(entry.id, entry.provider)) entry else entry.copy(id = -(at + 1))
+            }
+        )
+
+    fun waiting(raw: String): Int = parse(raw).count { it.id < 0 }
+
+    // A widget whose id is gone waits from now on, under an id none has.
+    fun waits(raw: String, id: Int): String {
+        val lowest = parse(raw).minOfOrNull { it.id } ?: 0
+        return rebound(raw, id, lowest.coerceAtMost(0) - 1)
+    }
+
+    // A widget just bound, in the place of the first of its provider's that
+    // waits; null when none does.
+    fun filled(raw: String, provider: String, id: Int): String? =
+        parse(raw).firstOrNull { it.id < 0 && it.provider == provider }?.let { rebound(raw, it.id, id) }
 }

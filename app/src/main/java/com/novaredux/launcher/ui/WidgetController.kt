@@ -120,7 +120,8 @@ class WidgetController(
     }
 
     private fun freeWidgetId(id: Int) {
-        appWidgetHost.deleteAppWidgetId(id)
+        // One that waits for an id (Minimal mode's, below zero) has none.
+        if (id > 0) appWidgetHost.deleteAppWidgetId(id)
         lastReportedSizes.remove(id)
         widgetHostViews.remove(id)
     }
@@ -489,13 +490,34 @@ class WidgetController(
 
     // A widget bound for Minimal mode's area: listed under those it has, the
     // oldest going past the most it takes.
+    // One of its provider's that waits there for an id (a restore's) is the
+    // one it is for.
     private fun finishMinimal(widgetId: Int, info: AppWidgetProviderInfo) {
         val raw = viewModel.state.value.prefs.more.modeMinimalWidgets
-        val entry = MinimalWidgets.Entry(widgetId, info.provider?.flattenToString().orEmpty())
-        val (next, dropped) = MinimalWidgets.added(raw, entry)
-        viewModel.set(Pref.modeMinimalWidgets, next)
-        dropped.forEach { freeMinimalWidget(it.id) }
+        val provider = info.provider?.flattenToString().orEmpty()
+        val filled = MinimalWidgets.filled(raw, provider, widgetId)
+        if (filled != null) {
+            viewModel.set(Pref.modeMinimalWidgets, filled)
+        } else {
+            val (next, dropped) = MinimalWidgets.added(raw, MinimalWidgets.Entry(widgetId, provider))
+            viewModel.set(Pref.modeMinimalWidgets, next)
+            dropped.forEach { freeMinimalWidget(it.id) }
+        }
     }
+
+    // Minimal mode's view of one of its widgets: the widget, or, for one
+    // without a live id (a restore's, where Android wants the user's say
+    // first), a line to tap that binds it anew in its place. Null while its
+    // app isn't there.
+    fun minimalWidgetView(entry: MinimalWidgets.Entry): View? =
+        cardWidgetView(entry.id) ?: installedProvider(entry.provider)?.let { provider ->
+            val name = provider.loadLabel(activity.packageManager)?.toString().orEmpty()
+            fallbackLine(activity.getString(R.string.widget_finish_setup, name)).apply {
+                // What sizes its place (MinimalWidgetArea).
+                tag = provider
+                setOnClickListener { bind(provider, Target.Minimal) }
+            }
+        }
 
     // A widget gone from Minimal mode's area: its id handed back, and its
     // kept view with it.
@@ -846,17 +868,8 @@ class WidgetController(
 
     private fun fallbackWidgetView(item: LauncherItem): View {
         val info = installedProvider(item.widgetProvider, item.userSerial)
-        return TextView(activity).apply {
-            setBackgroundResource(R.drawable.bg_widget_fallback)
-            gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
-            val padding = activity.dp(FALLBACK_PADDING_DP)
-            setPadding(padding, padding, padding, padding)
-            text = if (info != null) {
-                activity.getString(R.string.widget_finish_setup, item.label)
-            } else {
-                item.label
-            }
+        val line = if (info != null) activity.getString(R.string.widget_finish_setup, item.label) else item.label
+        return fallbackLine(line).apply {
             info?.let { provider ->
                 setOnClickListener { bind(provider, Target.Restored(item.id)) }
             }
@@ -865,6 +878,16 @@ class WidgetController(
                 true
             }
         }
+    }
+
+    // What stands in for a widget with no live id.
+    private fun fallbackLine(line: String): TextView = TextView(activity).apply {
+        setBackgroundResource(R.drawable.bg_widget_fallback)
+        gravity = Gravity.CENTER
+        setTextColor(Color.WHITE)
+        val padding = activity.dp(FALLBACK_PADDING_DP)
+        setPadding(padding, padding, padding, padding)
+        text = line
     }
 
     // Looked up in the widget's own profile: a work widget's provider isn't
@@ -925,34 +948,55 @@ class WidgetController(
         }
     }
 
-    // Minimal mode's widgets (#40) whose ids are gone: the sweep took them
-    // until v1.2.2, each time home was made. Each is bound anew in its place
-    // where that takes no asking; one that can't be is dropped, as it would
-    // only hold a place nobody sees. One whose app is there but lists no such
-    // widget for now (it is being updated) waits.
+    // Minimal mode's widgets (#40) without a live id: a backup's, loaded
+    // into a fresh install, or one the sweep took (until v1.2.2, each time
+    // home was made). Each is bound anew in its place where that takes no
+    // asking, and otherwise waits there as a line to tap (minimalWidgetView).
+    // Tried again each time the list changes: the first one the user allows
+    // may allow the rest ("Always allow"). One whose app is there but lists
+    // no such widget for now (it is being updated) keeps its id; one whose
+    // app is gone is dropped.
     fun rebindMinimal(raw: String) {
         if (raw == minimalChecked) return
         minimalChecked = raw
         MinimalWidgets.parse(raw).filter { appWidgetManager.getAppWidgetInfo(it.id) == null }.forEach { entry ->
+            val info = installedProvider(entry.provider)
+            val installed = info != null ||
+                viewModel.appCatalog().actions.isInstalled(entry.provider.substringBefore('/'), 0L)
             var bound = false
-            rebindSilently("minimal ${entry.id}", entry.provider) { id ->
+            bindAnew(info) { id ->
                 bound = true
                 viewModel.update(Pref.modeMinimalWidgets) {
                     MinimalWidgets.rebound(it.more.modeMinimalWidgets, entry.id, id)
                 }
             }
-            val app = entry.provider.substringBefore('/')
-            val waits = installedProvider(entry.provider) == null && viewModel.appCatalog().actions.isInstalled(app, 0L)
-            if (!bound && !waits) {
-                viewModel.update(Pref.modeMinimalWidgets) {
+            when {
+                bound -> Unit
+                !installed -> viewModel.update(Pref.modeMinimalWidgets) {
                     MinimalWidgets.removed(it.more.modeMinimalWidgets, entry.id)
+                }
+                info != null && entry.id > 0 -> viewModel.update(Pref.modeMinimalWidgets) {
+                    MinimalWidgets.waits(it.more.modeMinimalWidgets, entry.id)
                 }
             }
         }
     }
 
+    // A restored widget got its id by its placeholder's tap. The user may
+    // have allowed every widget at that ("Always allow"), so the others a
+    // restore left waiting are tried again.
+    private fun restored(itemId: String, widgetId: Int) {
+        viewModel.setWidgetId(itemId, widgetId)
+        rebindsTried.retainAll(setOf(itemId))
+    }
+
     private fun rebindSilently(key: String, provider: String?, userSerial: Long = 0L, onBound: (Int) -> Unit) {
-        val info = if (rebindsTried.add(key)) installedProvider(provider, userSerial) else null
+        if (rebindsTried.add(key)) bindAnew(installedProvider(provider, userSerial), onBound)
+    }
+
+    // A new id for a widget of `info`'s, where Android gives one unasked and
+    // the widget needs no setup.
+    private fun bindAnew(info: AppWidgetProviderInfo?, onBound: (Int) -> Unit) {
         if (info == null || WidgetFeatures.needsSetup(info)) return
         val widgetId = appWidgetHost.allocateAppWidgetId()
         // Not swept away before the model has it.
@@ -1192,7 +1236,7 @@ class WidgetController(
                     userSerial = serialOf(info.profile)
                 )
             }
-            is Target.Restored -> viewModel.setWidgetId(target.itemId, pending.widgetId)
+            is Target.Restored -> restored(target.itemId, pending.widgetId)
             is Target.Stack -> {
                 val widget = StackedWidget(
                     pending.widgetId,

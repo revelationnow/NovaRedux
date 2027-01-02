@@ -62,6 +62,7 @@ import com.novaredux.launcher.data.StackedWidget
 import com.novaredux.launcher.data.novaReduxStore
 import com.novaredux.launcher.modes.minimal.MinimalFavorites
 import com.novaredux.launcher.modes.minimal.MinimalLook
+import com.novaredux.launcher.modes.minimal.MinimalWidgets
 import com.novaredux.launcher.notification.SummaryRules
 import com.novaredux.launcher.notification.NovaReduxNotificationListener
 import com.novaredux.launcher.onboarding.DefaultLayoutBuilder
@@ -70,6 +71,7 @@ import com.novaredux.launcher.ui.FontFiles
 import com.novaredux.launcher.ui.NotificationLabels
 import com.novaredux.launcher.ui.SearchBarConfig
 import com.novaredux.launcher.ui.minimal.MinimalPhoto
+import com.novaredux.launcher.ui.minimal.WaveAlphabetView
 import com.novaredux.launcher.widget.NovaReduxWidgetHost
 import java.io.File
 import java.time.LocalTime
@@ -177,6 +179,7 @@ class FeatureTour {
             "minimal-photo" to ::minimalPhoto,
             "minimal-widgets" to ::minimalWidgets,
             "minimal-widgets-kept" to ::minimalWidgetsKept,
+            "minimal-widgets-restore" to ::minimalWidgetsRestore,
             "minimal-widgets-size" to ::minimalWidgetsSize,
             "minimal-scroll" to ::minimalScroll,
             "minimal-favorites" to ::minimalFavorites,
@@ -1638,8 +1641,14 @@ class FeatureTour {
         check(waitFor { minimalWidgetHeight() > 0 }) { "no widget at the top" }
         settle()
         val strip = device.findObject(By.res(appId, "minimalAlphabet"))?.visibleBounds ?: error("no letters")
-        check(strip.height() > device.displayHeight * 4 / 5) { "the letters have only ${strip.height()} px" }
         val widget = device.findObject(By.res(appId, "minimalWidgets")).visibleBounds
+        // The search button and the letters start under the widget.
+        val under = lettersStart()
+        val button = device.findObject(By.res(appId, "minimalSearch")).visibleBounds
+        check(strip.top + under >= widget.bottom && button.top >= widget.bottom) {
+            "the letters start at ${strip.top + under} and the search button at ${button.top}, the widget ends at " +
+                "${widget.bottom}"
+        }
         val x = widget.centerX()
         val first = minimalNames().first()
         shot("minimal-scroll-top")
@@ -1648,11 +1657,15 @@ class FeatureTour {
         shot("minimal-scroll-part")
         val part = headerShift()
         check(part < 0f) { "a drag up on the widget left it where it was" }
+        check(lettersStart() == under + part.toInt()) { "the letters didn't go up with the widget: ${lettersStart()}" }
         device.swipe(x, device.displayHeight * 3 / 4, x, device.displayHeight / 4, SLOW_STEPS)
         check(waitFor { !device.hasObject(By.res(appId, "minimalTime")) }) { "the clock stayed up" }
+        check(waitFor { lettersStart() == 0 }) { "the letters didn't take the whole edge: ${lettersStart()}" }
         shot("minimal-scroll-away")
         showHome()
-        check(waitFor { headerShift() == 0f }) { "the home button didn't bring the top back" }
+        check(waitFor { headerShift() == 0f && lettersStart() == under }) {
+            "the home button didn't bring the top back, or the letters under it: ${lettersStart()}"
+        }
         // With favorites, the whole list comes in without the clock.
         setPrefs { it[favorites] = MinimalFavorites.key(app(*SETTINGS)) }
         showHome()
@@ -1668,8 +1681,61 @@ class FeatureTour {
         check(waitFor { device.hasObject(By.res(appId, "minimalTime")) && headerShift() == 0f }) { "Back left the top away" }
         settle()
         shot("minimal-scroll-back")
-        return "letters ${strip.height()} px tall; a drag on the widget moved the top ${part.toInt()} px, a swipe took it " +
-            "away, home brought it back; every app came in without it, and Back returned"
+        return "letters from $under px down, under the widget; a drag on the widget moved the top and them " +
+            "${part.toInt()} px, a swipe took it away and gave them the edge, home brought it back; every app came " +
+            "in without it, and Back returned"
+    }
+
+    // How far down the edge Minimal mode's letters start.
+    private fun lettersStart(): Int {
+        var start = -1
+        onLauncher { start = it.findViewById<WaveAlphabetView>(R.id.minimalAlphabet).startAt }
+        return start
+    }
+
+    // Minimal mode's widgets (#40) from a backup loaded where none of its
+    // widget ids means anything, as after an uninstall and install. Where
+    // Android binds unasked each comes back in its place by itself; where it
+    // doesn't, each waits there as a line to tap, and the first one allowed
+    // brings the others back with it.
+    private fun minimalWidgetsRestore(): String {
+        allowWidgets()
+        val other = otherWidget() ?: error("no widget but NovaRedux's own")
+        val key = stringPreferencesKey(Pref.modeMinimalWidgets.key.name)
+        val stored = "${bind(glance)}:${glance.flattenToString()}," +
+            "${bind(other.provider)}:${other.provider.flattenToString()}"
+        setPrefs {
+            it[booleanPreferencesKey(Pref.modeMinimal.key.name)] = true
+            it[key] = stored
+        }
+        showHome()
+        check(waitFor { minimalWidgetHeight() > 0 }) { "no widgets at the top" }
+        val backup = runBlocking { graph.repository.exportBackup(graph.preferences.stored()) }
+        val manager = AppWidgetManager.getInstance(context)
+        fun ids() = MinimalWidgets.parse(storedPref(key).orEmpty()).map { it.id }
+        fun live() = ids().size == 2 && ids().all { it > 0 && manager.getAppWidgetInfo(it) != null }
+        fun load() = runBlocking {
+            val mine = graph.preferences.stored()
+            graph.repository.importBackup(backup, mine, { _, _ -> true }, { _, _ -> false }, snapshotFirst = false)
+        }
+        val told = load().widgetsNeedingRebind
+        check(waitFor { live() && storedPref(key) != stored }) { "they weren't bound anew: ${storedPref(key)}" }
+        check(waitFor { minimalWidgetHeight() > 0 }) { "bound anew, they don't show" }
+        shot("minimal-widgets-restored")
+        device.executeShellCommand("appwidget revokebind --package $appId --user 0")
+        load()
+        val line = context.getString(R.string.widget_finish_setup, "").trim()
+        val tap = device.wait(Until.findObject(By.textContains(line)), WAIT_MS)
+            ?: error("no line to tap for a widget Android wouldn't bind: ${storedPref(key)}")
+        check(ids().size == 2 && ids().all { it < 0 }) { "they aren't waiting in their places: ${storedPref(key)}" }
+        shot("minimal-widgets-waiting")
+        allowWidgets()
+        tap.click()
+        check(waitFor { live() }) { "a tap on the first didn't bring both back: ${storedPref(key)}" }
+        check(waitFor { !device.hasObject(By.textContains(line)) }) { "the line to tap stayed up" }
+        shot("minimal-widgets-allowed")
+        return "the import said $told widgets wait; allowed, both came back by themselves; not allowed, both waited " +
+            "as a line to tap, and a tap on the first brought both back"
     }
 
     private fun headerShift(): Float {

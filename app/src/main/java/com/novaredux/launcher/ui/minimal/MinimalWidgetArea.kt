@@ -27,7 +27,8 @@ internal class MinimalWidgetArea(
     private val host: MinimalHome.Host
 ) {
 
-    // How many show: a widget whose app is gone isn't counted.
+    // How many show, those waiting for an id among them: a widget whose app
+    // is gone isn't counted.
     var count = 0
         private set
 
@@ -46,7 +47,7 @@ internal class MinimalWidgetArea(
         shown = wanted
         area.removeAllViews()
         val views = MinimalWidgets.parse(more.modeMinimalWidgets).mapNotNull { entry ->
-            host.widgetView(entry.id)?.let { entry.id to it }
+            host.widgetView(entry)?.let { entry.id to it }
         }
         val before = ids
         ids = views.map { it.first }
@@ -86,7 +87,8 @@ internal class MinimalWidgetArea(
         } else {
             val upright = metrics.heightPixels >= metrics.widthPixels
             views.maxOf { view ->
-                val info = (view as? AppWidgetHostView)?.appWidgetInfo
+                // One that waits for its id is sized as the widget to come.
+                val info = (view as? AppWidgetHostView)?.appWidgetInfo ?: view.tag as? AppWidgetProviderInfo
                 val least = ((info?.minHeight ?: 0) / metrics.density).toInt()
                 MinimalWidgetSize.auto(least, rows(info), upright, screenDp)
             }

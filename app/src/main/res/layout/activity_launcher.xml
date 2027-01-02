@@ -161,14 +161,13 @@
                     android:textSize="16sp" />
             </LinearLayout>
 
-            <!-- The widgets' stack (ui/minimal/MinimalWidgetArea), clear of
-                 the letters beside it. -->
+            <!-- The widgets' stack (ui/minimal/MinimalWidgetArea), the
+                 width of the screen: the letters start under it. -->
             <FrameLayout
                 android:id="@+id/minimalWidgets"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingStart="@dimen/space_md"
-                android:paddingEnd="44dp" />
+                android:paddingHorizontal="@dimen/space_md" />
 
             <TextView
                 android:id="@+id/minimalAddWidget"
@@ -204,10 +203,11 @@
                 android:textSize="14sp" />
         </com.novaredux.launcher.ui.minimal.MinimalHeaderView>
 
-        <!-- The letters down the whole edge, after Niagara's wave alphabet,
-             whatever is at the top: wide enough for the wave a finger raises
-             to bulge out over the list, and starting under the search
-             button. -->
+        <!-- The letters down the edge, after Niagara's wave alphabet: wide
+             enough for the wave a finger raises to bulge out over the list,
+             and starting under the search button. Both start under the
+             widgets, and go up the edge as the list scrolls those away
+             (ui/minimal/MinimalLists). -->
         <com.novaredux.launcher.ui.minimal.WaveAlphabetView
             android:id="@+id/minimalAlphabet"
             android:layout_width="240dp"

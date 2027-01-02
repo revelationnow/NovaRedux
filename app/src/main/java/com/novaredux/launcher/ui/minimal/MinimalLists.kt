@@ -15,7 +15,8 @@ import kotlin.math.abs
 // How Minimal mode's list moves (#40), after Niagara. It is one list: the
 // favorites and recent apps home opens on, then every app A-Z, so a swipe
 // runs from one to the other and back under the finger. The header (the
-// clock and the widgets) goes up and off with its first rows. The All apps
+// clock and the widgets) goes up and off with its first rows, and the search
+// button and the letters, which start under the widgets, go up with it. The All apps
 // link stays at the foot of the screen over the favorites, then goes up as
 // the title of every app.
 //
@@ -147,6 +148,12 @@ internal class MinimalLists(
         val gone = -header.translationY / (sizes.header - lead).coerceAtLeast(1)
         header.alpha = ((1f - gone) / FADE_SHARE).coerceIn(0f, 1f)
         header.isInvisible = gone >= 1f
+        // The search button and the letters start under the widgets, and
+        // take the edge over as those go up.
+        val widgets = binding.minimalWidgets.childCount > 0
+        val under = if (widgets) (sizes.header + header.translationY.toInt()).coerceAtLeast(0) else 0
+        binding.minimalSearch.translationY = under.toFloat()
+        binding.minimalAlphabet.startAt = under
         if (page.hasFirst) followEnd(manager.findViewByPosition(page.endRow)) else list.cover(0, 0)
     }
 
