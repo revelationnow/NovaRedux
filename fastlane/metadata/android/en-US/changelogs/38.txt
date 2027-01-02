@@ -1,0 +1,5 @@
+Minimal mode:
+
+- The letters and the search button start under the widgets again, and move up the edge as the widgets scroll away. Widgets get the full width back
+- Widgets come back when a backup is loaded into a fresh install. Where Android asks first, each waits in its place as a line to tap; tick "Always allow" on the first and the rest follow
+- Home screen widgets waiting after a restore are tried again once one is allowed
